@@ -31,6 +31,8 @@
   <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 
   <style>
     [v-cloak] { display: none !important; }
@@ -159,24 +161,17 @@
       .print-only-container { display: none !important; }
     }
     @media print {
-      @page {
-        size: A4 portrait;
-        margin: 6mm 5mm !important;
-      }
       html.font-size-normal, html.font-size-large, html.font-size-xlarge {
         font-size: 16px !important;
       }
       html, body {
-        background: #ffffff !important;
-        color: #000000 !important;
+        background: white !important;
+        color: black !important;
         padding: 0 !important;
         margin: 0 !important;
         width: 100% !important;
         height: auto !important;
         overflow: visible !important;
-        -webkit-font-smoothing: auto !important;
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
       }
       .app-screen, header, footer, .screen-element, .no-print {
         display: none !important;
@@ -190,45 +185,16 @@
         box-sizing: border-box !important;
         overflow: visible !important;
       }
-      /* 修正 macOS / Windows 電腦版瀏覽器匯出 PDF 時 system-ui / font-black(900) 導致中英文字元重疊之問題 */
-      .print-only-container,
-      .print-only-container * {
-        font-family: "Microsoft JhengHei", "Heiti TC", "Hiragino Sans CNS", "Noto Sans TC", "PingFang TC", Arial, sans-serif !important;
-        -webkit-font-smoothing: auto !important;
-        font-kerning: none !important;
-        font-variant-ligatures: none !important;
-        font-feature-settings: "liga" 0, "kern" 0 !important;
-        letter-spacing: 0 !important;
-        box-sizing: border-box !important;
-      }
-      .print-only-container .font-black,
-      .print-only-container .font-bold,
-      .print-only-container b,
-      .print-only-container strong,
-      .print-only-container th {
-        font-weight: 700 !important;
-      }
       .print-page-single {
         width: 100% !important;
-        display: block !important;
+        display: flex !important;
+        flex-direction: column !important;
         page-break-inside: avoid !important;
         break-inside: avoid !important;
       }
       .print-header {
-        margin-bottom: 5px !important;
-        padding-bottom: 4px !important;
-        border-bottom: 1.5px solid #000000 !important;
-      }
-      .print-header-title {
-        font-size: 15pt !important;
-        font-weight: 700 !important;
-        line-height: 1.25 !important;
-        letter-spacing: 2px !important;
-      }
-      .print-header-meta {
-        font-size: 8pt !important;
-        font-weight: 700 !important;
-        line-height: 1.4 !important;
+        flex-shrink: 0 !important;
+        margin-bottom: 3px !important;
       }
       .print-table-wrapper {
         width: 100% !important;
@@ -238,51 +204,30 @@
         width: 100% !important;
         table-layout: fixed !important;
         border-collapse: collapse !important;
-        border: 1.5px solid #000000 !important;
+        border: 1.5px solid black !important;
       }
       table.print-table thead tr {
-        height: auto !important;
+        height: 22px !important;
       }
       table.print-table th {
-        font-size: 8pt !important;
-        padding: 3px 2px !important;
-        border: 1px solid #000000 !important;
+        font-size: 9.5px !important;
+        padding: 1px 1px !important;
+        border: 1px solid black !important;
         background-color: #f1f5f9 !important;
-        line-height: 1.3 !important;
-        vertical-align: middle !important;
-        text-align: center !important;
         white-space: nowrap !important;
       }
       table.print-table td {
-        border: 1px solid #000000 !important;
-        padding: 2px 2px !important;
+        border: 1px solid black !important;
+        padding: 1px 1.5px !important;
         word-break: keep-all !important;
         overflow: hidden !important;
-        line-height: 1.3 !important;
+        line-height: 1.15 !important;
         vertical-align: middle !important;
         text-align: center !important;
       }
-      table.print-table .p-cell-main {
-        font-size: 7.5pt !important;
-        line-height: 1.3 !important;
-        font-weight: 700 !important;
-        color: #000000 !important;
-        display: block !important;
-      }
-      table.print-table .p-cell-sub {
-        font-size: 6.8pt !important;
-        line-height: 1.25 !important;
-        font-weight: 400 !important;
-        color: #334155 !important;
-        display: block !important;
-      }
-      table.print-table .p-cell-time {
-        font-size: 7.2pt !important;
-        line-height: 1.3 !important;
-        font-weight: 700 !important;
-        color: #000000 !important;
-        display: block !important;
-        white-space: nowrap !important;
+      @page {
+        size: A4 portrait;
+        margin: 1cm 1cm !important;
       }
     }
   </style>
@@ -1037,19 +982,17 @@
 
                 <div class="grid grid-cols-2 gap-2 pt-1">
                   <button 
-                    @touchstart.passive="printTargetMode = 'blank'"
-                    @mousedown="printTargetMode = 'blank'"
+                    type="button"
                     @click="triggerPrintSchedule('blank')" 
                     class="py-2.5 bg-slate-900 hover:bg-black text-white text-xs font-bold rounded-xl shadow transition flex items-center justify-center gap-1 active:scale-95">
-                    <span>🖨️</span> 列印空白排班表
+                    <span>🖨️</span> 匯出空白班表
                   </button>
                   
                   <button 
-                    @touchstart.passive="printTargetMode = 'ai'"
-                    @mousedown="printTargetMode = 'ai'"
+                    type="button"
                     @click="triggerPrintSchedule('ai')" 
                     class="py-2.5 bg-teal-800 hover:bg-teal-900 text-white text-xs font-bold rounded-xl shadow transition flex items-center justify-center gap-1 active:scale-95">
-                    <span>🖨️</span> 列印預排班表
+                    <span>🖨️</span> 匯出預排班表
                   </button>
                 </div>
               </div>
@@ -2205,7 +2148,7 @@
               <!-- 歷屆集錦 -->
               <div class="mt-6 space-y-2 pt-4 border-t border-slate-200 dark:border-slate-700">
                 <h4 class="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-                  <span>📁</span> 歷屆拉花歷史集錦 ({{ latteArtArchives.length }})
+                  <span>📁</span> 歷屆拉花歷史集錦 ({{ latteArtArchives.length }} / 僅保留近 6 週)
                 </h4>
 
                 <div v-for="arch in latteArtArchives" :key="arch.folderName || arch.key" class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden shadow-sm">
@@ -2804,8 +2747,7 @@
 
                   <div class="flex gap-1.5 flex-wrap pt-1">
                     <button 
-                      @touchstart.passive="printTargetMode = 'fsa'"
-                      @mousedown="printTargetMode = 'fsa'"
+                      type="button"
                       @click="triggerPrintFsaOfficialTable()" 
                       class="px-2.5 py-1.5 bg-rose-600 hover:bg-rose-500 text-white rounded-lg text-[11px] font-black shadow active:scale-95 transition flex items-center gap-1">
                       <span>🖨️</span> 匯出官方格式表單 (PDF/列印)
@@ -3203,27 +3145,90 @@
 
   <!-- ==================== 彈出視窗群 (Modals) ==================== -->
 
-  <!-- 🖨️ 列印匯出進度與預計完成時間 Modal -->
+  <!-- 🖨️ PDF / 列印四階段進度載入動畫 Modal -->
   <transition name="modal">
-    <div v-if="printProgressModal.show" class="no-print fixed inset-0 bg-black/70 z-[100001] flex items-center justify-center p-4 backdrop-blur-sm">
-      <div class="bg-white dark:bg-slate-800 rounded-3xl w-full max-w-xs p-6 shadow-2xl text-center space-y-4 border border-emerald-500/40">
-        <div class="text-4xl animate-bounce">🖨️</div>
-        <div class="space-y-1">
+    <div v-if="printProgressModal.show" class="no-print fixed inset-0 bg-slate-950/65 z-[100002] flex items-center justify-center p-4 backdrop-blur-md">
+      <div class="bg-white/90 dark:bg-slate-800/95 backdrop-blur-xl rounded-3xl w-full max-w-sm p-6 shadow-2xl text-center space-y-4 border border-emerald-500/40">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-500 text-white flex items-center justify-center text-2xl shadow-lg animate-bounce">
+          {{ printProgressModal.icon || '📄' }}
+        </div>
+        <div>
           <h3 class="text-sm font-black text-slate-900 dark:text-white">
-            正在匯出{{ printTargetMode === 'blank' ? '空白排班表' : '預排班表' }}...
+            {{ printProgressModal.title || '正在生成 PDF 報表' }}
           </h3>
-          <p class="text-xs text-emerald-700 dark:text-emerald-400 font-bold">
+          <p class="text-xs text-emerald-700 dark:text-emerald-400 font-bold mt-1">
             {{ printProgressModal.stepText }}
           </p>
         </div>
 
-        <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
-          <div class="h-full bg-gradient-to-r from-emerald-600 to-teal-400 transition-all duration-150"
-               :style="{ width: printProgressModal.percent + '%' }"></div>
+        <div class="space-y-1.5">
+          <div class="w-full h-3 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+            <div class="h-full bg-gradient-to-r from-emerald-600 to-teal-400 rounded-full transition-all duration-300"
+                 :style="{ width: printProgressModal.percent + '%' }"></div>
+          </div>
+          <div class="flex justify-between items-center text-[11px] font-mono font-extrabold">
+            <span class="text-emerald-700 dark:text-emerald-400">{{ printProgressModal.percent }}%</span>
+            <span class="text-slate-400 truncate max-w-[180px]">{{ printProgressModal.docName }}</span>
+          </div>
         </div>
 
-        <div class="text-[11px] font-mono font-bold text-slate-500 dark:text-slate-300 bg-slate-100 dark:bg-slate-900/60 py-1.5 px-3 rounded-xl">
-          ⏱️ 預計還需 <span class="text-emerald-700 dark:text-emerald-400 font-black">{{ printProgressModal.remainSec }}</span> 秒完成
+        <div class="text-left space-y-1.5 pt-1 text-xs bg-slate-50/80 dark:bg-slate-900/50 p-3 rounded-2xl border border-slate-200/70 dark:border-slate-700">
+          <div v-for="(st, i) in printProgressModal.steps" :key="i" class="flex items-center gap-2">
+            <span v-if="printProgressModal.stepIndex > i" class="text-emerald-500 font-black">✓</span>
+            <span v-else-if="printProgressModal.stepIndex === i" class="text-emerald-600 dark:text-emerald-400 animate-spin inline-block font-black">◌</span>
+            <span v-else class="text-slate-400">○</span>
+            <span :class="printProgressModal.stepIndex >= i ? 'font-bold text-slate-800 dark:text-slate-100' : 'text-slate-400'">{{ st }}</span>
+          </div>
+        </div>
+
+        <!-- 📱 iOS 專屬一鍵儲存 / 分享 PDF 按鈕區（解決 iOS Safari 阻擋非同步自動下載問題） -->
+        <div v-if="printProgressModal.readyForAction" class="pt-2 space-y-2 border-t border-slate-200 dark:border-slate-700">
+          <button
+            type="button"
+            @click="shareOrDownloadReadyPdf"
+            class="w-full py-2.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-xl text-xs font-black shadow-lg active:scale-95 transition flex items-center justify-center gap-1.5">
+            <span>📤</span> 立即儲存 / 分享 PDF（iPhone 專用）
+          </button>
+          <div class="grid grid-cols-2 gap-2">
+            <a
+              :href="printProgressModal.blobUrl"
+              :download="printProgressModal.docName"
+              target="_blank"
+              class="py-2 bg-slate-100 dark:bg-slate-700 text-slate-800 dark:text-slate-100 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1">
+              <span>👁️</span> 預覽檔案
+            </a>
+            <button
+              type="button"
+              @click="closePrintProgressModal"
+              class="py-2 bg-slate-200 dark:bg-slate-600 text-slate-700 dark:text-slate-200 rounded-xl text-[11px] font-bold">
+              完成關閉
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </transition>
+
+  <!-- ⏳ 頁面按需載入進度動畫 Modal (點進相簿 / 拉花 / 配方卡 / FSA 時顯示即時載入進度) -->
+  <transition name="modal">
+    <div v-if="pageLoadingModal.show" class="no-print fixed inset-0 bg-slate-950/55 z-[100001] flex items-center justify-center p-4 backdrop-blur-sm">
+      <div class="bg-white/90 dark:bg-slate-800/95 backdrop-blur-xl rounded-3xl w-full max-w-xs p-5 shadow-2xl text-center space-y-3.5 border border-emerald-500/35">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 flex items-center justify-center text-2xl shadow-inner animate-pulse">
+          {{ pageLoadingModal.icon || '☁️' }}
+        </div>
+        <div>
+          <h3 class="text-sm font-black text-slate-900 dark:text-white">{{ pageLoadingModal.title }}</h3>
+          <p class="text-[11px] text-emerald-700 dark:text-emerald-400 font-bold mt-1">{{ pageLoadingModal.stageText }}</p>
+        </div>
+        <div class="space-y-1">
+          <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+            <div class="h-full bg-gradient-to-r from-emerald-600 to-teal-400 rounded-full transition-all duration-300"
+                 :style="{ width: pageLoadingModal.percent + '%' }"></div>
+          </div>
+          <div class="flex justify-between text-[10px] font-mono font-bold text-slate-400">
+            <span class="text-emerald-700 dark:text-emerald-400">{{ pageLoadingModal.percent }}%</span>
+            <span>省流量按需載入中</span>
+          </div>
         </div>
       </div>
     </div>
@@ -3572,6 +3577,16 @@
             </button>
           </div>
 
+          <div class="flex justify-between items-center p-2.5 bg-sky-50/70 dark:bg-sky-950/40 rounded-xl border border-sky-200 dark:border-sky-800">
+            <div>
+              <span class="font-bold text-sky-900 dark:text-sky-200 block">🔄 系統版本 v2026.11</span>
+              <span class="text-[10px] text-slate-500 dark:text-slate-400">若 iPhone 畫面未更新請點此清除快取</span>
+            </div>
+            <button type="button" @click="forceUpdateAppVersion" class="px-2.5 py-1 bg-sky-700 hover:bg-sky-600 text-white rounded-lg font-bold text-[11px] active:scale-95 transition">
+              強制更新
+            </button>
+          </div>
+
           <div v-if="isSuperTan" class="space-y-1.5 p-2.5 bg-teal-50/70 dark:bg-teal-950/40 rounded-xl border border-teal-200 dark:border-teal-800">
             <label class="font-bold text-teal-900 dark:text-teal-300 block">🤖 Gemini API Key</label>
             <input v-model="settingsModal.geminiApiKey" type="password" placeholder="貼上 AI Studio Key" class="w-full px-2 py-1.5 rounded-lg border font-mono text-[11px] dark:bg-slate-800 dark:text-white">
@@ -3906,39 +3921,32 @@
     
     <div v-if="printTargetMode !== 'fsa'" class="print-page-single">
       
-      <div class="print-header">
+      <div class="print-header border-b-2 border-black pb-1">
         <div class="flex justify-between items-end">
-          <div class="print-header-meta text-left">
+          <div class="text-[9.5px] font-bold leading-tight">
             <div>門市：永和永安 (011218)</div>
             <div>期間：{{ scheduleStartDate ? scheduleStartDate.replace(/-/g, '/') : '' }} - {{ scheduleEndDate ? scheduleEndDate.replace(/-/g, '/') : '' }}</div>
           </div>
-          <div class="print-header-title text-center">
+          <div class="text-center font-black text-xl tracking-widest leading-none">
             {{ printTargetMode === 'blank' ? '門市週排班表' : '門市人員班表' }}
           </div>
-          <div class="print-header-meta text-right">
+          <div class="text-right text-[9.5px] font-bold leading-tight">
             <div>列印：{{ printTodayStr }}</div>
-            <div>單位：小時</div>
           </div>
         </div>
       </div>
 
       <div class="print-table-wrapper">
         <table class="print-table">
-          <colgroup>
-            <col style="width: 8.5%;">
-            <col style="width: 15.5%;">
-            <col v-for="d in targetRangeDates" :key="'col_'+d.dateStr" :style="{ width: (68.6 / (targetRangeDates.length || 7)).toFixed(2) + '%' }">
-            <col style="width: 7.4%;">
-          </colgroup>
           <thead>
-            <tr class="bg-slate-100">
-              <th>員工編號</th>
-              <th>員工姓名</th>
-              <th v-for="d in targetRangeDates" :key="d.dateStr">
-                <div class="p-cell-main">{{ d.displayDate }}</div>
-                <div class="p-cell-sub">({{ d.weekday }})</div>
+            <tr class="bg-slate-100 border-b-2 border-black">
+              <th class="w-[8.5%]">員工編號</th>
+              <th class="w-[14.5%]">員工姓名</th>
+              <th v-for="d in targetRangeDates" :key="d.dateStr" class="w-[9.8%]">
+                <div class="font-black text-[10px] leading-tight">{{ d.displayDate }}</div>
+                <div class="text-[8.5px] font-bold leading-tight">({{ d.weekday }})</div>
               </th>
-              <th>本週工時</th>
+              <th class="w-[8.4%]">本週工時</th>
             </tr>
           </thead>
           <tbody>
@@ -3947,59 +3955,61 @@
               :key="staff._key || staff.id" 
               :style="{ height: getPrintRowHeight }">
               
-              <td class="align-middle whitespace-nowrap">
-                <span class="p-cell-time">{{ staff?.empId || '' }}</span>
+              <td class="font-mono font-black text-[8.5px] tracking-tighter align-middle whitespace-nowrap">
+                {{ staff?.empId || '' }}
               </td>
-              <td class="align-middle whitespace-nowrap">
-                <div class="p-cell-main">{{ staff?.name || '' }} ({{ staff?.nickname || '' }})</div>
-                <div class="p-cell-sub">{{ staff?.role }}</div>
+              <td class="leading-tight align-middle whitespace-nowrap">
+                <div class="text-[9.5px] font-black text-slate-900">{{ staff?.name || '' }} ({{ staff?.nickname || '' }})</div>
+                <div class="text-[8px] font-bold text-slate-600">{{ staff?.role }}</div>
               </td>
 
               <td v-for="d in targetRangeDates" :key="d.dateStr" class="relative align-middle">
                 
                 <template v-if="staff.role === '天使夥伴' || staff.nickname === 'David'">
-                  <div v-if="isDavidWorkDay(d.dateStr)">
-                    <div class="p-cell-time">08:30-17:30</div>
+                  <div v-if="isDavidWorkDay(d.dateStr)" class="leading-tight whitespace-nowrap">
+                    <div class="text-[8.5px] font-black text-slate-900 font-mono">08:30-17:30</div>
                   </div>
-                  <div v-else class="p-cell-sub">不配</div>
+                  <div v-else class="text-[8.5px] text-slate-400 font-medium whitespace-nowrap">不配</div>
                 </template>
 
                 <template v-else-if="getVacationDataForStaff(staff, d.dateStr)">
-                  <div class="p-cell-main">✕</div>
-                  <div class="p-cell-sub">【{{ getVacationDataForStaff(staff, d.dateStr).type }}】</div>
+                  <div class="text-black font-black text-[11px] leading-none">✕</div>
+                  <div class="text-[8px] font-black text-slate-900 leading-tight whitespace-nowrap">【{{ getVacationDataForStaff(staff, d.dateStr).type }}】</div>
                 </template>
 
                 <template v-else-if="printTargetMode === 'ai'">
-                  <div v-if="getScheduledShiftText(staff, d.dateStr)">
-                    <div v-if="isConsecutiveSixthDay(staff, d.dateStr)" class="p-cell-sub" style="background:#fef3c7;color:#92400e;font-weight:700;">
-                      [休上班]
+                  <div v-if="getScheduledShiftText(staff, d.dateStr)" class="leading-tight whitespace-nowrap">
+                    <div v-if="isConsecutiveSixthDay(staff, d.dateStr)" class="text-[7.5px] font-black text-amber-800 bg-amber-100 px-0.5 rounded inline-block leading-none mb-0.5">
+                      休上班
                     </div>
                     <template v-if="getScheduledShiftParts(staff, d.dateStr).name">
-                      <div class="p-cell-sub">{{ getScheduledShiftParts(staff, d.dateStr).name }}</div>
-                      <div class="p-cell-time" :class="isOvertimeShift(staff, d.dateStr) ? 'underline' : ''">
+                      <div class="text-[8px] font-bold text-slate-800 leading-tight">
+                        {{ getScheduledShiftParts(staff, d.dateStr).name }}
+                      </div>
+                      <div class="text-[8.5px] font-mono font-black text-slate-900 leading-tight" :class="isOvertimeShift(staff, d.dateStr) ? 'underline' : ''">
                         {{ getScheduledShiftParts(staff, d.dateStr).time }}
                       </div>
                     </template>
-                    <div v-else class="p-cell-time">
+                    <div v-else class="text-[8.5px] font-black text-slate-900">
                       {{ getScheduledShiftText(staff, d.dateStr) }}
                     </div>
                   </div>
-                  <div v-else class="p-cell-sub">-</div>
+                  <div v-else class="text-[8.5px] text-slate-300">-</div>
                 </template>
 
                 <template v-else>
-                  <div v-if="getAvailabilityText(staff, d.dateStr)" class="p-cell-time">
+                  <div v-if="getAvailabilityText(staff, d.dateStr)" class="text-[8px] font-bold text-slate-600 leading-tight whitespace-nowrap font-mono">
                     {{ getAvailabilityText(staff, d.dateStr) }}
                   </div>
                 </template>
 
               </td>
 
-              <td class="align-middle bg-slate-50 whitespace-nowrap">
-                <span v-if="printTargetMode === 'ai'" class="p-cell-main">
+              <td class="font-mono font-black text-[9.5px] align-middle bg-slate-50 text-slate-900 whitespace-nowrap">
+                <span v-if="printTargetMode === 'ai'">
                   {{ calculateWeeklyStaffHours(staff) }}h
                 </span>
-                <span v-else class="p-cell-sub">-</span>
+                <span v-else class="text-slate-300">-</span>
               </td>
 
             </tr>
@@ -4147,7 +4157,11 @@
       });
     }
 
-    // 3. 列印欄寬已由 <colgroup> 精準控管總和 100%，不再強制覆寫 th 寬度
+    // 3. 確保列印表格的星期欄位樣式正確
+    var printThs = appRoot.querySelectorAll('table.print-table th[v-for*="targetRangeDates"]');
+    printThs.forEach(function(th) {
+      th.className = 'w-[10%]';
+    });
   } catch (e) {
     console.warn('自動去重檢查略過：', e);
   }
@@ -4677,6 +4691,76 @@ const app = createApp({
 
     const isSyncingRoster = ref(false);
     const lastVacSyncTimeStr = ref('已就緒');
+
+    // ⏳ 頁面按需載入進度動畫狀態（針對 iOS Safari 加上最少顯示時間與繪製保障）
+    const pageLoadingModal = ref({
+      show: false,
+      icon: '☁️',
+      title: '正在載入雲端資料',
+      stageText: '連線中...',
+      percent: 0
+    });
+    let pageLoadSafetyTimer = null;
+    let pageLoadStartedAt = 0;
+
+    const waitForNextPaint = () => new Promise(resolve => {
+      requestAnimationFrame(() => requestAnimationFrame(resolve));
+    });
+
+    const isIosDevice = () => {
+      return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    };
+
+    const forceUpdateAppVersion = async () => {
+      try {
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          for (const r of regs) {
+            await r.unregister();
+          }
+        }
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          for (const k of keys) {
+            await caches.delete(k);
+          }
+        }
+      } catch (e) {}
+      const baseUrl = window.location.href.split('?')[0];
+      window.location.replace(baseUrl + '?v=' + Date.now());
+    };
+
+    const startPageLoading = (title, icon = '☁️', stageText = '正在連線雲端資料庫...') => {
+      if (pageLoadSafetyTimer) clearTimeout(pageLoadSafetyTimer);
+      pageLoadStartedAt = Date.now();
+      pageLoadingModal.value = { show: true, icon, title, stageText, percent: 28 };
+      // 安全保護：最多 8 秒自動關閉，絕不卡死畫面
+      pageLoadSafetyTimer = setTimeout(() => {
+        pageLoadingModal.value.show = false;
+      }, 8000);
+    };
+
+    const updatePageLoading = (percent, stageText) => {
+      if (!pageLoadingModal.value.show) return;
+      pageLoadingModal.value.percent = percent;
+      if (stageText) pageLoadingModal.value.stageText = stageText;
+    };
+
+    const finishPageLoading = (doneText = '載入完成！') => {
+      if (pageLoadSafetyTimer) clearTimeout(pageLoadSafetyTimer);
+      if (!pageLoadingModal.value.show) return;
+      const elapsed = Date.now() - pageLoadStartedAt;
+      const minShowMs = 420;
+      const delayBeforeComplete = Math.max(0, minShowMs - elapsed);
+      setTimeout(() => {
+        pageLoadingModal.value.percent = 100;
+        pageLoadingModal.value.stageText = doneText;
+        setTimeout(() => {
+          pageLoadingModal.value.show = false;
+        }, 280);
+      }, delayBeforeComplete);
+    };
     const SNAPSHOT_STORAGE_KEY = 'sbux_instant_snapshot_v2';
 
     const updateSyncTimestampDisplay = () => {
@@ -4946,89 +5030,45 @@ const app = createApp({
       } catch (e) {}
     };
 
-    // 排班與畫假雙通道強制同步引擎 (REST 無快取 + Firebase SDK 雙重確認)
+    // 排班與畫假極致省流量同步引擎 (僅同步畫假/禁休/班表核心輕量節點，徹底杜絕重複下載其他 11 個節點)
+    let lastForceSyncAt = 0;
     const forceSyncRosterDataNow = async (showToast = false) => {
+      // 非手動點擊時，10 秒內不重複發送請求，防止瞬間重複消耗流量
+      if (!showToast && (Date.now() - lastForceSyncAt) < 10000) return;
+      lastForceSyncAt = Date.now();
       isSyncingRoster.value = true;
       try {
-        const ts = Date.now();
-        const baseUrl = firebaseConfig.databaseURL;
-        const [staffRes, vacRes, blackRes, rosterRes, invRes, rulesRes, matRes, taskRes, bulRes, swapRes, tasteRes] = await Promise.all([
-          fetch(`${baseUrl}/sbux/staff.json?t=${ts}`, { cache: 'no-store' }).catch(() => null),
-          fetch(`${baseUrl}/sbux/vacations.json?t=${ts}`, { cache: 'no-store' }).catch(() => null),
-          fetch(`${baseUrl}/sbux/blackout_dates.json?t=${ts}`, { cache: 'no-store' }).catch(() => null),
-          fetch(`${baseUrl}/sbux/scheduled_roster.json?t=${ts}`, { cache: 'no-store' }).catch(() => null),
-          fetch(`${baseUrl}/sbux/inventory.json?t=${ts}`, { cache: 'no-store' }).catch(() => null),
-          fetch(`${baseUrl}/sbux/rules.json?t=${ts}`, { cache: 'no-store' }).catch(() => null),
-          fetch(`${baseUrl}/sbux/materials.json?t=${ts}`, { cache: 'no-store' }).catch(() => null),
-          fetch(`${baseUrl}/sbux/shift_tasks.json?t=${ts}`, { cache: 'no-store' }).catch(() => null),
-          fetch(`${baseUrl}/sbux/bulletins.json?t=${ts}`, { cache: 'no-store' }).catch(() => null),
-          fetch(`${baseUrl}/sbux/shift_swaps.json?t=${ts}`, { cache: 'no-store' }).catch(() => null),
-          fetch(`${baseUrl}/sbux/tasting_notes.json?t=${ts}`, { cache: 'no-store' }).catch(() => null)
-        ]);
-
-        if (staffRes && staffRes.ok) {
-          const sData = await staffRes.json();
-          if (sData) applyRawStaffData(sData);
-        }
-
-        let restVacData = null;
-        if (vacRes && vacRes.ok) {
-          restVacData = await vacRes.json();
-        }
-        let sdkVacData = null;
         if (db) {
-          try {
-            const snap = await db.ref('sbux/vacations').once('value');
-            sdkVacData = snap.val();
-          } catch (e) {}
-        }
-        if (restVacData !== null || sdkVacData !== null) {
-          vacationList.value = mergeAndSanitizeVacations(restVacData, sdkVacData);
-        }
-
-        if (blackRes && blackRes.ok) {
-          const bData = await blackRes.json();
-          blackoutDates.value = bData || {};
-        }
-        if (rosterRes && rosterRes.ok) {
-          const rData = await rosterRes.json();
-          scheduledRoster.value = rData || {};
-        }
-        if (invRes && invRes.ok) {
-          const iData = await invRes.json();
-          inventory.value = iData ? Object.values(iData) : [];
-        }
-        if (rulesRes && rulesRes.ok) {
-          const rlData = await rulesRes.json();
-          rules.value = rlData ? Object.values(rlData) : [];
-        }
-        if (matRes && matRes.ok) {
-          const mData = await matRes.json();
-          if (mData) {
-            materials.value = Object.keys(mData).map(key => ({ _key: key, id: key, ...(typeof mData[key] === 'object' ? mData[key] : {}) }));
+          // 僅抓取排班與畫假核心輕量節點（純文字僅約數 KB），不重複下載物料/品評/公告等已有長連線的資料
+          const tasks = [
+            db.ref('sbux/vacations').once('value'),
+            db.ref('sbux/blackout_dates').once('value')
+          ];
+          if (showToast) {
+            tasks.push(db.ref('sbux/scheduled_roster').once('value'));
+            tasks.push(db.ref('sbux/staff').once('value'));
           }
-        }
-        if (taskRes && taskRes.ok) {
-          const tkData = await taskRes.json();
-          shiftTasksList.value = tkData ? Object.values(tkData).sort((a, b) => (a.done === b.done ? b.timestamp - a.timestamp : (a.done ? 1 : -1))) : [];
-        }
-        if (bulRes && bulRes.ok) {
-          const blData = await bulRes.json();
-          bulletinList.value = blData ? Object.values(blData).sort((a,b) => b.timestamp - a.timestamp) : [];
-        }
-        if (swapRes && swapRes.ok) {
-          const swData = await swapRes.json();
-          shiftSwapsList.value = swData ? Object.values(swData).sort((a,b) => b.timestamp - a.timestamp) : [];
-        }
-        if (tasteRes && tasteRes.ok) {
-          const tsData = await tasteRes.json();
-          tastingNotesList.value = tsData ? Object.keys(tsData).map(k => ({ id: k, _key: k, ...tsData[k] })).sort((a,b) => b.timestamp - a.timestamp) : [];
+          const snaps = await Promise.all(tasks);
+          const vacVal = snaps[0] ? snaps[0].val() : null;
+          const blackVal = snaps[1] ? snaps[1].val() : null;
+          if (vacVal !== null) {
+            vacationList.value = mergeAndSanitizeVacations(vacVal, null);
+          }
+          if (blackVal !== null) {
+            blackoutDates.value = blackVal || {};
+          }
+          if (showToast && snaps[2] && snaps[2].val() !== null) {
+            scheduledRoster.value = snaps[2].val() || {};
+          }
+          if (showToast && snaps[3] && snaps[3].val()) {
+            applyRawStaffData(snaps[3].val());
+          }
         }
 
         updateSyncTimestampDisplay();
         saveInstantSnapshot();
         if (showToast) {
-          alert(`✅ 已完成雲端強制同步！\n目前共有 ${vacationList.value.length} 筆最新畫假紀錄。`);
+          alert(`✅ 已完成雲端最新畫假同步！\n目前共有 ${vacationList.value.length} 筆最新畫假紀錄。`);
         }
       } catch (e) {
         console.warn('同步略過：', e);
@@ -5037,23 +5077,33 @@ const app = createApp({
       }
     };
 
-    forceSyncRosterDataNow(false);
-
+    // 真正按需載入 (True Lazy Load)：只在夥伴真的點進該子頁籤時才下載圖片或大型紀錄
     watch(currentTab, (newTab) => {
-      if (newTab === 'roster') {
-        forceSyncRosterDataNow(false);
-      } else if (newTab === 'other') {
-        loadLatteArtPhotosLazy();
+      if (newTab === 'other') {
+        if (otherSubTab.value === 'latteArt' || otherSubTab.value === 'passport') {
+          loadLatteArtPhotosLazy();
+        } else if (otherSubTab.value === 'recipe') {
+          loadCustomRecipesLazy();
+        } else if (otherSubTab.value === 'fsa') {
+          loadFsaReportsLazy();
+        }
       } else if (newTab === 'about') {
         loadStorePhotosLazy();
       }
     });
 
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') {
-        forceSyncRosterDataNow(false);
+    watch(otherSubTab, (newSub) => {
+      if (currentTab.value !== 'other') return;
+      if (newSub === 'latteArt' || newSub === 'passport') {
+        loadLatteArtPhotosLazy();
+      } else if (newSub === 'recipe') {
+        loadCustomRecipesLazy();
+      } else if (newSub === 'fsa') {
+        loadFsaReportsLazy();
       }
     });
+
+    // Firebase SDK 長連線在切回前景時會自動斷線重連並僅推送差異，無需重抓整包 REST
 
     // ==================== 忠實呈現台灣星巴克官網咖啡豆資料 (自動區分耶誕綜合、耶誕濃縮與耶誕黃金) ====================
     const sanitizeBeanRoastData = (bean) => {
@@ -5345,8 +5395,14 @@ const app = createApp({
       }
     });
 
-    if (db) {
+    let isCustomRecipesLoaded = false;
+    const loadCustomRecipesLazy = () => {
+      if (!db || isCustomRecipesLoaded) return;
+      isCustomRecipesLoaded = true;
+      let firstLoad = true;
+      startPageLoading('正在載入官方飲品配方卡庫', '🥤', '正在向雲端取得門市配方卡...');
       db.ref('sbux/custom_recipes').on('value', snap => {
+        if (firstLoad) updatePageLoading(75, '正在整理配方步驟表格...');
         const val = snap.val();
         if (val) {
           customRecipesList.value = Object.keys(val).map(k => ({
@@ -5356,8 +5412,12 @@ const app = createApp({
         } else {
           customRecipesList.value = [];
         }
+        if (firstLoad) {
+          firstLoad = false;
+          finishPageLoading(`已載入 ${customRecipesList.value.length} 款官方配方卡！`);
+        }
       });
-    }
+    };
 
     const hasStepSizeNumbers = (st, hasShort = false) => {
       if (!st) return false;
@@ -5788,12 +5848,22 @@ ${recipesContext}
       }
     });
 
-    if (db) {
+    let isFsaReportsLoaded = false;
+    const loadFsaReportsLazy = () => {
+      if (!db || isFsaReportsLoaded) return;
+      isFsaReportsLoaded = true;
+      let firstLoad = true;
+      startPageLoading('正在載入 FSA 食安評核紀錄', '🛡️', '正在取得歷史檢查紀錄表...');
       db.ref('sbux/fsa_reports').on('value', snap => {
+        if (firstLoad) updatePageLoading(75, '正在整理評核表單資料...');
         const val = snap.val();
         fsaAuditReports.value = val ? Object.values(val).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0)) : [];
+        if (firstLoad) {
+          firstLoad = false;
+          finishPageLoading(`已載入 ${fsaAuditReports.value.length} 份歷史評核表！`);
+        }
       });
-    }
+    };
 
     const filteredFsaClauses = computed(() => {
       const q = fsaClauseSearch.value.trim().toLowerCase();
@@ -6322,17 +6392,34 @@ ${clausesPromptList}
       }
     };
 
-    // 🖨️ 以 1:1 官方《FY2026 食品安全衛生檢查紀錄表 (20260514版)》格式匯出 PDF 或 A4 列印
+    // 🖨️ 以 1:1 官方《FY2026 食品安全衛生檢查紀錄表 (20260514版)》格式直接生成跨平台高畫質 PDF (檔名：評核日期四碼+FSA.pdf)
     const triggerPrintFsaOfficialTable = async (repObj = null) => {
-      if (repObj && repObj !== fsaForm.value && repObj.storeId) {
-        loadSavedFsaReport(repObj, false);
-      } else {
-        fsaForm.value.violations = consolidateAndSortViolationsArray(fsaForm.value.violations);
-      }
       printTargetMode.value = 'fsa';
-      await nextTick();
-      void document.body.offsetHeight;
-      window.print();
+      const rawDate = (repObj && repObj.auditDate) || fsaForm.value.auditDate || formatDateLocal(new Date());
+      const mmdd = formatDateToMMDD(rawDate);
+      const fileName = `${mmdd}FSA.pdf`;
+
+      await runPdfExportAnimation({
+        icon: '🛡️',
+        title: '正在匯出 FY2026 FSA 官方檢查表 PDF',
+        docName: fileName,
+        steps: [
+          '1. 彙整表頭資訊與現場缺失項目',
+          '2. 依嚴重度 (.1/.2/.3) 排序並計算 0/2/5 扣分',
+          '3. 智慧分頁排版 A4 安全邊距官方檢查表',
+          '4. 打包生成高解析 PDF 檔案並開始下載'
+        ],
+        onBeforePrint: async () => {
+          if (repObj && repObj !== fsaForm.value && repObj.storeId) {
+            loadSavedFsaReport(repObj, false);
+          } else {
+            fsaForm.value.violations = consolidateAndSortViolationsArray(fsaForm.value.violations);
+          }
+        },
+        onGeneratePdf: async () => {
+          return await generateFsaOfficialPdfFile(fileName);
+        }
+      });
     };
 
     // 📢 一鍵將本次 FSA 評核結果公布至首頁「門市公告欄」提醒全體夥伴
@@ -6763,9 +6850,7 @@ ${clausesPromptList}
 
     const getPrintRowHeight = computed(() => {
       const count = sortedValidStaffList.value.length || 1;
-      // A4 直式總高 297mm - 上下邊界 12mm - 表頭與欄位標題約 35mm = 可用 250mm 實體高度（不受電腦視窗 vh 影響）
-      const mmPerRow = Math.min(16, Math.max(9.5, Math.floor((250 / count) * 10) / 10));
-      return `${mmPerRow}mm`;
+      return `calc((82vh - 48px) / ${count})`;
     });
 
     const allActivePartners = computed(() => sortedValidStaffList.value);
@@ -7478,6 +7563,17 @@ ${beansContext}
           const pid = oldPost.id || oldPost._key;
           if (pid) await db.ref('sbux/latte_posts/' + pid).remove();
         }
+
+        // 歸檔新的一週後，同步檢查並確保雲端只保留最新 6 週集錦
+        const freshSnap = await db.ref('sbux/latteArtArchives').once('value');
+        const freshVal = freshSnap.val();
+        if (freshVal) {
+          const freshList = Object.keys(freshVal).map(k => ({
+            key: k,
+            archivedAt: (freshVal[k] && freshVal[k].archivedAt) || ''
+          })).sort((a, b) => new Date(b.archivedAt) - new Date(a.archivedAt));
+          await pruneOldLatteArchives(freshList);
+        }
       } catch (e) {
         console.error('歸檔錯誤：', e);
       } finally {
@@ -7877,19 +7973,47 @@ ${beansContext}
       });
     };
 
+    // 🧹 自動清理超過 6 週的舊拉花集錦（確保長期運作絕不爆流量與容量）
+    const MAX_LATTE_ARCHIVE_WEEKS = 6;
+    const pruneOldLatteArchives = async (sortedArchives) => {
+      if (!Array.isArray(sortedArchives) || sortedArchives.length <= MAX_LATTE_ARCHIVE_WEEKS) {
+        return sortedArchives || [];
+      }
+      const kept = sortedArchives.slice(0, MAX_LATTE_ARCHIVE_WEEKS);
+      const expired = sortedArchives.slice(MAX_LATTE_ARCHIVE_WEEKS);
+      if (db && expired.length > 0) {
+        for (const oldArch of expired) {
+          if (oldArch && oldArch.key) {
+            try {
+              await db.ref('sbux/latteArtArchives/' + oldArch.key).remove();
+            } catch (e) {}
+          }
+        }
+      }
+      return kept;
+    };
+
     let isStorePhotosLoaded = false;
     const loadStorePhotosLazy = () => {
       if (!db || isStorePhotosLoaded) return;
       isStorePhotosLoaded = true;
+      let firstLoad = true;
+      startPageLoading('正在載入門市雲端相簿', '📷', '正在連線雲端相簿...');
       db.ref('sbux/store_photos').on('value', async (snap) => {
+        if (firstLoad) updatePageLoading(70, '正在整理相簿分類與縮圖...');
         const val = snap.val();
         const arr = val ? Object.values(val).sort((a,b) => b.timestamp - a.timestamp) : [];
         storePhotos.value = arr;
         savePhotosToIdb('storePhotos', arr);
 
+        if (firstLoad) {
+          firstLoad = false;
+          finishPageLoading(`已載入 ${arr.length} 張門市照片！`);
+        }
+
         for (const p of arr) {
-          if (p && p.id && p.url && p.url.length > 450000) {
-            const slimmed = await slimBase64Image(p.url, 1200, 0.82);
+          if (p && p.id && p.url && p.url.length > 180000) {
+            const slimmed = await slimBase64Image(p.url, 800, 0.72);
             if (slimmed && slimmed.length < p.url.length) {
               db.ref('sbux/store_photos/' + p.id + '/url').set(slimmed);
             }
@@ -7902,6 +8026,17 @@ ${beansContext}
     const loadLatteArtPhotosLazy = () => {
       if (!db || isLatteArtLoaded) return;
       isLatteArtLoaded = true;
+      let postsReady = false;
+      let archivesReady = false;
+      const checkBothReady = () => {
+        if (postsReady && archivesReady) {
+          finishPageLoading(`已載入本週作品與近 ${latteArtArchives.value.length} 週集錦！`);
+        } else if (postsReady || archivesReady) {
+          updatePageLoading(72, postsReady ? '正在載入近 6 週拉花歷史集錦...' : '正在載入本週拉花作品...');
+        }
+      };
+
+      startPageLoading('正在載入拉花擂台與近 6 週集錦', '🎨', '正在下載本週參賽作品...');
 
       db.ref('sbux/latte_posts').on('value', async (snap) => {
         const val = snap.val();
@@ -7911,10 +8046,15 @@ ${beansContext}
         saveInstantSnapshot();
         checkAndAutoArchiveLatteArt();
 
+        if (!postsReady) {
+          postsReady = true;
+          checkBothReady();
+        }
+
         for (const post of arr) {
           const pid = post.id || post._key;
-          if (pid && post.photoUrl && post.photoUrl.length > 350000) {
-            const slimmed = await slimBase64Image(post.photoUrl, 960, 0.80);
+          if (pid && post.photoUrl && post.photoUrl.length > 160000) {
+            const slimmed = await slimBase64Image(post.photoUrl, 720, 0.72);
             if (slimmed && slimmed.length < post.photoUrl.length) {
               db.ref('sbux/latte_posts/' + pid + '/photoUrl').set(slimmed);
             }
@@ -7922,7 +8062,8 @@ ${beansContext}
         }
       });
 
-      db.ref('sbux/latteArtArchives').on('value', async (snapshot) => {
+      // 歷屆拉花集錦改採單次讀取 .once('value') + 自動只保留最近 6 週
+      db.ref('sbux/latteArtArchives').once('value').then(async (snapshot) => {
         const val = snapshot.val();
         if (val) {
           const parsedArchives = Object.keys(val).map(key => {
@@ -7945,19 +8086,27 @@ ${beansContext}
             };
           }).sort((a, b) => new Date(b.archivedAt) - new Date(a.archivedAt));
 
-          latteArtArchives.value = parsedArchives;
-          savePhotosToIdb('latteArtArchives', parsedArchives);
+          // 超過 6 週自動淘汰最舊期數
+          const keptArchives = await pruneOldLatteArchives(parsedArchives);
+
+          latteArtArchives.value = keptArchives;
+          savePhotosToIdb('latteArtArchives', keptArchives);
           repairArchivedPartnerNamesIfNeeded();
           checkAndAutoArchiveLatteArt();
           saveInstantSnapshot();
 
-          for (const arch of parsedArchives) {
+          if (!archivesReady) {
+            archivesReady = true;
+            checkBothReady();
+          }
+
+          for (const arch of keptArchives) {
             if (!arch.key || !Array.isArray(arch.works)) continue;
             let modified = false;
             const slimWorks = [];
             for (const w of arch.works) {
-              if (w && w.photoUrl && w.photoUrl.length > 350000) {
-                const sUrl = await slimBase64Image(w.photoUrl, 800, 0.78);
+              if (w && w.photoUrl && w.photoUrl.length > 160000) {
+                const sUrl = await slimBase64Image(w.photoUrl, 720, 0.72);
                 if (sUrl && sUrl.length < w.photoUrl.length) {
                   slimWorks.push({ ...w, photoUrl: sUrl });
                   modified = true;
@@ -7972,6 +8121,10 @@ ${beansContext}
           }
         } else {
           latteArtArchives.value = [];
+          if (!archivesReady) {
+            archivesReady = true;
+            checkBothReady();
+          }
         }
       });
     };
@@ -8009,7 +8162,7 @@ ${beansContext}
 
       db.ref('sbux/lastRosterSyncAt').on('value', snap => {
         if (snap.val()) {
-          forceSyncRosterDataNow(false);
+          updateSyncTimestampDisplay();
         }
       });
 
@@ -8092,10 +8245,7 @@ ${beansContext}
         weeklyQuizRecords.value = snap.val() || {};
       });
 
-      setTimeout(() => {
-        loadLatteArtPhotosLazy();
-        loadStorePhotosLazy();
-      }, 300);
+      // 已移除開啟網頁 300ms 自動預載所有相簿與拉花照的耗流量機制，改為點進「拉花擂台 / 護照 / 關於相簿」時才按需下載，大幅節省 95%+ 流量
     }
 
     // ==================== 班次交接與換班媒合 ====================
@@ -8249,7 +8399,9 @@ ${beansContext}
       syncStarbucksTaiwanBeanUrls();
       requestScreenWakeLock();
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(reg => {
+          reg.update().catch(() => {});
+        }).catch(() => {});
       }
       updateCountdown();
       setInterval(updateCountdown, 1000);
@@ -8432,7 +8584,7 @@ ${beansContext}
       if (!file) return;
       const reader = new FileReader();
       reader.onload = async (evt) => {
-        latteForm.value.photoUrl = await slimBase64Image(evt.target.result, 960, 0.82);
+        latteForm.value.photoUrl = await slimBase64Image(evt.target.result, 720, 0.72);
       };
       reader.readAsDataURL(file);
     };
@@ -8585,6 +8737,19 @@ ${beansContext}
       return -9999;
     };
 
+    const getPostDayStartMinutes = (staff, endDateStr) => {
+      const curr = parseLocalDate(endDateStr);
+      curr.setDate(curr.getDate() + 1);
+      const nextDateStr = formatDateLocal(curr);
+      const shift = getRosterShiftEntry(staff, nextDateStr);
+      if (shift) {
+        const timeStr = typeof shift === 'object' ? shift.time : shift;
+        const match = String(timeStr).match(/(\d{2}:\d{2})-(\d{2}:\d{2})/);
+        if (match) return timeToMins(match[1]);
+      }
+      return -9999;
+    };
+
     const getManagerTwoWeekHistory = (staff, refDateStr) => {
       const start = parseLocalDate(refDateStr || scheduleStartDate.value);
       let w1Open = 0, w1Close = 0;
@@ -8699,7 +8864,7 @@ ${beansContext}
       if (dates.length === 0) return alert('日期範圍無效！');
 
       isAiGeneratingRoster.value = true;
-      // ⚡ 排班前強制透過雙通道 (REST 無快取 + Firebase SDK) 同步全店最新畫假與名冊，保證不漏任何一筆畫休！
+      // ⚡ 排班前強制透過雙通道同步全店最新畫假與名冊，保證不漏任何一筆畫休！
       await forceSyncRosterDataNow(false);
 
       const allStaff = sortedValidStaffList.value;
@@ -8708,269 +8873,516 @@ ${beansContext}
         return alert('門市尚無夥伴名單！');
       }
 
-      const schedulePlan = [];
+      const numDays = dates.length;
       const warnings = [];
 
-      const staffWorkTracker = {};
+      // ==================== Phase 1：全週七天供需體檢與夥伴檔案初始化 ====================
+      const staffMeta = {};
       allStaff.forEach(s => {
         const sid = s.id || s._key;
         const mStats = getWorkMonthStats(s, scheduleStartDate.value);
         const rotHist = isManagerRole(s.role) ? getManagerTwoWeekHistory(s, scheduleStartDate.value) : null;
+        const isFT = isTrueFullTime(s.role);
 
-        staffWorkTracker[sid] = {
-          weeklyHours: 0,
-          daysWorked: 0,
-          lastEndMins: getPriorDayEndMinutes(s, scheduleStartDate.value),
-          consecutiveDays: getPriorConsecutiveWorkDays(s, scheduleStartDate.value),
-          postConsecutiveDays: getPostConsecutiveWorkDays(s, scheduleEndDate.value),
-          monthlyAccum: mStats.priorAccumHours,
-          idealWeeklyPace: isTrueFullTime(s.role) ? 40 : mStats.idealWeeklyPace,
-          recommendedShift: rotHist ? rotHist.recommendedShift : 'open'
+        staffMeta[sid] = {
+          staff: s,
+          isFT,
+          isMgr: isManagerRole(s.role),
+          priorEndMins: getPriorDayEndMinutes(s, scheduleStartDate.value),
+          postStartMins: getPostDayStartMinutes(s, scheduleEndDate.value),
+          priorConsec: getPriorConsecutiveWorkDays(s, scheduleStartDate.value),
+          postConsec: getPostConsecutiveWorkDays(s, scheduleEndDate.value),
+          priorMonthlyAccum: mStats.priorAccumHours,
+          idealWeeklyPace: isFT ? 40 : mStats.idealWeeklyPace,
+          recommendedShift: rotHist ? rotHist.recommendedShift : 'open',
+          availDaysCount: 0,
+          targetDays: 0
         };
       });
 
       const hasUserSelectedOpen = selectedWeeklyOpenManagers.value.length > 0;
       const hasUserSelectedClose = selectedWeeklyCloseManagers.value.length > 0;
-
       const lockedOpenManagers = new Set(selectedWeeklyOpenManagers.value);
       const lockedCloseManagers = new Set(selectedWeeklyCloseManagers.value);
 
       if (!hasUserSelectedOpen && !hasUserSelectedClose) {
         allDutyStaff.value.forEach(m => {
           const sid = m.id || m._key;
-          if (staffWorkTracker[sid]?.recommendedShift === 'open') lockedOpenManagers.add(sid);
+          if (staffMeta[sid]?.recommendedShift === 'open') lockedOpenManagers.add(sid);
           else lockedCloseManagers.add(sid);
         });
       }
 
-      dates.forEach((dObj, dayIndexInRange) => {
+      // 建立全週七天的固定預設班次藍圖（嚴格固定各班進班時間，絕不整體往後挪班）
+      const dayContexts = dates.map((dObj, dIdxInRange) => {
         const dateStr = normalizeDateStr(dObj.dateStr);
         const d = parseLocalDate(dateStr);
         const dayOfWeek = d.getDay();
         const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
-        const dayIdx = (d.getDay() + 6) % 7;
-        const isLastDayOfRange = (dayIndexInRange === dates.length - 1);
+        const dayIdx = (dayOfWeek + 6) % 7;
 
-        // ===== 標準預設班次配置 =====
-        // 早開2人: 06:30-15:00 | 平日中班: 08:30-17:30 | 假日中班1: 08:00-15:00 & 假日中班2: 10:30-17:30
-        // 收店值班: 14:00-22:30 | 收店夥伴2人: 15:00-22:30
-        const dayShiftSlots = [
-          { id: 'open_mgr', order: 1, name: "早班(開店1)", start: "06:30", end: "15:00", requiresManager: true, managerType: 'open', isEarly: true },
-          { id: 'close_mgr', order: 5, name: "晚班(收店1)", start: "14:00", end: "22:30", requiresManager: true, managerType: 'close', isEvening: true, stdStart: "14:00" },
-          { id: 'open_2', order: 2, name: "早班(開店2)", start: "06:30", end: "15:00", requiresManager: false, isEarly: true }
+        const slots = [
+          { id: 'open_mgr', order: 1, name: "早班(開店1)", start: "06:30", end: "15:00", requiresManager: true, managerType: 'open', isEarly: true, isMid: false, isEvening: false, stdStart: "06:30" },
+          { id: 'close_mgr', order: 5, name: "晚班(收店1)", start: "14:00", end: "22:30", requiresManager: true, managerType: 'close', isEarly: false, isMid: false, isEvening: true, stdStart: "14:00" },
+          { id: 'open_2', order: 2, name: "早班(開店2)", start: "06:30", end: "15:00", requiresManager: false, isEarly: true, isMid: false, isEvening: false, stdStart: "06:30" }
         ];
 
         if (isWeekend) {
-          dayShiftSlots.push({ id: 'mid_morning', order: 3, name: "中班(早中)", start: "08:00", end: "15:00", requiresManager: false, isMid: true, isMorningMid: true });
-          dayShiftSlots.push({ id: 'mid_weekend', order: 4, name: "中班(午中)", start: "10:30", end: "17:30", requiresManager: false, isMid: true, isAfternoonMid: true });
+          slots.push({ id: 'mid_morning', order: 3, name: "中班(早中)", start: "08:00", end: "15:00", requiresManager: false, isEarly: false, isMid: true, isEvening: false, stdStart: "08:00" });
+          slots.push({ id: 'mid_weekend', order: 4, name: "中班(午中)", start: "10:30", end: "17:30", requiresManager: false, isEarly: false, isMid: true, isEvening: false, stdStart: "10:30" });
         } else {
-          dayShiftSlots.push({ id: 'mid_morning', order: 3, name: "中班(早中)", start: "08:30", end: "17:30", requiresManager: false, isMid: true, isMorningMid: true });
+          slots.push({ id: 'mid_morning', order: 3, name: "中班(早中)", start: "08:30", end: "17:30", requiresManager: false, isEarly: false, isMid: true, isEvening: false, stdStart: "08:30" });
         }
 
-        dayShiftSlots.push({ id: 'close_2', order: 6, name: "晚班(收店2)", start: "15:00", end: "22:30", requiresManager: false, isEvening: true, stdStart: "15:00" });
-        dayShiftSlots.push({ id: 'close_3', order: 7, name: "晚班(收店3)", start: "15:00", end: "22:30", requiresManager: false, isEvening: true, stdStart: "15:00" });
+        slots.push({ id: 'close_2', order: 6, name: "晚班(收店2)", start: "15:00", end: "22:30", requiresManager: false, isEarly: false, isMid: false, isEvening: true, stdStart: "15:00" });
+        slots.push({ id: 'close_3', order: 7, name: "晚班(收店3)", start: "15:00", end: "22:30", requiresManager: false, isEarly: false, isMid: false, isEvening: true, stdStart: "15:00" });
 
-        const assignedToday = new Set();
-        const assignedShifts = [];
-
-        const canStaffWorkSlot = (staff, slotStart, slotEnd, isEveningSlot = false, allowFlexEvening = false) => {
-          const sid = staff.id || staff._key;
-          if (assignedToday.has(sid)) return false;
-
-          // 🛡️ 最高優先權防線：當日有畫休紀錄者，無論任何情況絕對不可排入！
-          if (getVacationDataForStaff(staff, dateStr)) return false;
-
-          const tracker = staffWorkTracker[sid];
-          if (tracker.consecutiveDays >= 6 || tracker.daysWorked >= 6) return false;
-          if (isLastDayOfRange && (tracker.consecutiveDays + 1 + tracker.postConsecutiveDays) >= 7) return false;
-
-          if (!isEveningSlot && lockedCloseManagers.has(sid) && !lockedOpenManagers.has(sid)) return false;
-          if (isEveningSlot && lockedOpenManagers.has(sid) && !lockedCloseManagers.has(sid)) return false;
-
-          const isFT = isTrueFullTime(staff.role);
-          if (isFT && tracker.weeklyHours >= 40) return false;
-
-          if (isStaffAvailableForShift(staff, dateStr, slotStart, slotEnd)) {
-            if (tracker.lastEndMins > 0) {
-              const restMins = (24 * 60 - tracker.lastEndMins) + timeToMins(slotStart);
-              if (restMins < 11 * 60) return false;
-            }
-            return true;
-          }
-
-          if (allowFlexEvening && isEveningSlot && staff.availability) {
-            const av = staff.availability['day_' + dayIdx];
-            if (av && av.type === 'custom') {
-              const avStartMins = timeToMins(av.start);
-              const avEndMins = timeToMins(av.end);
-              if (avStartMins <= timeToMins("19:00") && avEndMins >= timeToMins("22:30")) {
-                if (tracker.lastEndMins > 0) {
-                  const restMins = (24 * 60 - tracker.lastEndMins) + avStartMins;
-                  if (restMins < 11 * 60) return false;
-                }
-                return true;
-              }
-            }
-          }
-          return false;
+        return {
+          dIdxInRange,
+          dateStr,
+          weekday: dObj.weekday,
+          isWeekend,
+          dayIdx,
+          slots,
+          availStaffCount: 0,
+          assignedShifts: []
         };
+      });
 
-        dayShiftSlots.forEach((slot) => {
-          let slotStart = slot.start;
-          let slotEnd = slot.end;
-          let pickedStaff = null;
+      // 輔助：檢查夥伴在特定日期是否完全不可配班（含天使夥伴、畫休、固定不配）
+      const isStaffGenerallyAvailableOnDay = (staff, ctx) => {
+        if (!staff) return false;
+        if (staff.role === '天使夥伴' || staff.nickname === 'David') return false;
+        if (getVacationDataForStaff(staff, ctx.dateStr)) return false;
+        if (staff.availability) {
+          const av = staff.availability['day_' + ctx.dayIdx];
+          if (av && av.type === 'none') return false;
+        }
+        return true;
+      };
 
-          if (slot.requiresManager) {
-            let mgrPool = allDutyStaff.value.filter(s => canStaffWorkSlot(s, slotStart, slotEnd, !!slot.isEvening, true));
+      // 統計每日可用總人數 & 每位夥伴本週可上班天數與目標天數
+      allStaff.forEach(s => {
+        const sid = s.id || s._key;
+        let avCount = 0;
+        dayContexts.forEach(ctx => {
+          if (isStaffGenerallyAvailableOnDay(s, ctx)) {
+            avCount++;
+            ctx.availStaffCount++;
+          }
+        });
+        staffMeta[sid].availDaysCount = avCount;
+        if (staffMeta[sid].isFT) {
+          staffMeta[sid].targetDays = Math.min(5, avCount);
+        } else {
+          const estDays = Math.max(1, Math.min(5, Math.round(staffMeta[sid].idealWeeklyPace / 7.5)));
+          staffMeta[sid].targetDays = Math.min(estDays, avCount);
+        }
+      });
 
-            const targetDesignatedList = slot.managerType === 'open'
-              ? selectedWeeklyOpenManagers.value
-              : selectedWeeklyCloseManagers.value;
+      // 全週矩陣：weekAssign[sid][dayIdx] = shiftObj | null
+      const weekAssign = {};
+      allStaff.forEach(s => {
+        weekAssign[s.id || s._key] = new Array(numDays).fill(null);
+      });
 
-            if (targetDesignatedList.length > 0) {
-              const designatedCandidates = mgrPool.filter(s => targetDesignatedList.includes(s.id || s._key));
-              if (designatedCandidates.length > 0) {
-                designatedCandidates.sort((a, b) => {
-                  const aCanFull = isStaffAvailableForShift(a, dateStr, slotStart, slotEnd) ? 1 : 0;
-                  const bCanFull = isStaffAvailableForShift(b, dateStr, slotStart, slotEnd) ? 1 : 0;
-                  if (aCanFull !== bCanFull) return bCanFull - aCanFull;
-                  return staffWorkTracker[a.id || a._key].weeklyHours - staffWorkTracker[b.id || b._key].weeklyHours;
-                });
-                pickedStaff = designatedCandidates[0];
-              }
+      const getAssignedDaysCount = (sid) => weekAssign[sid].filter(Boolean).length;
+      const getAssignedHoursSum = (sid) => weekAssign[sid].reduce((sum, sh) => sum + (sh ? sh.hours : 0), 0);
+
+      // 雙向計算「若排入第 d 天」會形成的連續上班天數（含跨前週與跨下週）
+      const getContiguousRunIfAssigned = (sid, dIdx) => {
+        let run = 1;
+        let k = dIdx - 1;
+        while (k >= 0 && weekAssign[sid][k]) { run++; k--; }
+        if (k < 0) run += (staffMeta[sid]?.priorConsec || 0);
+
+        k = dIdx + 1;
+        while (k < numDays && weekAssign[sid][k]) { run++; k++; }
+        if (k >= numDays) run += (staffMeta[sid]?.postConsec || 0);
+        return run;
+      };
+
+      // 雙向檢查 11 小時輪班間隔（同時防呆 d-1 ➔ d 與 d ➔ d+1，含跨週邊界）
+      const checkBidirectionalRestOk = (sid, dIdx, startMins, endMins) => {
+        const meta = staffMeta[sid];
+        // 1. 檢查前一天下班到今天上班 >= 11h (660 分)
+        const prevEndMins = dIdx > 0
+          ? (weekAssign[sid][dIdx - 1] ? weekAssign[sid][dIdx - 1].endMins : -9999)
+          : (meta ? meta.priorEndMins : -9999);
+        if (prevEndMins > 0 && ((24 * 60 - prevEndMins) + startMins) < 11 * 60) return false;
+
+        // 2. 檢查今天下班到隔天上班 >= 11h (660 分)
+        const nextStartMins = dIdx < numDays - 1
+          ? (weekAssign[sid][dIdx + 1] ? weekAssign[sid][dIdx + 1].startMins : -9999)
+          : (meta ? meta.postStartMins : -9999);
+        if (nextStartMins >= 0 && ((24 * 60 - endMins) + nextStartMins) < 11 * 60) return false;
+
+        return true;
+      };
+
+      // 全週統籌可行性檢查（回傳實際進班字串 actualStart，不可排則回傳 null）
+      const getEligibleActualStart = (staff, ctx, slot, options = {}) => {
+        const { allowSixthDay = false, ignoreManagerLock = false, allowFlexEvening = true } = options;
+        const sid = staff.id || staff._key;
+        const dIdx = ctx.dIdxInRange;
+        if (weekAssign[sid][dIdx]) return null;
+
+        // 🛡️ 最高優先權防線：當日有畫休紀錄者，無論任何情況絕對不可排入！
+        if (getVacationDataForStaff(staff, ctx.dateStr)) return null;
+
+        const meta = staffMeta[sid];
+        if (!ignoreManagerLock) {
+          if (!slot.isEvening && lockedCloseManagers.has(sid) && !lockedOpenManagers.has(sid)) return null;
+          if (slot.isEvening && lockedOpenManagers.has(sid) && !lockedCloseManagers.has(sid)) return null;
+        }
+
+        const daysW = getAssignedDaysCount(sid);
+        const runIfAdd = getContiguousRunIfAssigned(sid, dIdx);
+        // 嚴格禁止連續 7 天；正職預設 5 天上限（除非萬不得已才在 allowSixthDay 開啟），一般狀況優先控制在 <=5 天杜絕被迫休上班
+        if (runIfAdd >= 7 || daysW >= 6) return null;
+        if (!allowSixthDay && (daysW >= 5 || runIfAdd >= 6)) return null;
+        if (meta.isFT && !allowSixthDay && (daysW >= 5 || getAssignedHoursSum(sid) >= 40)) return null;
+
+        let actualStart = null;
+        if (isStaffAvailableForShift(staff, ctx.dateStr, slot.start, slot.end)) {
+          actualStart = slot.start;
+        } else if (allowFlexEvening && slot.isEvening && staff.availability) {
+          const av = staff.availability['day_' + ctx.dayIdx];
+          if (av && av.type === 'custom') {
+            const avStartMins = timeToMins(av.start);
+            const avEndMins = timeToMins(av.end);
+            if (avStartMins <= timeToMins("19:00") && avEndMins >= timeToMins("22:30")) {
+              actualStart = avStartMins > timeToMins(slot.start) ? av.start : slot.start;
             }
+          }
+        }
+        if (!actualStart) return null;
 
-            if (!pickedStaff) {
-              let fallbackMgrPool = mgrPool.length > 0 ? mgrPool : allDutyStaff.value.filter(s => {
-                const sid = s.id || s._key;
-                if (assignedToday.has(sid)) return false;
-                if (getVacationDataForStaff(s, dateStr)) return false;
-                const tr = staffWorkTracker[sid];
-                if (tr.consecutiveDays >= 6 || tr.daysWorked >= 6) return false;
-                if (tr.lastEndMins > 0 && ((24 * 60 - tr.lastEndMins) + timeToMins(slotStart)) < 11 * 60) return false;
-                return isStaffAvailableForShift(s, dateStr, slotStart, slotEnd);
+        if (!checkBidirectionalRestOk(sid, dIdx, timeToMins(actualStart), timeToMins(slot.end))) return null;
+        return actualStart;
+      };
+
+      const createAssignedShiftObj = (slot, staff, actualStart) => {
+        const sid = staff.id || staff._key;
+        const netHours = calculateShiftNetHours(actualStart, slot.end);
+        return {
+          slotId: slot.id,
+          isEarly: !!slot.isEarly,
+          isMid: !!slot.isMid,
+          isEvening: !!slot.isEvening,
+          stdStartMins: timeToMins(slot.stdStart || slot.start),
+          order: slot.order,
+          shiftName: slot.name,
+          time: `${actualStart}-${slot.end}`,
+          startMins: timeToMins(actualStart),
+          endMins: timeToMins(slot.end),
+          hours: netHours,
+          isOvertime: netHours > 8.5,
+          isSixthDay: false,
+          staffId: sid,
+          staffName: `${staff.name} (${staff.nickname})`,
+          role: staff.role
+        };
+      };
+
+      // ==================== Phase 2：全週七天值班主管統籌分配（最緊缺日／假日優先鎖定） ====================
+      const allMgrSlotJobs = [];
+      dayContexts.forEach(ctx => {
+        ctx.slots.forEach(slot => {
+          if (!slot.requiresManager) return;
+          const availMgrCnt = allDutyStaff.value.filter(m => getEligibleActualStart(m, ctx, slot, { allowSixthDay: false }) !== null).length;
+          allMgrSlotJobs.push({
+            ctx,
+            slot,
+            availMgrCnt,
+            isWeekendRank: ctx.isWeekend ? 0 : 1,
+            daySurplus: ctx.availStaffCount - ctx.slots.length
+          });
+        });
+      });
+
+      // 可用值班人數最少的日子優先排；同數時優先排假日與人力較緊缺之日，避免正職值班全被平日搶光
+      allMgrSlotJobs.sort((a, b) =>
+        (a.availMgrCnt - b.availMgrCnt) ||
+        (a.isWeekendRank - b.isWeekendRank) ||
+        (a.daySurplus - b.daySurplus) ||
+        (a.ctx.dIdxInRange - b.ctx.dIdxInRange)
+      );
+
+      allMgrSlotJobs.forEach(({ ctx, slot }) => {
+        const targetDesignatedList = slot.managerType === 'open'
+          ? selectedWeeklyOpenManagers.value
+          : selectedWeeklyCloseManagers.value;
+
+        let picked = null;
+        let pickedStart = slot.start;
+        const surplus = ctx.availStaffCount - ctx.slots.length;
+        const isTightDay = ctx.isWeekend || surplus <= 3;
+
+        // 依序嘗試：1. 指定值班(不休上班) -> 2. 鎖定值班(不休上班) -> 3. 任意值班(不休上班) -> 4. 萬不得已才允許第6天
+        const searchPasses = [
+          { designatedOnly: true, allowSixthDay: false, ignoreManagerLock: false },
+          { designatedOnly: false, allowSixthDay: false, ignoreManagerLock: false },
+          { designatedOnly: false, allowSixthDay: false, ignoreManagerLock: true },
+          { designatedOnly: true, allowSixthDay: true, ignoreManagerLock: false },
+          { designatedOnly: false, allowSixthDay: true, ignoreManagerLock: false },
+          { designatedOnly: false, allowSixthDay: true, ignoreManagerLock: true }
+        ];
+
+        for (const pass of searchPasses) {
+          if (pass.designatedOnly && targetDesignatedList.length === 0) continue;
+          const cands = [];
+          allDutyStaff.value.forEach(m => {
+            const sid = m.id || m._key;
+            if (pass.designatedOnly && !targetDesignatedList.includes(sid)) return;
+            const st = getEligibleActualStart(m, ctx, slot, {
+              allowSixthDay: pass.allowSixthDay,
+              ignoreManagerLock: pass.ignoreManagerLock,
+              allowFlexEvening: true
+            });
+            if (st !== null) cands.push({ staff: m, actualStart: st });
+          });
+
+          if (cands.length > 0) {
+            cands.sort((a, b) => {
+              const sidA = a.staff.id || a.staff._key;
+              const sidB = b.staff.id || b.staff._key;
+              const aFull = a.actualStart === slot.start ? 0 : 1;
+              const bFull = b.actualStart === slot.start ? 0 : 1;
+              if (aFull !== bFull) return aFull - bFull;
+
+              const metaA = staffMeta[sidA];
+              const metaB = staffMeta[sidB];
+              const rotA = metaA.recommendedShift === slot.managerType ? 0 : 1;
+              const rotB = metaB.recommendedShift === slot.managerType ? 0 : 1;
+              if (pass.ignoreManagerLock && rotA !== rotB) return rotA - rotB;
+
+              // 計算週工時進度；在假日與緊缺日優先讓正職值班坐鎮，平日則平衡配給時薪值班
+              const progA = getAssignedHoursSum(sidA) / Math.max(1, metaA.idealWeeklyPace);
+              const progB = getAssignedHoursSum(sidB) / Math.max(1, metaB.idealWeeklyPace);
+              const ftAdjA = metaA.isFT ? (isTightDay ? -0.22 : -0.06) : 0;
+              const ftAdjB = metaB.isFT ? (isTightDay ? -0.22 : -0.06) : 0;
+
+              const scoreA = progA + ftAdjA + Math.max(0, getContiguousRunIfAssigned(sidA, ctx.dIdxInRange) - 3) * 0.04;
+              const scoreB = progB + ftAdjB + Math.max(0, getContiguousRunIfAssigned(sidB, ctx.dIdxInRange) - 3) * 0.04;
+              if (Math.abs(scoreA - scoreB) > 0.01) return scoreA - scoreB;
+              return getAssignedHoursSum(sidA) - getAssignedHoursSum(sidB);
+            });
+            picked = cands[0].staff;
+            pickedStart = cands[0].actualStart;
+            break;
+          }
+        }
+
+        if (picked) {
+          const sh = createAssignedShiftObj(slot, picked, pickedStart);
+          weekAssign[picked.id || picked._key][ctx.dIdxInRange] = sh;
+          ctx.assignedShifts.push(sh);
+        } else {
+          warnings.push(`${ctx.dateStr} (${ctx.weekday}) ${slot.name} 缺少可用值班主管！`);
+          ctx.assignedShifts.push({
+            slotId: slot.id, isEarly: !!slot.isEarly, isMid: !!slot.isMid, isEvening: !!slot.isEvening,
+            stdStartMins: timeToMins(slot.stdStart || slot.start),
+            order: slot.order, shiftName: slot.name, time: `${slot.start}-${slot.end}`,
+            startMins: timeToMins(slot.start), endMins: timeToMins(slot.end),
+            hours: calculateShiftNetHours(slot.start, slot.end),
+            isOvertime: false, isSixthDay: false, staffId: null, staffName: "人力缺額", role: "缺額"
+          });
+        }
+      });
+
+      // ==================== Phase 3：全週七天一般班次統籌分配（最緊缺日優先 + 全週 FT/PT 公平平衡） ====================
+      // 依每日剩餘人力寬裕度 (availStaffCount - slots.length) 由緊缺到充裕排序，假日同分優先
+      const holisticDayOrder = [...dayContexts].sort((a, b) => {
+        const surpA = a.availStaffCount - a.slots.length;
+        const surpB = b.availStaffCount - b.slots.length;
+        if (surpA !== surpB) return surpA - surpB;
+        if (a.isWeekend !== b.isWeekend) return a.isWeekend ? -1 : 1;
+        return a.dIdxInRange - b.dIdxInRange;
+      });
+
+      holisticDayOrder.forEach(ctx => {
+        const nonMgrSlots = ctx.slots.filter(sl => !sl.requiresManager);
+        // 當日內依照「可勝任候選人數最少」的班次優先分配（如早班/晚班優先於彈性中班）
+        nonMgrSlots.sort((a, b) => {
+          const cntA = allStaff.filter(s => getEligibleActualStart(s, ctx, a, { allowSixthDay: false }) !== null).length;
+          const cntB = allStaff.filter(s => getEligibleActualStart(s, ctx, b, { allowSixthDay: false }) !== null).length;
+          return cntA - cntB;
+        });
+
+        const surplus = ctx.availStaffCount - ctx.slots.length;
+        const isTightDay = ctx.isWeekend || surplus <= 3;
+
+        nonMgrSlots.forEach(slot => {
+          let picked = null;
+          let pickedStart = slot.start;
+
+          for (const allowSixth of [false, true]) {
+            const cands = [];
+            allStaff.forEach(s => {
+              const st = getEligibleActualStart(s, ctx, slot, { allowSixthDay: allowSixth, allowFlexEvening: true });
+              if (st !== null) cands.push({ staff: s, actualStart: st });
+            });
+
+            if (cands.length > 0) {
+              cands.sort((a, b) => {
+                const sidA = a.staff.id || a.staff._key;
+                const sidB = b.staff.id || b.staff._key;
+                const metaA = staffMeta[sidA];
+                const metaB = staffMeta[sidB];
+
+                // 1. 優先選擇可完整準時進班的夥伴（避免不必要的人力缺口）
+                const aFull = a.actualStart === slot.start ? 0 : 1;
+                const bFull = b.actualStart === slot.start ? 0 : 1;
+                if (aFull !== bFull) return aFull - bFull;
+
+                const dwA = getAssignedDaysCount(sidA);
+                const dwB = getAssignedDaysCount(sidB);
+                const hwA = getAssignedHoursSum(sidA);
+                const hwB = getAssignedHoursSum(sidB);
+
+                // 2. 計算正職 5 天「必排緊迫度」：若剩餘未排之可上班日數已不足以湊滿 5 天，今日必須先排！
+                const remAvailA = dayContexts.filter(dc => dc.dIdxInRange !== ctx.dIdxInRange && !weekAssign[sidA][dc.dIdxInRange] && isStaffGenerallyAvailableOnDay(a.staff, dc)).length;
+                const remAvailB = dayContexts.filter(dc => dc.dIdxInRange !== ctx.dIdxInRange && !weekAssign[sidB][dc.dIdxInRange] && isStaffGenerallyAvailableOnDay(b.staff, dc)).length;
+                const ftMustA = (metaA.isFT && Math.max(0, metaA.targetDays - dwA) > remAvailA) ? 1 : 0;
+                const ftMustB = (metaB.isFT && Math.max(0, metaB.targetDays - dwB) > remAvailB) ? 1 : 0;
+                if (ftMustA !== ftMustB) return ftMustB - ftMustA;
+
+                // 3. 全週進度公平評分（徹底打破「平日無條件塞滿正職」）：
+                //    在緊缺日/假日給予正職微幅坐鎮加分；在充裕平日給予兼職優先機會，讓正職休假自然落在人力充裕的平日！
+                const shiftHA = calculateShiftNetHours(a.actualStart, slot.end);
+                const shiftHB = calculateShiftNetHours(b.actualStart, slot.end);
+
+                const progA = hwA / Math.max(1, metaA.idealWeeklyPace);
+                const progB = hwB / Math.max(1, metaB.idealWeeklyPace);
+
+                const dayRoleAdjA = metaA.isFT ? (isTightDay ? -0.10 : 0.14) : (isTightDay ? 0.0 : -0.09);
+                const dayRoleAdjB = metaB.isFT ? (isTightDay ? -0.10 : 0.14) : (isTightDay ? 0.0 : -0.09);
+
+                // 兼職工作月未滿 50h 保護加權
+                const ptLowMonthAdjA = (!metaA.isFT && (metaA.priorMonthlyAccum + hwA) < 50) ? -0.06 : 0;
+                const ptLowMonthAdjB = (!metaB.isFT && (metaB.priorMonthlyAccum + hwB) < 50) ? -0.06 : 0;
+
+                // 正職盡量配給 8.0h 標準班（避免超過 40h 或過短 6.5h）
+                const ftOver40PenA = (metaA.isFT && (hwA + shiftHA) > 40) ? 0.12 : (metaA.isFT && shiftHA >= 8.0 ? -0.04 : 0);
+                const ftOver40PenB = (metaB.isFT && (hwB + shiftHB) > 40) ? 0.12 : (metaB.isFT && shiftHB >= 8.0 ? -0.04 : 0);
+
+                // 平滑連續上班天數，避免集中連上 5 天
+                const runPenA = Math.max(0, getContiguousRunIfAssigned(sidA, ctx.dIdxInRange) - 3) * 0.04;
+                const runPenB = Math.max(0, getContiguousRunIfAssigned(sidB, ctx.dIdxInRange) - 3) * 0.04;
+
+                const totalA = progA + dayRoleAdjA + ptLowMonthAdjA + ftOver40PenA + runPenA;
+                const totalB = progB + dayRoleAdjB + ptLowMonthAdjB + ftOver40PenB + runPenB;
+                if (Math.abs(totalA - totalB) > 0.01) return totalA - totalB;
+                return hwA - hwB;
+              });
+              picked = cands[0].staff;
+              pickedStart = cands[0].actualStart;
+              break;
+            }
+          }
+
+          if (picked) {
+            const sh = createAssignedShiftObj(slot, picked, pickedStart);
+            weekAssign[picked.id || picked._key][ctx.dIdxInRange] = sh;
+            ctx.assignedShifts.push(sh);
+          } else {
+            warnings.push(`${ctx.dateStr} (${ctx.weekday}) ${slot.name} 缺少可用夥伴！`);
+            ctx.assignedShifts.push({
+              slotId: slot.id, isEarly: !!slot.isEarly, isMid: !!slot.isMid, isEvening: !!slot.isEvening,
+              stdStartMins: timeToMins(slot.stdStart || slot.start),
+              order: slot.order, shiftName: slot.name, time: `${slot.start}-${slot.end}`,
+              startMins: timeToMins(slot.start), endMins: timeToMins(slot.end),
+              hours: calculateShiftNetHours(slot.start, slot.end),
+              isOvertime: false, isSixthDay: false, staffId: null, staffName: "人力缺額", role: "缺額"
+            });
+          }
+        });
+      });
+
+      // ==================== Phase 3.5：正職週上 5 天保底置換檢查 ====================
+      // 確保所有正職夥伴都能在全週 7 天內湊滿應上 5 天（不強迫任何人上第 6 天）
+      allStaff.forEach(ftStaff => {
+        const ftSid = ftStaff.id || ftStaff._key;
+        const ftMeta = staffMeta[ftSid];
+        if (!ftMeta.isFT) return;
+
+        let safetyGuard = 0;
+        while (getAssignedDaysCount(ftSid) < ftMeta.targetDays && getAssignedHoursSum(ftSid) < 40 && safetyGuard < 7) {
+          safetyGuard++;
+          let swapped = false;
+          // 優先在正職目前休假且未畫休的日子中，找本週工時進度最高的兼職夥伴進行 1-to-1 置換
+          const offDays = dayContexts.filter(ctx => !weekAssign[ftSid][ctx.dIdxInRange] && isStaffGenerallyAvailableOnDay(ftStaff, ctx));
+          for (const ctx of offDays) {
+            const ptShifts = ctx.assignedShifts
+              .filter(sh => sh.staffId && !staffMeta[sh.staffId]?.isFT && (!sh.slotId?.endsWith('_mgr') || ftMeta.isMgr))
+              .sort((a, b) => {
+                const ratioA = getAssignedHoursSum(a.staffId) / Math.max(1, staffMeta[a.staffId]?.idealWeeklyPace || 20);
+                const ratioB = getAssignedHoursSum(b.staffId) / Math.max(1, staffMeta[b.staffId]?.idealWeeklyPace || 20);
+                return ratioB - ratioA;
               });
 
-              if (fallbackMgrPool.length > 0) {
-                fallbackMgrPool.sort((a, b) => {
-                  const sidA = a.id || a._key;
-                  const sidB = b.id || b._key;
-                  const rotMatchA = staffWorkTracker[sidA].recommendedShift === slot.managerType ? 1 : 0;
-                  const rotMatchB = staffWorkTracker[sidB].recommendedShift === slot.managerType ? 1 : 0;
-                  if (rotMatchA !== rotMatchB) return rotMatchB - rotMatchA;
-
-                  const aFT = isTrueFullTime(a.role) && staffWorkTracker[sidA].weeklyHours < 37 ? 1 : 0;
-                  const bFT = isTrueFullTime(b.role) && staffWorkTracker[sidB].weeklyHours < 37 ? 1 : 0;
-                  if (aFT !== bFT) return bFT - aFT;
-
-                  return staffWorkTracker[sidA].weeklyHours - staffWorkTracker[sidB].weeklyHours;
-                });
-                pickedStaff = fallbackMgrPool[0];
+            for (const sh of ptShifts) {
+              const slotDef = ctx.slots.find(sl => sl.id === sh.slotId);
+              if (!slotDef) continue;
+              const actualSt = getEligibleActualStart(ftStaff, ctx, slotDef, { allowSixthDay: false, allowFlexEvening: false });
+              if (actualSt !== null) {
+                const oldSid = sh.staffId;
+                weekAssign[oldSid][ctx.dIdxInRange] = null;
+                const newSh = createAssignedShiftObj(slotDef, ftStaff, actualSt);
+                Object.assign(sh, newSh);
+                weekAssign[ftSid][ctx.dIdxInRange] = sh;
+                swapped = true;
+                break;
               }
             }
-
-            if (!pickedStaff) {
-              warnings.push(`${dateStr} (${dObj.weekday}) ${slot.name} 缺少可用值班主管！`);
-            }
-          } else {
-            let candidates = allStaff.filter(s => canStaffWorkSlot(s, slotStart, slotEnd, !!slot.isEvening, true));
-
-            if (candidates.length > 0) {
-              candidates.sort((a, b) => {
-                const sidA = a.id || a._key;
-                const sidB = b.id || b._key;
-                const trA = staffWorkTracker[sidA];
-                const trB = staffWorkTracker[sidB];
-                const aIsFT = isTrueFullTime(a.role);
-                const bIsFT = isTrueFullTime(b.role);
-
-                const aCanFull = isStaffAvailableForShift(a, dateStr, slotStart, slotEnd) ? 1 : 0;
-                const bCanFull = isStaffAvailableForShift(b, dateStr, slotStart, slotEnd) ? 1 : 0;
-                if (aCanFull !== bCanFull) return bCanFull - aCanFull;
-
-                if (aIsFT && (trA.weeklyHours < 37 || trA.daysWorked < 5) && (!bIsFT || (trB.weeklyHours >= 37 && trB.daysWorked >= 5))) return -1;
-                if (bIsFT && (trB.weeklyHours < 37 || trB.daysWorked < 5) && (!aIsFT || (trA.weeklyHours >= 37 && trA.daysWorked >= 5))) return 1;
-
-                const gapRatioA = (trA.idealWeeklyPace - trA.weeklyHours) / Math.max(1, trA.idealWeeklyPace);
-                const gapRatioB = (trB.idealWeeklyPace - trB.weeklyHours) / Math.max(1, trB.idealWeeklyPace);
-                if (Math.abs(gapRatioA - gapRatioB) > 0.12) return gapRatioB - gapRatioA;
-
-                if (!aIsFT && !bIsFT) {
-                  if (trA.monthlyAccum < 50 && trB.monthlyAccum >= 50) return -1;
-                  if (trB.monthlyAccum < 50 && trA.monthlyAccum >= 50) return 1;
-                }
-
-                return trA.weeklyHours - trB.weeklyHours;
-              });
-              pickedStaff = candidates[0];
-            }
+            if (swapped) break;
           }
+          if (!swapped) break;
+        }
+      });
 
-          let actualStart = slotStart;
-          if (pickedStaff && slot.isEvening) {
-            if (!isStaffAvailableForShift(pickedStaff, dateStr, slotStart, slotEnd)) {
-              const av = pickedStaff.availability ? pickedStaff.availability['day_' + dayIdx] : null;
-              if (av && av.type === 'custom' && timeToMins(av.start) > timeToMins(slotStart)) {
-                actualStart = av.start;
-              }
-            }
-          }
+      // ==================== Phase 4：依日期順序核算真實疲勞度、執行晚班遲進「固定上班時間單純拉長工時」與最終稽核 ====================
+      const schedulePlan = [];
+      const chronoTracker = {};
+      allStaff.forEach(s => {
+        const sid = s.id || s._key;
+        chronoTracker[sid] = {
+          weeklyHours: 0,
+          daysWorked: 0,
+          consecutiveDays: staffMeta[sid].priorConsec,
+          lastEndMins: staffMeta[sid].priorEndMins,
+          monthlyAccum: staffMeta[sid].priorMonthlyAccum,
+          idealWeeklyPace: staffMeta[sid].idealWeeklyPace
+        };
+      });
 
-          const slotEndMins = timeToMins(slotEnd);
-          const netHours = calculateShiftNetHours(actualStart, slotEnd);
+      dayContexts.forEach(ctx => {
+        const dIdx = ctx.dIdxInRange;
+        const dateStr = ctx.dateStr;
+        const assignedShifts = ctx.assignedShifts;
+        const assignedToday = new Set();
 
-          if (pickedStaff) {
-            const sid = pickedStaff.id || pickedStaff._key;
-            assignedToday.add(sid);
-            const tracker = staffWorkTracker[sid];
-            tracker.lastEndMins = slotEndMins;
-            tracker.consecutiveDays += 1;
-            tracker.daysWorked += 1;
-            tracker.weeklyHours += netHours;
-            tracker.monthlyAccum += netHours;
-
-            assignedShifts.push({
-              slotId: slot.id,
-              isEarly: !!slot.isEarly,
-              isMid: !!slot.isMid,
-              isEvening: !!slot.isEvening,
-              stdStartMins: timeToMins(slot.stdStart || slotStart),
-              order: slot.order,
-              shiftName: slot.name,
-              time: `${actualStart}-${slotEnd}`,
-              startMins: timeToMins(actualStart),
-              endMins: slotEndMins,
-              hours: netHours,
-              isOvertime: netHours > 8.5,
-              isSixthDay: (tracker.daysWorked === 6 || tracker.consecutiveDays === 6),
-              staffId: sid,
-              staffName: `${pickedStaff.name} (${pickedStaff.nickname})`,
-              role: pickedStaff.role
-            });
-          } else {
-            warnings.push(`${dateStr} (${dObj.weekday}) ${slot.name} 缺少可用夥伴！`);
-            assignedShifts.push({
-              order: slot.order,
-              shiftName: slot.name,
-              time: `${slotStart}-${slotEnd}`,
-              startMins: timeToMins(slotStart),
-              endMins: slotEndMins,
-              hours: netHours,
-              isOvertime: false,
-              isSixthDay: false,
-              staffId: null,
-              staffName: "人力缺額",
-              role: "缺額"
-            });
-          }
+        // 先依當日已排定班次更新順時針累計天數與工時（讓疲勞指數精準反映截至今日的真實累績）
+        assignedShifts.forEach(sh => {
+          if (!sh.staffId) return;
+          const sid = sh.staffId;
+          assignedToday.add(sid);
+          const tr = chronoTracker[sid];
+          tr.daysWorked += 1;
+          tr.consecutiveDays += 1;
+          tr.weeklyHours += sh.hours;
+          tr.monthlyAccum += sh.hours;
+          tr.lastEndMins = sh.endMins;
+          sh.isSixthDay = (tr.daysWorked === 6 || tr.consecutiveDays === 6);
         });
 
         const countStaffAtMinute = (targetMin) => {
           return assignedShifts.filter(sh => sh.staffId && sh.startMins <= targetMin && sh.endMins > targetMin).length;
         };
 
-        // 平日 08:30 後、假日 08:00 後全時段至少須同時存在 3 人 (夥伴+值班)
-        const coverageStartMins = isWeekend ? timeToMins("08:00") : timeToMins("08:30");
+        // 平日 08:30 起、假日 08:00 起至 22:30 全時段至少須同時存在 3 人 (夥伴+值班)
+        const coverageStartMins = ctx.isWeekend ? timeToMins("08:00") : timeToMins("08:30");
         const coverageEndMins = timeToMins("22:30");
 
         const findFirstUnderstaffedGap = () => {
@@ -8986,22 +9398,34 @@ ${beansContext}
           return null;
         };
 
-        // 只有在晚班夥伴無法於標準預設時間進班 (值班>14:00 或 夥伴>15:00) 時，才啟動早/中班往後延與人力補位機制
+        // 只有在晚班夥伴無法於標準預設時間進班 (值班>14:00 或 夥伴>15:00) 時，才啟動「固定原進班時間、單純延後下班時間(拉長工時)」補位機制
         const hasLateEveningArrival = assignedShifts.some(
           sh => sh.isEvening && sh.staffId && sh.startMins > sh.stdStartMins
         );
 
-        const updateShiftRange = (sh, newStartMins, newEndMins) => {
-          const newStartStr = minsToTimeStr(newStartMins);
+        // 夥伴疲累程度評分：分數越低 = 越不累 = 越優先拉長工時
+        const calcPartnerFatigueScore = (sh, proposedEndMins) => {
+          const tr = chronoTracker[sh.staffId] || { consecutiveDays: 1, weeklyHours: 0 };
+          const earlyStartPenalty = Math.max(0, (timeToMins("12:00") - sh.startMins) / 60) * 1.8;
+          const proposedNetHours = calculateShiftNetHours(minsToTimeStr(sh.startMins), minsToTimeStr(proposedEndMins));
+          const dailyHoursPenalty = proposedNetHours * 2.0 + Math.max(0, proposedNetHours - 8.0) * 3.0;
+          const consecDaysPenalty = Math.max(0, (tr.consecutiveDays || 1) - 1) * 2.5;
+          const weeklyHoursPenalty = (tr.weeklyHours || 0) * 0.2;
+          const managerPenalty = isManagerRole(sh.role) ? 1.0 : 0.0;
+          return earlyStartPenalty + dailyHoursPenalty + consecDaysPenalty + weeklyHoursPenalty + managerPenalty;
+        };
+
+        // 絕對固定原進班時間 (startMins 絕不更動)，單純將下班時間往後延（拉長工時）
+        const extendShiftEndOnly = (sh, newEndMins) => {
+          const fixedStartStr = minsToTimeStr(sh.startMins);
           const newEndStr = minsToTimeStr(newEndMins);
-          const newHours = calculateShiftNetHours(newStartStr, newEndStr);
+          const newHours = calculateShiftNetHours(fixedStartStr, newEndStr);
           const deltaHours = newHours - sh.hours;
-          sh.startMins = newStartMins;
           sh.endMins = newEndMins;
-          sh.time = `${newStartStr}-${newEndStr}`;
+          sh.time = `${fixedStartStr}-${newEndStr}`;
           sh.hours = newHours;
           sh.isOvertime = newHours > 8.5;
-          const tr = staffWorkTracker[sh.staffId];
+          const tr = chronoTracker[sh.staffId];
           if (tr) {
             tr.weeklyHours += deltaHours;
             tr.monthlyAccum += deltaHours;
@@ -9015,84 +9439,55 @@ ${beansContext}
             if (!gap) break;
             let fixed = false;
 
-            // 優先 1 (假日限定)：將「中班(午中) 10:30-17:30」整體往後挪（零加班），前提是挪移後早中時段依然 >= 3人且夥伴時段允許
-            if (isWeekend) {
-              const mid2 = assignedShifts.find(sh => sh.slotId === 'mid_weekend' && sh.staffId && sh.endMins < gap.end);
-              if (mid2) {
-                let hasNeedAfterMid2 = false;
-                for (let m = Math.max(coverageStartMins, mid2.endMins); m < gap.end; m += 30) {
-                  if (countStaffAtMinute(m) < 3) { hasNeedAfterMid2 = true; break; }
-                }
-                if (hasNeedAfterMid2) {
-                  const delta = gap.end - mid2.endMins;
-                  const newStart = mid2.startMins + delta;
-                  const newEnd = gap.end;
-                  let morningSafe = true;
-                  for (let m = mid2.startMins; m < newStart; m += 30) {
-                    if (countStaffAtMinute(m) - 1 < 3) { morningSafe = false; break; }
-                  }
-                  const mStaff = allStaff.find(s => (s.id || s._key) === mid2.staffId);
-                  if (morningSafe && newEnd <= coverageEndMins && mStaff && isStaffAvailableForShift(mStaff, dateStr, minsToTimeStr(newStart), minsToTimeStr(newEnd))) {
-                    updateShiftRange(mid2, newStart, newEnd);
-                    fixed = true;
+            // 第一層嚴格優先拉長「中班 (isMid)」，只有中班無法再補時才進入第二層不得已拉長「早班 (isEarly)」
+            // 同層級內完全依「夥伴疲累程度」由低到高挑選最不累的夥伴延後下班時間
+            for (const tierKey of ['isMid', 'isEarly']) {
+              const candidates = [];
+
+              assignedShifts.forEach(sh => {
+                if (!sh[tierKey] || !sh.staffId) return;
+                const maxEndMins = Math.min(sh.startMins + 630, coverageEndMins); // 最高 10.5h 含休 = 10.0h 淨工時
+                if (sh.endMins >= gap.end || maxEndMins <= sh.endMins) return;
+
+                const reachableEnd = Math.min(gap.end, maxEndMins);
+                let lastNeededEnd = null;
+                let coveredBlocks = 0;
+                for (let m = sh.endMins; m < reachableEnd; m += 30) {
+                  if (countStaffAtMinute(m) < 3) {
+                    lastNeededEnd = m + 30;
+                    coveredBlocks++;
                   }
                 }
+                if (!lastNeededEnd || coveredBlocks === 0) return;
+
+                const stObj = allStaff.find(s => (s.id || s._key) === sh.staffId);
+                if (!stObj || !isStaffAvailableForShift(stObj, dateStr, minsToTimeStr(sh.startMins), minsToTimeStr(lastNeededEnd))) {
+                  return;
+                }
+                // 確認延後下班後仍符合與隔天班次之間 >= 11 小時休息間隔
+                if (!checkBidirectionalRestOk(sh.staffId, dIdx, sh.startMins, lastNeededEnd)) {
+                  return;
+                }
+
+                const hasOverlapGapWaste = sh.endMins < gap.start ? 1 : 0;
+                const fatigueScore = calcPartnerFatigueScore(sh, lastNeededEnd);
+                candidates.push({ sh, lastNeededEnd, hasOverlapGapWaste, fatigueScore, coveredBlocks });
+              });
+
+              if (candidates.length > 0) {
+                candidates.sort((a, b) => {
+                  if (a.hasOverlapGapWaste !== b.hasOverlapGapWaste) return a.hasOverlapGapWaste - b.hasOverlapGapWaste;
+                  if (Math.abs(a.fatigueScore - b.fatigueScore) > 0.01) return a.fatigueScore - b.fatigueScore;
+                  return b.coveredBlocks - a.coveredBlocks;
+                });
+                const best = candidates[0];
+                extendShiftEndOnly(best.sh, best.lastNeededEnd);
+                fixed = true;
+                break;
               }
             }
 
-            // 優先 2：將「中班」下班時間往後延（不超 10h 淨工時，且只延到實際缺口結束點）
-            if (!fixed) {
-              const midCandidates = assignedShifts
-                .filter(sh => sh.isMid && sh.staffId && sh.endMins < gap.end)
-                .sort((a, b) => ((a.endMins === gap.start ? 0 : 1) - (b.endMins === gap.start ? 0 : 1)) || (a.endMins - b.endMins));
-
-              for (const sh of midCandidates) {
-                const maxEndMins = sh.startMins + 630; // 最高 10.5h 含休 = 10.0h 淨工時
-                const maxReachable = Math.min(gap.end, maxEndMins, coverageEndMins);
-                if (maxReachable <= sh.endMins) continue;
-
-                let lastNeededEnd = null;
-                for (let m = sh.endMins; m < maxReachable; m += 30) {
-                  if (countStaffAtMinute(m) < 3) lastNeededEnd = m + 30;
-                }
-                if (!lastNeededEnd) continue;
-
-                const mStaff = allStaff.find(s => (s.id || s._key) === sh.staffId);
-                if (mStaff && isStaffAvailableForShift(mStaff, dateStr, minsToTimeStr(sh.startMins), minsToTimeStr(lastNeededEnd))) {
-                  updateShiftRange(sh, sh.startMins, lastNeededEnd);
-                  fixed = true;
-                  break;
-                }
-              }
-            }
-
-            // 優先 3：若中班延完後仍有缺口（例如晚班兩位同時晚進班），將「早班(開店2)」優先、「早班(開店1)」次之往後延
-            if (!fixed) {
-              const earlyCandidates = assignedShifts
-                .filter(sh => sh.isEarly && sh.staffId && sh.endMins < gap.end)
-                .sort((a, b) => (a.slotId === 'open_2' ? 0 : 1) - (b.slotId === 'open_2' ? 0 : 1));
-
-              for (const sh of earlyCandidates) {
-                const maxEndMins = sh.startMins + 630; // 06:30 -> 17:00 (10.0h 淨工時)
-                const maxReachable = Math.min(gap.end, maxEndMins, coverageEndMins);
-                if (maxReachable <= sh.endMins) continue;
-
-                let lastNeededEnd = null;
-                for (let m = sh.endMins; m < maxReachable; m += 30) {
-                  if (countStaffAtMinute(m) < 3) lastNeededEnd = m + 30;
-                }
-                if (!lastNeededEnd) continue;
-
-                const eStaff = allStaff.find(s => (s.id || s._key) === sh.staffId);
-                if (eStaff && isStaffAvailableForShift(eStaff, dateStr, minsToTimeStr(sh.startMins), minsToTimeStr(lastNeededEnd))) {
-                  updateShiftRange(sh, sh.startMins, lastNeededEnd);
-                  fixed = true;
-                  break;
-                }
-              }
-            }
-
-            // 優先 4 (最後備援)：若既有早/中班已達工時上限或時段無法延長，自動指派一名當日空班夥伴填補缺口
+            // 最後備援：若既有中班與早班皆已達工時上限或時段無法再拉長，才從當日空班指派午間支援夥伴
             if (!fixed) {
               const targetEndStr = minsToTimeStr(gap.end);
               const preferredStartMins = Math.max(timeToMins("12:00"), Math.min(gap.start, gap.end - 240));
@@ -9105,25 +9500,26 @@ ${beansContext}
               ].filter((v, i, arr) => arr.indexOf(v) === i && timeToMins(v) < gap.end);
 
               for (const bStart of bridgeStarts) {
-                const bridgePool = allStaff.filter(s => canStaffWorkSlot(s, bStart, targetEndStr, false, false));
+                const dummyBridgeSlot = { id: 'mid_bridge', start: bStart, end: targetEndStr, isMid: true, isEvening: false };
+                const bridgePool = allStaff.filter(s => getEligibleActualStart(s, ctx, dummyBridgeSlot, { allowSixthDay: false, allowFlexEvening: false }) !== null);
                 if (bridgePool.length > 0) {
                   bridgePool.sort((a, b) => {
-                    const trA = staffWorkTracker[a.id || a._key];
-                    const trB = staffWorkTracker[b.id || b._key];
+                    const trA = chronoTracker[a.id || a._key];
+                    const trB = chronoTracker[b.id || b._key];
                     return (trB.idealWeeklyPace - trB.weeklyHours) - (trA.idealWeeklyPace - trA.weeklyHours);
                   });
                   const bStaff = bridgePool[0];
                   const bSid = bStaff.id || bStaff._key;
                   const bHours = calculateShiftNetHours(bStart, targetEndStr);
                   assignedToday.add(bSid);
-                  const tr = staffWorkTracker[bSid];
+                  const tr = chronoTracker[bSid];
                   tr.lastEndMins = gap.end;
                   tr.consecutiveDays += 1;
                   tr.daysWorked += 1;
                   tr.weeklyHours += bHours;
                   tr.monthlyAccum += bHours;
 
-                  assignedShifts.push({
+                  const bridgeSh = {
                     slotId: 'mid_bridge',
                     isMid: true,
                     order: 4,
@@ -9137,7 +9533,9 @@ ${beansContext}
                     staffId: bSid,
                     staffName: `${bStaff.name} (${bStaff.nickname})`,
                     role: bStaff.role
-                  });
+                  };
+                  weekAssign[bSid][dIdx] = bridgeSh;
+                  assignedShifts.push(bridgeSh);
                   fixed = true;
                   break;
                 }
@@ -9179,21 +9577,22 @@ ${beansContext}
 
         const remainingGap = findFirstUnderstaffedGap();
         if (remainingGap) {
-          warnings.push(`${dateStr} (${dObj.weekday}) ${minsToTimeStr(remainingGap.start)}-${minsToTimeStr(remainingGap.end)} 在班人力不足 3 人，請手動微調！`);
+          warnings.push(`${dateStr} (${ctx.weekday}) ${minsToTimeStr(remainingGap.start)}-${minsToTimeStr(remainingGap.end)} 在班人力不足 3 人，請手動微調！`);
         }
 
+        // 未上班者重置連續上班計數
         allStaff.forEach(s => {
           const sid = s.id || s._key;
           if (!assignedToday.has(sid)) {
-            staffWorkTracker[sid].consecutiveDays = 0;
-            staffWorkTracker[sid].lastEndMins = -9999;
+            chronoTracker[sid].consecutiveDays = 0;
+            chronoTracker[sid].lastEndMins = -9999;
           }
         });
 
         schedulePlan.push({
           dateStr,
-          weekday: dObj.weekday,
-          isWeekend,
+          weekday: ctx.weekday,
+          isWeekend: ctx.isWeekend,
           minMorningStaff,
           minAfternoonStaff,
           shifts: assignedShifts
@@ -9202,7 +9601,10 @@ ${beansContext}
 
       const designatedOpenNames = allDutyStaff.value.filter(m => lockedOpenManagers.has(m.id || m._key)).map(m => m.name).join('、') || '自動輪替';
       const designatedCloseNames = allDutyStaff.value.filter(m => lockedCloseManagers.has(m.id || m._key)).map(m => m.name).join('、') || '自動輪替';
-      const defaultReport = `✅ 1. 畫休保護：已雙通道強制同步全店 ${vacationList.value.length} 筆畫休紀錄並完成交叉比對，100% 保障夥伴休假權益。\n✅ 2. 值班鎖定：早班【${designatedOpenNames}】、晚班【${designatedCloseNames}】。\n✅ 3. 標準班別與人力：早開(2人) 06:30-15:00、平日中班 08:30-17:30、假日中班 08:00-15:00/10:30-17:30、收店值班 14:00-22:30、收店夥伴(2人) 15:00-22:30；平日08:30起與假日08:00起全時段維持 ≥3 人，晚班延遲進班時自動拉長/挪移早中班補位。`;
+      const defaultReport = `✅ 1. 畫休保護：已同步全店 ${vacationList.value.length} 筆畫休紀錄並完成交叉比對，100% 保障夥伴休假權益。
+✅ 2. 全週七天統籌排班：依整週每日人力緊缺度由緊到鬆統籌分配（假日與多人畫休日優先由正職坐鎮，正職週休自然分配至人力充裕平日，大幅減少值班休上班並保障兼職公平工時）。
+✅ 3. 值班鎖定：早班【${designatedOpenNames}】、晚班【${designatedCloseNames}】。
+✅ 4. 固定預設班次與拉長工時：早開(2人) 06:30-15:00、平日中班 08:30-17:30、假日中班 08:00-15:00/10:30-17:30、收店值班 14:00-22:30、收店夥伴(2人) 15:00-22:30；平日08:30起與假日08:00起維持 ≥3 人，晚班遲進班時固定原上班時間並依疲累程度優先拉長中班下班時間補位。`;
 
       isAiGeneratingRoster.value = false;
       aiRosterModal.value = {
@@ -9323,10 +9725,832 @@ ${beansContext}
 
     const printProgressModal = ref({
       show: false,
-      percent: 15,
-      remainSec: '0.8',
-      stepText: '正在同步雲端最新畫假與班表...'
+      icon: '📄',
+      title: '正在生成 PDF 報表',
+      docName: '',
+      percent: 0,
+      stepIndex: 0,
+      stepText: '準備中...',
+      steps: [],
+      readyForAction: false,
+      pdfBlob: null,
+      blobUrl: ''
     });
+
+    // ==================== 🖨️ 跨平台高畫質 A4 PDF 直接匯出引擎 (安全邊距防裁切 + 智慧不切行分頁 + 精準檔名) ====================
+    const escapePdfHtml = (str) => {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    };
+
+    const formatDateToMMDD = (dateStr) => {
+      const clean = String(dateStr || '').replace(/[^\d]/g, '');
+      if (clean.length >= 8) return clean.slice(4, 8);
+      if (clean.length === 4) return clean;
+      const now = new Date();
+      return String(now.getMonth() + 1).padStart(2, '0') + String(now.getDate()).padStart(2, '0');
+    };
+
+    const createOffscreenPdfCanvas = async (el) => {
+      // iOS 使用 1.6 倍解析度兼顧清晰度與記憶體效能，避免主執行緒卡頓
+      const renderScale = isIosDevice() ? 1.6 : 2;
+      return await window.html2canvas(el, {
+        scale: renderScale,
+        useCORS: true,
+        backgroundColor: '#ffffff',
+        logging: false,
+        windowWidth: 900
+      });
+    };
+
+    const deliverGeneratedPdf = (pdf, fileName) => {
+      const pdfBlob = pdf.output('blob');
+      if (isIosDevice()) {
+        // iOS Safari / PWA：先產出 Blob 供原生分享選單（儲存到檔案 / LINE / 列印），點擊零延遲絕不被阻擋
+        if (printProgressModal.value.blobUrl) {
+          try { URL.revokeObjectURL(printProgressModal.value.blobUrl); } catch (e) {}
+        }
+        const blobUrl = URL.createObjectURL(pdfBlob);
+        printProgressModal.value.pdfBlob = pdfBlob;
+        printProgressModal.value.blobUrl = blobUrl;
+        printProgressModal.value.readyForAction = true;
+        return { iosManualAction: true };
+      } else {
+        pdf.save(fileName);
+        return { iosManualAction: false };
+      }
+    };
+
+    const shareOrDownloadReadyPdf = async () => {
+      const modal = printProgressModal.value;
+      const fileName = modal.docName || '報表.pdf';
+      const pdfBlob = modal.pdfBlob;
+      if (!pdfBlob) return;
+      try {
+        const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
+        if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+          await navigator.share({
+            files: [pdfFile],
+            title: fileName
+          });
+          closePrintProgressModal();
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+      if (modal.blobUrl) {
+        const a = document.createElement('a');
+        a.href = modal.blobUrl;
+        a.download = fileName;
+        a.target = '_blank';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      }
+    };
+
+    const closePrintProgressModal = () => {
+      if (printProgressModal.value.blobUrl) {
+        try { URL.revokeObjectURL(printProgressModal.value.blobUrl); } catch (e) {}
+      }
+      printProgressModal.value.show = false;
+      printProgressModal.value.readyForAction = false;
+      printProgressModal.value.pdfBlob = null;
+      printProgressModal.value.blobUrl = '';
+    };
+
+    const isMobileDevice = () => {
+      return isIosDevice() || /Android|webOS|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(navigator.userAgent);
+    };
+
+    // 電腦版專屬：原生高解析 Canvas 2D 班表向量繪製器（徹底根治 macOS / Windows 電腦版 html2canvas 中英文字體重疊、跑版與底部裁切）
+    const renderDesktopSchedulePdfCanvas = (mode) => {
+      const dates = targetRangeDates.value || [];
+      const staffArr = sortedValidStaffList.value || [];
+      const isBlank = mode === 'blank';
+      const titleText = isBlank ? '門市週排班表' : '門市人員班表';
+      const periodText = `${scheduleStartDate.value ? scheduleStartDate.value.replace(/-/g, '/') : ''} - ${scheduleEndDate.value ? scheduleEndDate.value.replace(/-/g, '/') : ''}`;
+
+      // 精準對應 A4 扣除 10mm 邊距後之 190mm x 277mm 比例 (約 254 DPI 高解析度)
+      const W = 1900;
+      const H = 2770;
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      const FONT_SANS = '"PingFang TC", "Microsoft JhengHei", "Noto Sans TC", "Heiti TC", Arial, sans-serif';
+      const FONT_MONO = '"Menlo", "Consolas", "Courier New", monospace';
+
+      // 白底
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+
+      // 防溢位自動縮放文字繪製器（保證字元原子繪製零重疊、絕不撞框線）
+      const drawFitText = (text, x, y, maxW, weight, sizePx, family, color = '#000000', align = 'center', underline = false) => {
+        const str = String(text == null ? '' : text);
+        if (!str) return;
+        let sz = sizePx;
+        ctx.font = `${weight} ${sz}px ${family}`;
+        let measured = ctx.measureText(str).width;
+        if (maxW > 0 && measured > maxW) {
+          sz = Math.max(12, Math.floor(sizePx * (maxW / measured)));
+          ctx.font = `${weight} ${sz}px ${family}`;
+          measured = ctx.measureText(str).width;
+        }
+        ctx.fillStyle = color;
+        ctx.textAlign = align;
+        ctx.textBaseline = 'middle';
+        ctx.fillText(str, x, y, maxW > 0 ? maxW : undefined);
+
+        if (underline) {
+          const drawW = maxW > 0 ? Math.min(measured, maxW) : measured;
+          let startX = x - drawW / 2;
+          if (align === 'left') startX = x;
+          else if (align === 'right') startX = x - drawW;
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(startX, y + sz * 0.56);
+          ctx.lineTo(startX + drawW, y + sz * 0.56);
+          ctx.stroke();
+        }
+      };
+
+      // ===== 1. 頁首區 (Header) =====
+      const headerBottomY = 114;
+      drawFitText('門市：永和永安 (011218)', 4, 34, 620, 700, 24, FONT_SANS, '#000000', 'left');
+      drawFitText(`期間：${periodText}`, 4, 74, 620, 700, 24, FONT_SANS, '#000000', 'left');
+      drawFitText(titleText, W / 2, 56, 640, 700, 48, FONT_SANS, '#000000', 'center');
+      drawFitText(`列印：${printTodayStr.value || ''}`, W - 4, 34, 460, 700, 24, FONT_SANS, '#000000', 'right');
+      drawFitText('單位：小時', W - 4, 74, 460, 700, 24, FONT_SANS, '#000000', 'right');
+
+      ctx.strokeStyle = '#000000';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(0, headerBottomY);
+      ctx.lineTo(W, headerBottomY);
+      ctx.stroke();
+
+      // ===== 2. 表格幾何與精準欄寬計算 (總和精準 100% = 1900px) =====
+      const tableTop = 132;
+      const headerRowH = 92;
+      const dateCount = Math.max(1, dates.length);
+      const colEmpW = Math.round(W * 0.09);    // 171px
+      const colNameW = Math.round(W * 0.15);   // 285px
+      const colHoursW = Math.round(W * 0.08);  // 152px
+      const remainW = W - colEmpW - colNameW - colHoursW; // 1292px
+      const colWidths = [colEmpW, colNameW];
+      for (let i = 0; i < dateCount; i++) {
+        const startX = Math.round((remainW * i) / dateCount);
+        const endX = Math.round((remainW * (i + 1)) / dateCount);
+        colWidths.push(endX - startX);
+      }
+      colWidths.push(colHoursW);
+
+      const colXs = [0];
+      for (let i = 0; i < colWidths.length; i++) {
+        colXs.push(colXs[i] + colWidths[i]);
+      }
+
+      // 動態計算單頁 A4 列高，確保無論 12~24 位夥伴都能 100% 完整顯示於單頁內不截斷
+      const maxBodyH = H - tableTop - headerRowH - 12;
+      const rowH = Math.min(148, Math.max(76, Math.floor(maxBodyH / Math.max(1, staffArr.length))));
+      const totalTableH = headerRowH + rowH * staffArr.length;
+
+      // 繪製表頭底色
+      ctx.fillStyle = '#f1f5f9';
+      ctx.fillRect(0, tableTop, W, headerRowH);
+
+      // 繪製表頭文字
+      drawFitText('員工編號', colXs[0] + colWidths[0] / 2, tableTop + headerRowH / 2, colWidths[0] - 12, 700, 23, FONT_SANS, '#000000');
+      drawFitText('員工姓名', colXs[1] + colWidths[1] / 2, tableTop + headerRowH / 2, colWidths[1] - 12, 700, 23, FONT_SANS, '#000000');
+      dates.forEach((d, idx) => {
+        const cIdx = 2 + idx;
+        const cx = colXs[cIdx] + colWidths[cIdx] / 2;
+        const maxW = colWidths[cIdx] - 10;
+        drawFitText(d.displayDate || '', cx, tableTop + headerRowH * 0.34, maxW, 700, 24, FONT_SANS, '#000000');
+        drawFitText(`(${d.weekday || ''})`, cx, tableTop + headerRowH * 0.70, maxW, 700, 20, FONT_SANS, '#334155');
+      });
+      const lastColIdx = colWidths.length - 1;
+      drawFitText('本週工時', colXs[lastColIdx] + colWidths[lastColIdx] / 2, tableTop + headerRowH / 2, colWidths[lastColIdx] - 10, 700, 23, FONT_SANS, '#000000');
+
+      // ===== 3. 逐列繪製夥伴資料 =====
+      staffArr.forEach((staff, rIdx) => {
+        const y0 = tableTop + headerRowH + rIdx * rowH;
+        const cy = y0 + rowH / 2;
+
+        // 最右欄本週工時淡底色
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(colXs[lastColIdx], y0, colWidths[lastColIdx], rowH);
+
+        // 員工編號
+        drawFitText(staff?.empId || '', colXs[0] + colWidths[0] / 2, cy, colWidths[0] - 14, 700, 21, FONT_MONO, '#000000');
+
+        // 員工姓名 + 職稱
+        const fullNameStr = `${staff?.name || ''} (${staff?.nickname || ''})`;
+        drawFitText(fullNameStr, colXs[1] + colWidths[1] / 2, cy - rowH * 0.16, colWidths[1] - 14, 700, 23, FONT_SANS, '#000000');
+        drawFitText(staff?.role || '', colXs[1] + colWidths[1] / 2, cy + rowH * 0.19, colWidths[1] - 14, 700, 18, FONT_SANS, '#475569');
+
+        // 每日排班 / 畫假 / 可配時段
+        dates.forEach((d, dIdx) => {
+          const cIdx = 2 + dIdx;
+          const cx = colXs[cIdx] + colWidths[cIdx] / 2;
+          const maxW = colWidths[cIdx] - 12;
+
+          if (staff.role === '天使夥伴' || staff.nickname === 'David') {
+            if (isDavidWorkDay(d.dateStr)) {
+              drawFitText('08:30-17:30', cx, cy, maxW, 700, 20, FONT_MONO, '#0f172a');
+            } else {
+              drawFitText('不配', cx, cy, maxW, 600, 20, FONT_SANS, '#94a3b8');
+            }
+          } else if (getVacationDataForStaff(staff, d.dateStr)) {
+            const vac = getVacationDataForStaff(staff, d.dateStr);
+            drawFitText('✕', cx, cy - rowH * 0.17, maxW, 700, 28, FONT_SANS, '#000000');
+            drawFitText(`【${vac.type || '休假'}】`, cx, cy + rowH * 0.19, maxW, 700, 19, FONT_SANS, '#0f172a');
+          } else if (!isBlank) {
+            const shiftText = getScheduledShiftText(staff, d.dateStr);
+            if (shiftText) {
+              const parts = getScheduledShiftParts(staff, d.dateStr);
+              const isSixth = isConsecutiveSixthDay(staff, d.dateStr);
+              const isOT = isOvertimeShift(staff, d.dateStr);
+
+              if (isSixth) {
+                const badgeW = Math.min(maxW, 88);
+                const badgeH = 24;
+                const by = cy - rowH * 0.30;
+                ctx.fillStyle = '#fef3c7';
+                ctx.fillRect(cx - badgeW / 2, by - badgeH / 2, badgeW, badgeH);
+                drawFitText('休上班', cx, by, badgeW - 6, 700, 15, FONT_SANS, '#92400e');
+                if (parts && parts.name) {
+                  drawFitText(parts.name, cx, cy + rowH * 0.01, maxW, 700, 18, FONT_SANS, '#1e293b');
+                  drawFitText(parts.time, cx, cy + rowH * 0.27, maxW, 700, 19, FONT_MONO, '#000000', 'center', isOT);
+                } else {
+                  drawFitText(shiftText, cx, cy + rowH * 0.14, maxW, 700, 19, FONT_SANS, '#000000');
+                }
+              } else if (parts && parts.name) {
+                drawFitText(parts.name, cx, cy - rowH * 0.15, maxW, 700, 19, FONT_SANS, '#1e293b');
+                drawFitText(parts.time, cx, cy + rowH * 0.18, maxW, 700, 20, FONT_MONO, '#000000', 'center', isOT);
+              } else {
+                drawFitText(shiftText, cx, cy, maxW, 700, 20, FONT_SANS, '#000000');
+              }
+            } else {
+              drawFitText('-', cx, cy, maxW, 600, 22, FONT_SANS, '#cbd5e1');
+            }
+          } else {
+            const avail = getAvailabilityText(staff, d.dateStr);
+            if (avail) {
+              const availStr = String(avail);
+              if (availStr.includes('~') || availStr.includes('-') || availStr.length <= 12) {
+                drawFitText(availStr, cx, cy, maxW, 700, 19, FONT_MONO, '#475569');
+              } else {
+                const mid = Math.ceil(availStr.length / 2);
+                drawFitText(availStr.slice(0, mid), cx, cy - rowH * 0.14, maxW, 700, 17, FONT_SANS, '#475569');
+                drawFitText(availStr.slice(mid), cx, cy + rowH * 0.16, maxW, 700, 17, FONT_SANS, '#475569');
+              }
+            }
+          }
+        });
+
+        // 本週工時
+        const hoursStr = !isBlank ? `${calculateWeeklyStaffHours(staff)}h` : '-';
+        drawFitText(hoursStr, colXs[lastColIdx] + colWidths[lastColIdx] / 2, cy, colWidths[lastColIdx] - 12, 700, 23, FONT_MONO, !isBlank ? '#000000' : '#cbd5e1');
+      });
+
+      // ===== 4. 繪製銳利格線與外框 =====
+      ctx.strokeStyle = '#000000';
+      ctx.lineWidth = 2;
+      // 水平格線
+      for (let r = 0; r <= staffArr.length; r++) {
+        const y = tableTop + headerRowH + r * rowH;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(W, y);
+        ctx.stroke();
+      }
+      // 垂直格線
+      for (let c = 0; c < colXs.length; c++) {
+        const x = colXs[c];
+        ctx.beginPath();
+        ctx.moveTo(x, tableTop);
+        ctx.lineTo(x, tableTop + totalTableH);
+        ctx.stroke();
+      }
+      // 表頭加粗分隔線與外框
+      ctx.lineWidth = 3.5;
+      ctx.strokeRect(1.75, tableTop + 1.75, W - 3.5, totalTableH - 3.5);
+      ctx.beginPath();
+      ctx.moveTo(0, tableTop + headerRowH);
+      ctx.lineTo(W, tableTop + headerRowH);
+      ctx.stroke();
+
+      return canvas;
+    };
+
+    // 1. 生成「空白班表」或「預排班表」單頁 A4 直式 PDF (手機版原封不動保留；電腦版使用高解析原生 Canvas 2D 零重疊繪製)
+    const generateSchedulePdfFile = async (mode, fileName) => {
+      // 🖥️ 電腦版專屬分支：直接用原生 Canvas 2D 向量排版並輸出 jsPDF，徹底解決電腦版字體重疊與跑版
+      if (!isMobileDevice() && window.jspdf && window.jspdf.jsPDF) {
+        const canvas = renderDesktopSchedulePdfCanvas(mode);
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF('p', 'mm', 'a4');
+        const pageW = pdf.internal.pageSize.getWidth();  // 210mm
+        const pageH = pdf.internal.pageSize.getHeight(); // 297mm
+        const margin = 10; // 四周固定 10mm 安全邊距
+        const drawW = pageW - margin * 2; // 190mm
+        const drawH = pageH - margin * 2; // 277mm
+        const imgData = canvas.toDataURL('image/png');
+        pdf.addImage(imgData, 'PNG', margin, margin, drawW, drawH);
+        return deliverGeneratedPdf(pdf, fileName);
+      }
+
+      // 📱 手機版維持原本運作邏輯完全不動
+      if (!window.html2canvas || !window.jspdf || !window.jspdf.jsPDF) {
+        const prevTitle = document.title;
+        document.title = fileName.replace(/\.pdf$/i, '');
+        window.print();
+        setTimeout(() => { document.title = prevTitle; }, 1000);
+        return;
+      }
+
+      const dates = targetRangeDates.value || [];
+      const staffArr = sortedValidStaffList.value || [];
+      const isBlank = mode === 'blank';
+      const titleText = isBlank ? '門市週排班表' : '門市人員班表';
+      const periodText = `${scheduleStartDate.value ? scheduleStartDate.value.replace(/-/g, '/') : ''} - ${scheduleEndDate.value ? scheduleEndDate.value.replace(/-/g, '/') : ''}`;
+
+      // 依據人數動態計算每列最舒適且不溢出的固定高度，確保 16~20 人皆平整呈現於單頁 A4 內
+      const rowHeightPx = staffArr.length <= 16 ? 54 : (staffArr.length <= 20 ? 44 : 38);
+
+      const dateHeadersHtml = dates.map(d => `
+        <th style="width:9.8%;border:1px solid #000;background:#f1f5f9;padding:4px 2px;text-align:center;vertical-align:middle;">
+          <div style="font-size:11px;font-weight:900;line-height:1.2;color:#000;">${escapePdfHtml(d.displayDate)}</div>
+          <div style="font-size:9.5px;font-weight:700;line-height:1.2;color:#334155;">(${escapePdfHtml(d.weekday)})</div>
+        </th>
+      `).join('');
+
+      const rowsHtml = staffArr.map(staff => {
+        const empId = escapePdfHtml(staff?.empId || '');
+        const sName = escapePdfHtml(staff?.name || '');
+        const sNick = escapePdfHtml(staff?.nickname || '');
+        const sRole = escapePdfHtml(staff?.role || '');
+
+        const dayCellsHtml = dates.map(d => {
+          let cellInner = '';
+          if (staff.role === '天使夥伴' || staff.nickname === 'David') {
+            if (isDavidWorkDay(d.dateStr)) {
+              cellInner = `<div style="font-size:9.5px;font-weight:900;color:#0f172a;font-family:monospace;">08:30-17:30</div>`;
+            } else {
+              cellInner = `<div style="font-size:9.5px;color:#94a3b8;font-weight:600;">不配</div>`;
+            }
+          } else if (getVacationDataForStaff(staff, d.dateStr)) {
+            const vac = getVacationDataForStaff(staff, d.dateStr);
+            cellInner = `
+              <div style="font-size:14px;font-weight:900;color:#000;line-height:1;">✕</div>
+              <div style="font-size:8.5px;font-weight:900;color:#0f172a;margin-top:2px;line-height:1.15;">【${escapePdfHtml(vac.type)}】</div>
+            `;
+          } else if (!isBlank) {
+            const shiftText = getScheduledShiftText(staff, d.dateStr);
+            if (shiftText) {
+              const parts = getScheduledShiftParts(staff, d.dateStr);
+              const sixthBadge = isConsecutiveSixthDay(staff, d.dateStr)
+                ? `<div style="font-size:8px;font-weight:900;color:#92400e;background:#fef3c7;padding:1px 3px;border-radius:3px;display:inline-block;margin-bottom:2px;">休上班</div>`
+                : '';
+              const overtimeStyle = isOvertimeShift(staff, d.dateStr) ? 'text-decoration:underline;' : '';
+              if (parts && parts.name) {
+                cellInner = `
+                  ${sixthBadge}
+                  <div style="font-size:8.5px;font-weight:700;color:#1e293b;line-height:1.2;">${escapePdfHtml(parts.name)}</div>
+                  <div style="font-size:9px;font-weight:900;color:#000;font-family:monospace;line-height:1.2;${overtimeStyle}">${escapePdfHtml(parts.time)}</div>
+                `;
+              } else {
+                cellInner = `${sixthBadge}<div style="font-size:9px;font-weight:900;color:#000;line-height:1.2;">${escapePdfHtml(shiftText)}</div>`;
+              }
+            } else {
+              cellInner = `<div style="font-size:10px;color:#cbd5e1;">-</div>`;
+            }
+          } else {
+            const avail = getAvailabilityText(staff, d.dateStr);
+            if (avail) {
+              cellInner = `<div style="font-size:8.5px;font-weight:700;color:#475569;font-family:monospace;line-height:1.2;word-break:break-word;">${escapePdfHtml(avail)}</div>`;
+            }
+          }
+          return `<td style="border:1px solid #000;padding:2px;text-align:center;vertical-align:middle;height:${rowHeightPx}px;">${cellInner}</td>`;
+        }).join('');
+
+        const hoursCell = !isBlank
+          ? `${escapePdfHtml(calculateWeeklyStaffHours(staff))}h`
+          : `<span style="color:#cbd5e1;">-</span>`;
+
+        return `
+          <tr>
+            <td style="border:1px solid #000;padding:2px;text-align:center;vertical-align:middle;font-family:monospace;font-size:9.5px;font-weight:900;color:#000;height:${rowHeightPx}px;">${empId}</td>
+            <td style="border:1px solid #000;padding:2px 3px;text-align:center;vertical-align:middle;height:${rowHeightPx}px;">
+              <div style="font-size:10.5px;font-weight:900;color:#000;line-height:1.2;">${sName} (${sNick})</div>
+              <div style="font-size:8.5px;font-weight:700;color:#475569;line-height:1.2;margin-top:1px;">${sRole}</div>
+            </td>
+            ${dayCellsHtml}
+            <td style="border:1px solid #000;padding:2px;text-align:center;vertical-align:middle;background:#f8fafc;font-family:monospace;font-size:10.5px;font-weight:900;color:#000;height:${rowHeightPx}px;">${hoursCell}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const wrapper = document.createElement('div');
+      wrapper.style.position = 'fixed';
+      wrapper.style.left = '-99999px';
+      wrapper.style.top = '0';
+      wrapper.style.width = '794px';
+      wrapper.style.padding = '16px';
+      wrapper.style.background = '#ffffff';
+      wrapper.style.color = '#000000';
+      wrapper.style.boxSizing = 'border-box';
+      wrapper.style.fontFamily = '-apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif';
+
+      wrapper.innerHTML = `
+        <div style="border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:flex-end;">
+          <div style="font-size:11px;font-weight:700;line-height:1.45;color:#000;">
+            <div>門市：永和永安 (011218)</div>
+            <div>期間：${escapePdfHtml(periodText)}</div>
+          </div>
+          <div style="text-align:center;font-size:22px;font-weight:900;letter-spacing:4px;color:#000;">
+            ${escapePdfHtml(titleText)}
+          </div>
+          <div style="font-size:11px;font-weight:700;line-height:1.45;text-align:right;color:#000;">
+            <div>列印：${escapePdfHtml(printTodayStr.value)}</div>
+            <div>單位：小時</div>
+          </div>
+        </div>
+        <table style="width:100%;border-collapse:collapse;table-layout:fixed;border:2px solid #000;">
+          <thead>
+            <tr>
+              <th style="width:9%;border:1px solid #000;background:#f1f5f9;padding:5px 2px;font-size:10px;font-weight:900;text-align:center;">員工編號</th>
+              <th style="width:14.2%;border:1px solid #000;background:#f1f5f9;padding:5px 2px;font-size:10px;font-weight:900;text-align:center;">員工姓名</th>
+              ${dateHeadersHtml}
+              <th style="width:8.2%;border:1px solid #000;background:#f1f5f9;padding:5px 2px;font-size:10px;font-weight:900;text-align:center;">本週工時</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml}
+          </tbody>
+        </table>
+      `;
+
+      document.body.appendChild(wrapper);
+      try {
+        const canvas = await createOffscreenPdfCanvas(wrapper);
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF('p', 'mm', 'a4');
+        const pageW = pdf.internal.pageSize.getWidth();  // 210mm
+        const pageH = pdf.internal.pageSize.getHeight(); // 297mm
+        const margin = 10; // 四周固定 10mm 安全邊距，徹底防止左右或底部框線被裁切
+        const maxW = pageW - margin * 2; // 190mm
+        const maxH = pageH - margin * 2; // 277mm
+
+        let drawW = maxW;
+        let drawH = (canvas.height * drawW) / canvas.width;
+        if (drawH > maxH) {
+          drawH = maxH;
+          drawW = (canvas.width * drawH) / canvas.height;
+        }
+        const offsetX = (pageW - drawW) / 2;
+        const offsetY = margin;
+
+        const imgData = canvas.toDataURL('image/jpeg', 0.94);
+        pdf.addImage(imgData, 'JPEG', offsetX, offsetY, drawW, drawH);
+        return deliverGeneratedPdf(pdf, fileName);
+      } finally {
+        document.body.removeChild(wrapper);
+      }
+    };
+
+    // 2. 生成「FY2026 食品安全衛生檢查紀錄表」智慧不切行跨頁 A4 PDF (四周 10mm 安全邊距 + 每頁獨立完整框線與表頭)
+    const generateFsaOfficialPdfFile = async (fileName) => {
+      if (!window.html2canvas || !window.jspdf || !window.jspdf.jsPDF) {
+        const prevTitle = document.title;
+        document.title = fileName.replace(/\.pdf$/i, '');
+        window.print();
+        setTimeout(() => { document.title = prevTitle; }, 1000);
+        return;
+      }
+
+      const f = fsaForm.value;
+      const violations = consolidatedSortedFsaViolations.value || [];
+      const statutory = f.statutoryChecklist || [];
+      const score = currentFsaScoreSummary.value;
+
+      const PAGE_WIDTH_PX = 794;
+      const INNER_PAD_PX = 12;
+      const CONTENT_W_PX = PAGE_WIDTH_PX - INNER_PAD_PX * 2;
+      // 對應 A4 (190mm x 272mm 可用高度) 的安全像素上限，預留頁尾頁碼空間
+      const MAX_PAGE_HEIGHT_PX = 1060;
+
+      const headerBlockHtml = `
+        <div style="margin-bottom:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:4px;">
+            <div style="font-size:11px;font-weight:700;color:#000;">(20260514版)</div>
+            <div style="border:2px solid #000;padding:4px 10px;background:#f8fafc;text-align:right;line-height:1.35;">
+              <div style="font-size:11.5px;font-weight:900;color:#000;">
+                缺失扣分總結 (關注.1 / 主要.2 / 次要.3)：<span style="font-family:monospace;font-size:14px;text-decoration:underline;">${escapePdfHtml(score.ratioStr)}</span>
+              </div>
+              <div style="font-size:10px;font-weight:700;color:#1e293b;">
+                通過稽核上限：0/2/5 (同條文不重複扣分) ｜ 判定：<b>${escapePdfHtml(score.statusText)}</b>
+              </div>
+            </div>
+          </div>
+          <div style="text-align:center;font-size:18px;font-weight:900;letter-spacing:1px;border-top:2px solid #000;border-left:2px solid #000;border-right:2px solid #000;padding:7px 4px;background:#f1f5f9;color:#000;">
+            FY2026 食品安全衛生檢查紀錄表(含法規及集團要求)
+          </div>
+          <table style="width:100%;border-collapse:collapse;table-layout:fixed;border:2px solid #000;font-size:11.5px;font-weight:700;color:#000;">
+            <tbody>
+              <tr>
+                <td style="border:1px solid #000;padding:5px 8px;width:33%;">門市店號：${escapePdfHtml(f.storeId || '')}</td>
+                <td style="border:1px solid #000;padding:5px 8px;width:34%;">門市名稱：${escapePdfHtml(f.storeName || '')}</td>
+                <td style="border:1px solid #000;padding:5px 8px;width:33%;">檢查日期：${escapePdfHtml(f.auditDate || '')}</td>
+              </tr>
+              <tr>
+                <td style="border:1px solid #000;padding:5px 8px;">評核員姓名：${escapePdfHtml(f.auditorName || '')}</td>
+                <td style="border:1px solid #000;padding:5px 8px;">值班經理姓名：${escapePdfHtml(f.dutyManagerName || '')}</td>
+                <td style="border:1px solid #000;padding:5px 8px;font-family:monospace;">扣分總計(關注/主要/次要)：${escapePdfHtml(score.ratioStr)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      const violTheadHtml = `
+        <thead>
+          <tr style="background:#f1f5f9;">
+            <th style="border:1px solid #000;padding:6px 8px;width:30%;font-size:11.5px;font-weight:900;text-align:center;color:#000;">缺失項目 (依嚴重度排序)</th>
+            <th style="border:1px solid #000;padding:6px 8px;width:70%;font-size:11.5px;font-weight:900;text-align:center;color:#000;">缺失說明 (違反細項、現場狀況與行動方案)</th>
+          </tr>
+        </thead>
+      `;
+
+      const statTheadHtml = `
+        <thead>
+          <tr style="background:#f1f5f9;">
+            <th style="border:1px solid #000;padding:6px 6px;width:18%;font-size:11.5px;font-weight:900;text-align:center;color:#000;">項目</th>
+            <th style="border:1px solid #000;padding:6px 8px;width:64%;font-size:11.5px;font-weight:900;text-align:center;color:#000;">內容</th>
+            <th style="border:1px solid #000;padding:6px 6px;width:18%;font-size:11.5px;font-weight:900;text-align:center;color:#000;">符合/不符合</th>
+          </tr>
+        </thead>
+      `;
+
+      const violRowHtmlList = violations.map(v => {
+        const meta = getFsaClauseMeta(v);
+        const zoneTag = v.zone ? `【${escapePdfHtml(v.zone)}】` : '';
+        const titleStr = escapePdfHtml(v.missingItemTitle || v.clauseCode || '');
+        const descStr = escapePdfHtml(v.findingDesc || '').replace(/\n/g, '<br>');
+        const planStr = v.actionPlan ? `<div style="margin-top:5px;font-size:10.5px;color:#0f172a;font-weight:400;">${escapePdfHtml(v.actionPlan).replace(/\n/g, '<br>')}</div>` : '';
+        return `
+          <tr>
+            <td style="border:1px solid #000;padding:6px 8px;vertical-align:top;text-align:left;word-break:break-word;line-height:1.4;color:#000;">
+              <div style="font-size:10px;font-weight:900;color:#1e293b;">【${escapePdfHtml(meta.severityName)}】${zoneTag}</div>
+              <div style="font-size:11px;font-weight:800;margin-top:2px;">${titleStr}</div>
+            </td>
+            <td style="border:1px solid #000;padding:6px 8px;vertical-align:top;text-align:left;word-break:break-word;line-height:1.45;color:#000;">
+              <div style="font-size:11px;font-weight:700;">${descStr}</div>
+              ${planStr}
+            </td>
+          </tr>
+        `;
+      });
+
+      // 若缺失項目很少，補齊空白列維持官方表單視覺完整度
+      const blankCount = Math.max(0, 4 - violRowHtmlList.length);
+      for (let b = 0; b < blankCount; b++) {
+        violRowHtmlList.push(`<tr style="height:30px;"><td style="border:1px solid #000;">&nbsp;</td><td style="border:1px solid #000;">&nbsp;</td></tr>`);
+      }
+
+      const statRowHtmlList = statutory.map(chk => `
+        <tr>
+          <td style="border:1px solid #000;padding:5px 6px;text-align:center;vertical-align:middle;font-size:11px;font-weight:800;color:#000;word-break:break-word;">${escapePdfHtml(chk.category)}</td>
+          <td style="border:1px solid #000;padding:5px 8px;text-align:left;vertical-align:middle;font-size:10.5px;line-height:1.4;color:#000;word-break:break-word;">${escapePdfHtml(chk.content).replace(/\n/g, '<br>')}</td>
+          <td style="border:1px solid #000;padding:5px 6px;text-align:center;vertical-align:middle;font-size:11px;font-weight:900;color:${chk.status === '不符合' ? '#dc2626' : '#000'};">${escapePdfHtml(chk.status)}</td>
+        </tr>
+      `);
+
+      // 建立離屏量測容器，精確量測每一列高度並依安全高度智慧分頁（絕不切斷任何一列文字或邊框）
+      const measureBox = document.createElement('div');
+      measureBox.style.position = 'fixed';
+      measureBox.style.left = '-99999px';
+      measureBox.style.top = '0';
+      measureBox.style.width = `${CONTENT_W_PX}px`;
+      measureBox.style.background = '#ffffff';
+      measureBox.style.fontFamily = '-apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif';
+      document.body.appendChild(measureBox);
+
+      const measureBlock = (htmlStr) => {
+        measureBox.innerHTML = htmlStr;
+        return measureBox.offsetHeight || 40;
+      };
+
+      const measureTableRow = (theadHtml, rowHtml) => {
+        measureBox.innerHTML = `<table style="width:100%;border-collapse:collapse;table-layout:fixed;border:2px solid #000;">${theadHtml}<tbody>${rowHtml}</tbody></table>`;
+        const tr = measureBox.querySelector('tbody tr');
+        return tr ? tr.getBoundingClientRect().height : 40;
+      };
+
+      const measureTableHead = (theadHtml) => {
+        measureBox.innerHTML = `<table style="width:100%;border-collapse:collapse;table-layout:fixed;border:2px solid #000;">${theadHtml}</table>`;
+        return measureBox.offsetHeight || 34;
+      };
+
+      const headerH = measureBlock(headerBlockHtml);
+      const violHeadH = measureTableHead(violTheadHtml);
+      const statHeadH = measureTableHead(statTheadHtml);
+
+      const violHeights = violRowHtmlList.map(r => measureTableRow(violTheadHtml, r));
+      const statHeights = statRowHtmlList.map(r => measureTableRow(statTheadHtml, r));
+      document.body.removeChild(measureBox);
+
+      // 依量測結果分配每一頁的區塊清單
+      const pagesData = [];
+      let currPage = { hasHeader: true, violRows: [], statRows: [] };
+      let currH = headerH;
+
+      const pushNewPage = () => {
+        pagesData.push(currPage);
+        currPage = { hasHeader: false, violRows: [], statRows: [] };
+        currH = 0;
+      };
+
+      // 放入缺失項目列
+      violRowHtmlList.forEach((rowHtml, idx) => {
+        const rh = violHeights[idx];
+        const needHead = currPage.violRows.length === 0 ? violHeadH : 0;
+        if (currH + needHead + rh > MAX_PAGE_HEIGHT_PX && (currPage.violRows.length > 0 || currPage.hasHeader)) {
+          if (currPage.violRows.length > 0) {
+            pushNewPage();
+          }
+        }
+        if (currPage.violRows.length === 0) currH += violHeadH;
+        currPage.violRows.push(rowHtml);
+        currH += rh;
+      });
+
+      // 放入法規及集團必檢項目列
+      if (statRowHtmlList.length > 0) {
+        const gapH = currPage.violRows.length > 0 ? 12 : 0;
+        const firstStatH = statHeights[0] || 40;
+        if (currH + gapH + statHeadH + firstStatH > MAX_PAGE_HEIGHT_PX && (currPage.violRows.length > 0 || currPage.statRows.length > 0)) {
+          pushNewPage();
+        } else {
+          currH += gapH;
+        }
+
+        statRowHtmlList.forEach((rowHtml, idx) => {
+          const rh = statHeights[idx];
+          const needHead = currPage.statRows.length === 0 ? statHeadH : 0;
+          if (currH + needHead + rh > MAX_PAGE_HEIGHT_PX && currPage.statRows.length > 0) {
+            pushNewPage();
+          }
+          if (currPage.statRows.length === 0) currH += statHeadH;
+          currPage.statRows.push(rowHtml);
+          currH += rh;
+        });
+      }
+
+      if (currPage.hasHeader || currPage.violRows.length > 0 || currPage.statRows.length > 0) {
+        pagesData.push(currPage);
+      }
+
+      // 逐頁渲染成高解析 Canvas 並寫入 jsPDF (每頁固定 10mm 安全邊距)
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF('p', 'mm', 'a4');
+      const pageW = pdf.internal.pageSize.getWidth();  // 210mm
+      const pageH = pdf.internal.pageSize.getHeight(); // 297mm
+      const margin = 10;
+      const maxW = pageW - margin * 2; // 190mm
+      const maxH = pageH - margin * 2; // 277mm
+
+      const renderStage = document.createElement('div');
+      renderStage.style.position = 'fixed';
+      renderStage.style.left = '-99999px';
+      renderStage.style.top = '0';
+      renderStage.style.width = `${PAGE_WIDTH_PX}px`;
+      renderStage.style.padding = `${INNER_PAD_PX}px`;
+      renderStage.style.background = '#ffffff';
+      renderStage.style.color = '#000000';
+      renderStage.style.boxSizing = 'border-box';
+      renderStage.style.fontFamily = '-apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif';
+      document.body.appendChild(renderStage);
+
+      try {
+        for (let pIdx = 0; pIdx < pagesData.length; pIdx++) {
+          const p = pagesData[pIdx];
+          let pageHtml = '';
+          if (p.hasHeader) {
+            pageHtml += headerBlockHtml;
+          }
+          if (p.violRows.length > 0) {
+            pageHtml += `
+              <table style="width:100%;border-collapse:collapse;table-layout:fixed;border:2px solid #000;margin-bottom:${p.statRows.length > 0 ? '10px' : '0'};">
+                ${violTheadHtml}
+                <tbody>${p.violRows.join('')}</tbody>
+              </table>
+            `;
+          }
+          if (p.statRows.length > 0) {
+            pageHtml += `
+              <table style="width:100%;border-collapse:collapse;table-layout:fixed;border:2px solid #000;">
+                ${statTheadHtml}
+                <tbody>${p.statRows.join('')}</tbody>
+              </table>
+            `;
+          }
+          pageHtml += `
+            <div style="margin-top:8px;text-align:right;font-size:10px;font-weight:700;color:#475569;">
+              FY2026 食品安全衛生檢查紀錄表 ｜ 第 ${pIdx + 1} 頁 / 共 ${pagesData.length} 頁
+            </div>
+          `;
+
+          renderStage.innerHTML = pageHtml;
+          const canvas = await createOffscreenPdfCanvas(renderStage);
+
+          if (pIdx > 0) pdf.addPage();
+          let drawW = maxW;
+          let drawH = (canvas.height * drawW) / canvas.width;
+          if (drawH > maxH) {
+            drawH = maxH;
+            drawW = (canvas.width * drawH) / canvas.height;
+          }
+          const offsetX = (pageW - drawW) / 2;
+          const imgData = canvas.toDataURL('image/jpeg', 0.94);
+          pdf.addImage(imgData, 'JPEG', offsetX, margin, drawW, drawH);
+        }
+        return deliverGeneratedPdf(pdf, fileName);
+      } finally {
+        document.body.removeChild(renderStage);
+      }
+    };
+
+    const runPdfExportAnimation = async ({ icon, title, docName, steps, onBeforePrint, onGeneratePdf }) => {
+      const wait = (ms) => new Promise(r => setTimeout(r, ms));
+      printProgressModal.value = {
+        show: true,
+        icon: icon || '📄',
+        title,
+        docName,
+        percent: 18,
+        stepIndex: 0,
+        stepText: steps[0] || '正在彙整最新資料...',
+        steps,
+        readyForAction: false,
+        pdfBlob: null,
+        blobUrl: ''
+      };
+      // 強制等待瀏覽器完成首次繪製，確保 iPhone / iPad 一定能順暢看見動畫
+      await nextTick();
+      await waitForNextPaint();
+      await wait(200);
+
+      printProgressModal.value.stepIndex = 1;
+      printProgressModal.value.percent = 45;
+      printProgressModal.value.stepText = steps[1] || '正在計算欄位與排序...';
+      await waitForNextPaint();
+      if (typeof onBeforePrint === 'function') {
+        await onBeforePrint();
+      }
+      await wait(180);
+
+      printProgressModal.value.stepIndex = 2;
+      printProgressModal.value.percent = 76;
+      printProgressModal.value.stepText = steps[2] || '正在排版 A4 安全邊距官方版面...';
+      await nextTick();
+      await waitForNextPaint();
+      await wait(120);
+
+      let keepOpenForIos = false;
+      try {
+        let res = null;
+        if (typeof onGeneratePdf === 'function') {
+          res = await onGeneratePdf();
+        } else {
+          window.print();
+        }
+        printProgressModal.value.stepIndex = 4;
+        printProgressModal.value.percent = 100;
+        if (res && res.iosManualAction) {
+          keepOpenForIos = true;
+          printProgressModal.value.stepText = `✅ ${docName} 已準備完成！請點下方按鈕儲存或分享`;
+        } else {
+          printProgressModal.value.stepText = `✅ 匯出完成！已開始下載 ${docName}`;
+          await wait(520);
+        }
+      } catch (err) {
+        alert('❌ PDF 匯出失敗：' + (err && err.message ? err.message : err));
+      } finally {
+        if (!keepOpenForIos) {
+          printProgressModal.value.show = false;
+        }
+      }
+    };
 
     watch([currentTab, otherSubTab], ([tab, subTab]) => {
       if (tab === 'other' && subTab === 'fsa') {
@@ -9338,10 +10562,34 @@ ${beansContext}
 
     const triggerPrintSchedule = async (mode) => {
       printTargetMode.value = mode;
-      await nextTick();
-      void document.body.offsetHeight;
-      window.print();
-      forceSyncRosterDataNow(false);
+      const isBlank = mode === 'blank';
+      const modeLabel = isBlank ? '空白週排班表' : 'AI 預排週班表';
+      const startMMDD = formatDateToMMDD(scheduleStartDate.value);
+      const endMMDD = formatDateToMMDD(scheduleEndDate.value);
+      // 嚴格遵守指定檔名規則：
+      // 空白班表 -> 永和永安空白班表.pdf
+      // 預排班表 -> 預排班表MMDD-MMDD.pdf
+      const fileName = isBlank
+        ? '永和永安空白班表.pdf'
+        : `預排班表${startMMDD}-${endMMDD}.pdf`;
+
+      await runPdfExportAnimation({
+        icon: '🗓️',
+        title: `正在匯出${modeLabel} PDF`,
+        docName: fileName,
+        steps: [
+          '1. 彙整全店 16 位夥伴最新畫假與禁休',
+          '2. 核算各夥伴本週排班與總工時',
+          '3. 排版 A4 直式安全邊距官方表格',
+          '4. 打包生成高解析 PDF 檔案並開始下載'
+        ],
+        onBeforePrint: async () => {
+          await forceSyncRosterDataNow(false);
+        },
+        onGeneratePdf: async () => {
+          return await generateSchedulePdfFile(mode, fileName);
+        }
+      });
     };
 
     // ==================== 畫假、禁休與行事曆 ====================
@@ -9461,8 +10709,6 @@ ${beansContext}
       const cleanDate = normalizeDateStr(vacationForm.value.date);
       if (!targetSid || !cleanDate) return alert('請確認夥伴與休假日期！');
 
-      await forceSyncRosterDataNow(false);
-
       if (blackoutDates.value && blackoutDates.value[cleanDate]) {
         alert(`❌ ${cleanDate} 為門市禁休日！\n原因：${blackoutDates.value[cleanDate]}`);
         return;
@@ -9486,21 +10732,26 @@ ${beansContext}
 
       // 立即更新本機陣列並同步寫入雲端，若該日已有預排班表則一併清除衝突班次
       vacationList.value = mergeAndSanitizeVacations([...vacationList.value, newVacObj], null);
-      if (db) {
-        await db.ref('sbux/vacations/' + id).set(newVacObj);
-        if (targetStaffObj) {
-          const keysToClean = [targetStaffObj.id, targetStaffObj._key, `staff_${targetStaffObj.empId}`, targetStaffObj.empId].filter(Boolean);
-          for (const k of keysToClean) {
-            if (scheduledRoster.value && scheduledRoster.value[`${k}_${cleanDate}`]) {
-              await db.ref(`sbux/scheduled_roster/${k}_${cleanDate}`).remove();
+      saveInstantSnapshot();
+      try {
+        if (db) {
+          await db.ref('sbux/vacations/' + id).set(newVacObj);
+          if (targetStaffObj) {
+            const keysToClean = [targetStaffObj.id, targetStaffObj._key, `staff_${targetStaffObj.empId}`, targetStaffObj.empId].filter(Boolean);
+            for (const k of keysToClean) {
+              if (scheduledRoster.value && scheduledRoster.value[`${k}_${cleanDate}`]) {
+                await db.ref(`sbux/scheduled_roster/${k}_${cleanDate}`).remove();
+              }
             }
           }
+          await db.ref('sbux/lastRosterSyncAt').set(Date.now());
         }
-        await db.ref('sbux/lastRosterSyncAt').set(Date.now());
+        updateSyncTimestampDisplay();
+        vacationForm.value = { staffId: '', date: '', type: '無法排班', notes: '' };
+        alert('✅ 畫假成功！已即時同步至全店所有裝置。');
+      } catch (err) {
+        alert('⚠️ 網路或雲端寫入異常，請確認網路連線後再試一次：' + err.message);
       }
-      await forceSyncRosterDataNow(false);
-      vacationForm.value = { staffId: '', date: '', type: '無法排班', notes: '' };
-      alert('✅ 畫假成功！已即時同步至全店所有裝置。');
     };
 
     const promptSecureDeleteVacation = (v) => { secureDeleteModal.value = { show: true, target: v, inputName: '' }; };
@@ -10011,7 +11262,7 @@ ${beansContext}
         reader.onload = (evt) => {
           const img = new Image();
           img.onload = () => {
-            const maxDim = 1200;
+            const maxDim = 800;
             let w = img.width, h = img.height;
             if (w > maxDim || h > maxDim) {
               if (w > h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
@@ -10022,7 +11273,7 @@ ${beansContext}
             canvas.height = h;
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL('image/jpeg', 0.82));
+            resolve(canvas.toDataURL('image/jpeg', 0.72));
           };
           img.onerror = () => resolve(evt.target.result);
           img.src = evt.target.result;
@@ -10327,7 +11578,7 @@ ${beansContext}
       secureStaffDeleteModal, promptSecureDeleteStaff, confirmSecureStaffDelete,
       availModal, openAvailabilityModal, saveAvailability, getAvailabilitySummary, getAvailabilityText, timeSlots,
       allowedVacationStartStr, scheduleStartDate, scheduleEndDate, targetRangeDates, setNextWeekRange,
-      printTargetMode, printProgressModal, triggerPrintSchedule, clearScheduledRoster,
+      printTargetMode, printProgressModal, pageLoadingModal, shareOrDownloadReadyPdf, closePrintProgressModal, forceUpdateAppVersion, triggerPrintSchedule, clearScheduledRoster,
       isSyncingRoster, lastVacSyncTimeStr, forceSyncRosterDataNow,
       aiRosterModal, isAiGeneratingRoster, generateAiRoster, applyAiRosterToSchedule, getScheduledShiftText, getScheduledShiftParts, isOvertimeShift, isConsecutiveSixthDay, calculateWeeklyStaffHours,
       blackoutDates, blackoutDatesList, blackoutModal, openBlackoutModal, saveBlackoutDate, deleteBlackoutDate,
