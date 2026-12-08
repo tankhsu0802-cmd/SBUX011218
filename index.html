@@ -207,11 +207,11 @@
         border: 1.5px solid black !important;
       }
       table.print-table thead tr {
-        height: 22px !important;
+        height: 30px !important;
       }
       table.print-table th {
-        font-size: 9.5px !important;
-        padding: 1px 1px !important;
+        font-size: 13.5px !important;
+        padding: 2px 1px !important;
         border: 1px solid black !important;
         background-color: #f1f5f9 !important;
         white-space: nowrap !important;
@@ -1019,27 +1019,45 @@
               </div>
 
               <form @submit.prevent="submitVacation" class="space-y-2 p-3 bg-slate-50 dark:bg-slate-700/40 rounded-xl border border-slate-200 dark:border-slate-600">
+                <div class="w-full">
+                  <label class="text-[10px] text-slate-500 font-bold block mb-0.5 truncate">登記夥伴</label>
+                  <select v-if="isDutyOrAbove" v-model="vacationForm.staffId" required class="w-full px-2 py-1.5 text-xs rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 dark:text-white block">
+                    <option value="">-- 請選擇夥伴 --</option>
+                    <option v-for="s in sortedValidStaffList" :key="s._key || s.id" :value="s.id || s._key">
+                      {{ s.name }} ({{ s.nickname }}) - {{ s.role }}
+                    </option>
+                  </select>
+                  <input v-else :value="(currentPartner?.name || '') + ' (' + (currentPartner?.nickname || '') + ')'" disabled class="w-full px-2 py-1.5 text-xs rounded-xl border border-slate-200 bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300 block font-bold">
+                </div>
+
                 <div class="flex gap-2 w-full">
                   <div class="flex-1 min-w-0">
-                    <label class="text-[10px] text-slate-500 font-bold block mb-0.5 truncate">登記夥伴</label>
-                    <select v-if="isDutyOrAbove" v-model="vacationForm.staffId" required class="w-full px-2 py-1.5 text-xs rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 dark:text-white block">
-                      <option value="">-- 請選擇夥伴 --</option>
-                      <option v-for="s in sortedValidStaffList" :key="s._key || s.id" :value="s.id || s._key">
-                        {{ s.name }} ({{ s.nickname }}) - {{ s.role }}
-                      </option>
-                    </select>
-                    <input v-else :value="(currentPartner?.name || '') + ' (' + (currentPartner?.nickname || '') + ')'" disabled class="w-full px-2 py-1.5 text-xs rounded-xl border border-slate-200 bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300 block font-bold">
-                  </div>
-                  <div class="flex-1 min-w-0">
-                    <label class="text-[10px] text-slate-500 font-bold block mb-0.5 truncate">休假日期</label>
+                    <label class="text-[10px] text-slate-500 font-bold block mb-0.5 truncate">休假開始日</label>
                     <input 
-                      v-model="vacationForm.date" 
+                      v-model="vacationForm.startDate" 
+                      @change="onVacationStartDateChange"
                       type="date" 
-                      :min="allowedVacationStartStr" 
+                      :min="isDutyOrAbove ? undefined : allowedVacationStartStr" 
                       required 
                       class="w-full px-2 py-1.5 text-xs rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 dark:text-white block"
                     >
                   </div>
+                  <div class="flex-1 min-w-0">
+                    <label class="text-[10px] text-slate-500 font-bold block mb-0.5 truncate">休假結束日 (單日免改)</label>
+                    <input 
+                      v-model="vacationForm.endDate" 
+                      type="date" 
+                      :min="vacationForm.startDate || (isDutyOrAbove ? undefined : allowedVacationStartStr)" 
+                      required 
+                      class="w-full px-2 py-1.5 text-xs rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 dark:text-white block"
+                    >
+                  </div>
+                </div>
+
+                <div v-if="vacationRangeDaysCount > 0" class="flex items-center justify-between px-2.5 py-1 rounded-lg text-[10.5px] font-bold"
+                     :class="vacationRangeDaysCount > 1 ? 'bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-800' : 'bg-emerald-50/70 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/50'">
+                  <span>🗓️ {{ vacationRangeDaysCount > 1 ? '連續長假區間' : '單日休假' }}：{{ vacationForm.startDate }} ～ {{ vacationForm.endDate || vacationForm.startDate }}</span>
+                  <span class="font-mono font-black">共 {{ vacationRangeDaysCount }} 天</span>
                 </div>
 
                 <div class="flex gap-2 w-full">
@@ -1052,11 +1070,11 @@
                     </select>
                   </div>
                   <div class="flex-1 min-w-0">
-                    <label class="text-[10px] text-slate-500 font-bold block mb-0.5 truncate">備註</label>
+                    <label class="text-[10px] text-slate-500 font-bold block mb-0.5 truncate">備註 (將同步顯示於匯出班表)</label>
                     <input 
                       v-model="vacationForm.notes" 
                       type="text" 
-                      placeholder="選填" 
+                      placeholder="選填（例：14:00前有事、返鄉）" 
                       class="w-full px-2 py-1.5 text-xs rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 dark:text-white block"
                     >
                   </div>
@@ -1065,7 +1083,7 @@
                 <button 
                   type="submit" 
                   class="w-full py-2 bg-emerald-800 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-sm active:scale-95 transition">
-                  送出畫假
+                  {{ vacationRangeDaysCount > 1 ? '送出畫假（共 ' + vacationRangeDaysCount + ' 天）' : '送出畫假' }}
                 </button>
               </form>
 
@@ -3943,8 +3961,8 @@
               <th class="w-[8.5%]">員工編號</th>
               <th class="w-[14.5%]">員工姓名</th>
               <th v-for="d in targetRangeDates" :key="d.dateStr" class="w-[9.8%]">
-                <div class="font-black text-[10px] leading-tight">{{ d.displayDate }}</div>
-                <div class="text-[8.5px] font-bold leading-tight">({{ d.weekday }})</div>
+                <div class="font-black text-[14px] leading-tight">{{ d.displayDate }}</div>
+                <div class="text-[12.5px] font-bold leading-tight">({{ d.weekday }})</div>
               </th>
               <th class="w-[8.4%]">本週工時</th>
             </tr>
@@ -3955,57 +3973,63 @@
               :key="staff._key || staff.id" 
               :style="{ height: getPrintRowHeight }">
               
-              <td class="font-mono font-black text-[8.5px] tracking-tighter align-middle whitespace-nowrap">
+              <td class="font-mono font-black text-[12.5px] tracking-tighter align-middle whitespace-nowrap">
                 {{ staff?.empId || '' }}
               </td>
               <td class="leading-tight align-middle whitespace-nowrap">
-                <div class="text-[9.5px] font-black text-slate-900">{{ staff?.name || '' }} ({{ staff?.nickname || '' }})</div>
-                <div class="text-[8px] font-bold text-slate-600">{{ staff?.role }}</div>
+                <div class="text-[13.5px] font-black text-slate-900">{{ staff?.name || '' }} ({{ staff?.nickname || '' }})</div>
+                <div class="text-[12px] font-bold text-slate-600">{{ staff?.role }}</div>
               </td>
 
               <td v-for="d in targetRangeDates" :key="d.dateStr" class="relative align-middle">
                 
                 <template v-if="staff.role === '天使夥伴' || staff.nickname === 'David'">
                   <div v-if="isDavidWorkDay(d.dateStr)" class="leading-tight whitespace-nowrap">
-                    <div class="text-[8.5px] font-black text-slate-900 font-mono">08:30-17:30</div>
+                    <div class="text-[12.5px] font-black text-slate-900 tracking-tighter">08:30-17:30</div>
                   </div>
-                  <div v-else class="text-[8.5px] text-slate-400 font-medium whitespace-nowrap">不配</div>
+                  <div v-else class="text-[12.5px] text-slate-400 font-medium whitespace-nowrap">不配</div>
                 </template>
 
                 <template v-else-if="getVacationDataForStaff(staff, d.dateStr)">
-                  <div class="text-black font-black text-[11px] leading-none">✕</div>
-                  <div class="text-[8px] font-black text-slate-900 leading-tight whitespace-nowrap">【{{ getVacationDataForStaff(staff, d.dateStr).type }}】</div>
+                  <template v-if="String(getVacationDataForStaff(staff, d.dateStr).notes || '').trim()">
+                    <div class="text-[12px] font-black text-black leading-tight whitespace-nowrap">✕【{{ getVacationDataForStaff(staff, d.dateStr).type }}】</div>
+                    <div class="text-[11px] font-bold text-slate-700 leading-tight mt-0.5" style="white-space:normal;word-break:break-all;overflow-wrap:anywhere;">{{ String(getVacationDataForStaff(staff, d.dateStr).notes || '').trim() }}</div>
+                  </template>
+                  <template v-else>
+                    <div class="text-black font-black text-[15px] leading-none">✕</div>
+                    <div class="text-[12px] font-black text-slate-900 leading-tight whitespace-nowrap">【{{ getVacationDataForStaff(staff, d.dateStr).type }}】</div>
+                  </template>
                 </template>
 
                 <template v-else-if="printTargetMode === 'ai'">
                   <div v-if="getScheduledShiftText(staff, d.dateStr)" class="leading-tight whitespace-nowrap">
-                    <div v-if="isConsecutiveSixthDay(staff, d.dateStr)" class="text-[7.5px] font-black text-amber-800 bg-amber-100 px-0.5 rounded inline-block leading-none mb-0.5">
+                    <div v-if="isConsecutiveSixthDay(staff, d.dateStr)" class="text-[11.5px] font-black text-amber-800 bg-amber-100 px-0.5 rounded inline-block leading-none mb-0.5">
                       休上班
                     </div>
                     <template v-if="getScheduledShiftParts(staff, d.dateStr).name">
-                      <div class="text-[8px] font-bold text-slate-800 leading-tight">
+                      <div class="text-[12px] font-bold text-slate-800 leading-tight">
                         {{ getScheduledShiftParts(staff, d.dateStr).name }}
                       </div>
-                      <div class="text-[8.5px] font-mono font-black text-slate-900 leading-tight" :class="isOvertimeShift(staff, d.dateStr) ? 'underline' : ''">
+                      <div class="text-[12.5px] font-black text-slate-900 leading-tight tracking-tighter" :class="isOvertimeShift(staff, d.dateStr) ? 'underline' : ''">
                         {{ getScheduledShiftParts(staff, d.dateStr).time }}
                       </div>
                     </template>
-                    <div v-else class="text-[8.5px] font-black text-slate-900">
+                    <div v-else class="text-[12.5px] font-black text-slate-900">
                       {{ getScheduledShiftText(staff, d.dateStr) }}
                     </div>
                   </div>
-                  <div v-else class="text-[8.5px] text-slate-300">-</div>
+                  <div v-else class="text-[12.5px] text-slate-300">-</div>
                 </template>
 
                 <template v-else>
-                  <div v-if="getAvailabilityText(staff, d.dateStr)" class="text-[8px] font-bold text-slate-600 leading-tight whitespace-nowrap font-mono">
+                  <div v-if="getAvailabilityText(staff, d.dateStr)" class="text-[12px] font-bold text-slate-600 leading-tight whitespace-nowrap tracking-tighter">
                     {{ getAvailabilityText(staff, d.dateStr) }}
                   </div>
                 </template>
 
               </td>
 
-              <td class="font-mono font-black text-[9.5px] align-middle bg-slate-50 text-slate-900 whitespace-nowrap">
+              <td class="font-mono font-black text-[13.5px] align-middle bg-slate-50 text-slate-900 whitespace-nowrap">
                 <span v-if="printTargetMode === 'ai'">
                   {{ calculateWeeklyStaffHours(staff) }}h
                 </span>
@@ -4054,28 +4078,28 @@
       </table>
 
       <!-- 上半部：缺失項目 (依嚴重程度 .1 ➔ .2 ➔ .3 排序且同條文集中顯示) | 缺失說明 -->
-      <table class="w-full border-collapse border-x-2 border-b-2 border-black text-[10.5px]">
+      <table class="w-full border-collapse border-x-2 border-b-2 border-black text-[14.5px]">
         <thead>
           <tr class="bg-slate-100 font-black text-center">
-            <th class="border border-black py-1 px-2 w-[30%] text-[11px]">缺失項目 (依嚴重度排序)</th>
-            <th class="border border-black py-1 px-2 w-[70%] text-[11px]">缺失說明 (違反細項、現場狀況與行動方案)</th>
+            <th class="border border-black py-1.5 px-2 w-[30%] text-[15px]">缺失項目 (依嚴重度排序)</th>
+            <th class="border border-black py-1.5 px-2 w-[70%] text-[15px]">缺失說明 (違反細項、現場狀況與行動方案)</th>
           </tr>
         </thead>
         <tbody>
           <tr v-for="(v, idx) in consolidatedSortedFsaViolations" :key="'pv_'+idx">
             <td class="border border-black py-1.5 px-2 text-left align-top font-bold leading-snug">
-              <div class="text-[9.5px] font-black text-slate-800">
+              <div class="text-[13.5px] font-black text-slate-800">
                 【{{ getFsaClauseMeta(v).severityName }}】<span v-if="v.zone">【{{ v.zone }}】</span>
               </div>
               <div class="mt-0.5">{{ v.missingItemTitle || v.clauseCode }}</div>
             </td>
             <td class="border border-black py-1.5 px-2 text-left align-top leading-snug whitespace-pre-line">
               <div class="font-bold">{{ v.findingDesc }}</div>
-              <div v-if="v.actionPlan" class="mt-1 text-[10px] text-slate-900">{{ v.actionPlan }}</div>
+              <div v-if="v.actionPlan" class="mt-1 text-[14px] text-slate-900">{{ v.actionPlan }}</div>
             </td>
           </tr>
           <!-- 自動補齊空白列以維持官方表單完整視覺高度 -->
-          <tr v-for="n in Math.max(0, 6 - (fsaForm.violations ? fsaForm.violations.length : 0))" :key="'blank_'+n" style="height: 28px;">
+          <tr v-for="n in Math.max(0, 6 - (fsaForm.violations ? fsaForm.violations.length : 0))" :key="'blank_'+n" style="height: 32px;">
             <td class="border border-black">&nbsp;</td>
             <td class="border border-black">&nbsp;</td>
           </tr>
@@ -4083,23 +4107,23 @@
       </table>
 
       <!-- 下半部：項目 | 內容 | 符合/不符合 -->
-      <table class="w-full border-collapse border-x-2 border-b-2 border-black text-[10px]">
+      <table class="w-full border-collapse border-x-2 border-b-2 border-black text-[14px]">
         <thead>
           <tr class="bg-slate-100 font-black text-center">
-            <th class="border border-black py-1 px-1.5 w-[18%] text-[11px]">項目</th>
-            <th class="border border-black py-1 px-2 w-[64%] text-[11px]">內容</th>
-            <th class="border border-black py-1 px-1.5 w-[18%] text-[11px]">符合/不符合</th>
+            <th class="border border-black py-1.5 px-1.5 w-[18%] text-[15px]">項目</th>
+            <th class="border border-black py-1.5 px-2 w-[64%] text-[15px]">內容</th>
+            <th class="border border-black py-1.5 px-1.5 w-[18%] text-[15px]">符合/不符合</th>
           </tr>
         </thead>
         <tbody>
           <tr v-for="(chk, cIdx) in fsaForm.statutoryChecklist" :key="'pchk_'+cIdx">
-            <td class="border border-black py-1 px-1.5 text-center font-bold align-middle">
+            <td class="border border-black py-1.5 px-1.5 text-center font-bold align-middle">
               {{ chk.category }}
             </td>
-            <td class="border border-black py-1 px-2 text-left align-middle whitespace-pre-line leading-tight">
+            <td class="border border-black py-1.5 px-2 text-left align-middle whitespace-pre-line leading-snug">
               {{ chk.content }}
             </td>
-            <td class="border border-black py-1 px-1.5 text-center font-black align-middle text-[10.5px]">
+            <td class="border border-black py-1.5 px-1.5 text-center font-black align-middle text-[14.5px]">
               {{ chk.status }}
             </td>
           </tr>
@@ -4639,7 +4663,7 @@ const app = createApp({
     const intakeForm = ref({ itemName: '', factoryExpiry: '', advanceDays: null, saveAsRule: false });
     const tastingForm = ref({ coffeeName: '星巴克家常咖啡豆', acidity: 3, body: 3, aroma: '', flavor: '', notes: '' });
     const latteForm = ref({ pattern: '心形 (Heart)', photoUrl: '' });
-    const vacationForm = ref({ staffId: '', date: '', type: '無法排班', notes: '' });
+    const vacationForm = ref({ staffId: '', startDate: '', endDate: '', type: '無法排班', notes: '' });
 
     const coffeeKnowledgeList = ref([]);
     const newKnowledgeTitle = ref('');
@@ -9882,6 +9906,66 @@ ${beansContext}
         }
       };
 
+      // 自動換行＋自適應縮放多行文字繪製器（完整呈現夥伴備註，絕不截斷、不爆框）
+      const drawWrappedFitText = (text, cx, boxTop, boxH, maxW, weight, maxSizePx, minSizePx, family, color = '#334155') => {
+        const rawStr = String(text == null ? '' : text).trim();
+        if (!rawStr || boxH <= 0 || maxW <= 0) return;
+
+        const wrapAtSize = (sz) => {
+          ctx.font = `${weight} ${sz}px ${family}`;
+          const paragraphs = rawStr.replace(/\r\n/g, '\n').split('\n');
+          const out = [];
+          paragraphs.forEach(para => {
+            if (!para) return;
+            let curr = '';
+            for (const ch of Array.from(para)) {
+              const test = curr + ch;
+              if (curr && ctx.measureText(test).width > maxW) {
+                out.push(curr);
+                curr = ch;
+              } else {
+                curr = test;
+              }
+            }
+            if (curr) out.push(curr);
+          });
+          return out;
+        };
+
+        let chosenSz = minSizePx;
+        let chosenLines = wrapAtSize(minSizePx);
+        for (let sz = maxSizePx; sz >= minSizePx; sz--) {
+          const lines = wrapAtSize(sz);
+          const lineH = sz * 1.24;
+          if (lines.length * lineH <= boxH) {
+            chosenSz = sz;
+            chosenLines = lines;
+            break;
+          }
+          // 若連最小字級仍超行數，再往下探測到 7px 確保完整呈現不截斷
+          if (sz === minSizePx && lines.length * lineH > boxH) {
+            for (let tiny = minSizePx - 1; tiny >= 7; tiny--) {
+              const tinyLines = wrapAtSize(tiny);
+              chosenSz = tiny;
+              chosenLines = tinyLines;
+              if (tinyLines.length * (tiny * 1.18) <= boxH) break;
+            }
+          }
+        }
+
+        const lineH = Math.min(chosenSz * 1.24, boxH / Math.max(1, chosenLines.length));
+        const totalH = chosenLines.length * lineH;
+        const startY = boxTop + (boxH - totalH) / 2 + lineH / 2;
+
+        ctx.font = `${weight} ${chosenSz}px ${family}`;
+        ctx.fillStyle = color;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        chosenLines.forEach((line, idx) => {
+          ctx.fillText(line, cx, startY + idx * lineH, maxW);
+        });
+      };
+
       // ===== 1. 頁首區 (Header) =====
       const headerBottomY = 114;
       drawFitText('門市：永和永安 (011218)', 4, 34, 620, 700, 24, FONT_SANS, '#000000', 'left');
@@ -9899,7 +9983,7 @@ ${beansContext}
 
       // ===== 2. 表格幾何與精準欄寬計算 (總和精準 100% = 1900px) =====
       const tableTop = 132;
-      const headerRowH = 92;
+      const headerRowH = 104;
       const dateCount = Math.max(1, dates.length);
       const colEmpW = Math.round(W * 0.09);    // 171px
       const colNameW = Math.round(W * 0.15);   // 285px
@@ -9920,25 +10004,28 @@ ${beansContext}
 
       // 動態計算單頁 A4 列高，確保無論 12~24 位夥伴都能 100% 完整顯示於單頁內不截斷
       const maxBodyH = H - tableTop - headerRowH - 12;
-      const rowH = Math.min(148, Math.max(76, Math.floor(maxBodyH / Math.max(1, staffArr.length))));
+      const rowH = Math.min(156, Math.max(78, Math.floor(maxBodyH / Math.max(1, staffArr.length))));
       const totalTableH = headerRowH + rowH * staffArr.length;
+
+      // 依列高自動限制單行字級上限，確保整體放大 4 號 (+10px) 後仍絕不垂直重疊
+      const fitRowSz = (px, maxFrac) => Math.min(px, Math.max(14, Math.floor(rowH * maxFrac)));
 
       // 繪製表頭底色
       ctx.fillStyle = '#f1f5f9';
       ctx.fillRect(0, tableTop, W, headerRowH);
 
-      // 繪製表頭文字
-      drawFitText('員工編號', colXs[0] + colWidths[0] / 2, tableTop + headerRowH / 2, colWidths[0] - 12, 700, 23, FONT_SANS, '#000000');
-      drawFitText('員工姓名', colXs[1] + colWidths[1] / 2, tableTop + headerRowH / 2, colWidths[1] - 12, 700, 23, FONT_SANS, '#000000');
+      // 繪製表頭文字（除了表首以外整體放大 4 號：對應 254 DPI 畫布 +10px）
+      drawFitText('員工編號', colXs[0] + colWidths[0] / 2, tableTop + headerRowH / 2, colWidths[0] - 8, 700, 33, FONT_SANS, '#000000');
+      drawFitText('員工姓名', colXs[1] + colWidths[1] / 2, tableTop + headerRowH / 2, colWidths[1] - 8, 700, 33, FONT_SANS, '#000000');
       dates.forEach((d, idx) => {
         const cIdx = 2 + idx;
         const cx = colXs[cIdx] + colWidths[cIdx] / 2;
-        const maxW = colWidths[cIdx] - 10;
-        drawFitText(d.displayDate || '', cx, tableTop + headerRowH * 0.34, maxW, 700, 24, FONT_SANS, '#000000');
-        drawFitText(`(${d.weekday || ''})`, cx, tableTop + headerRowH * 0.70, maxW, 700, 20, FONT_SANS, '#334155');
+        const maxW = colWidths[cIdx] - 8;
+        drawFitText(d.displayDate || '', cx, tableTop + headerRowH * 0.32, maxW, 700, 34, FONT_SANS, '#000000');
+        drawFitText(`(${d.weekday || ''})`, cx, tableTop + headerRowH * 0.72, maxW, 700, 30, FONT_SANS, '#334155');
       });
       const lastColIdx = colWidths.length - 1;
-      drawFitText('本週工時', colXs[lastColIdx] + colWidths[lastColIdx] / 2, tableTop + headerRowH / 2, colWidths[lastColIdx] - 10, 700, 23, FONT_SANS, '#000000');
+      drawFitText('本週工時', colXs[lastColIdx] + colWidths[lastColIdx] / 2, tableTop + headerRowH / 2, colWidths[lastColIdx] - 8, 700, 33, FONT_SANS, '#000000');
 
       // ===== 3. 逐列繪製夥伴資料 =====
       staffArr.forEach((staff, rIdx) => {
@@ -9950,29 +10037,38 @@ ${beansContext}
         ctx.fillRect(colXs[lastColIdx], y0, colWidths[lastColIdx], rowH);
 
         // 員工編號
-        drawFitText(staff?.empId || '', colXs[0] + colWidths[0] / 2, cy, colWidths[0] - 14, 700, 21, FONT_MONO, '#000000');
+        drawFitText(staff?.empId || '', colXs[0] + colWidths[0] / 2, cy, colWidths[0] - 10, 700, fitRowSz(31, 0.34), FONT_MONO, '#000000');
 
         // 員工姓名 + 職稱
         const fullNameStr = `${staff?.name || ''} (${staff?.nickname || ''})`;
-        drawFitText(fullNameStr, colXs[1] + colWidths[1] / 2, cy - rowH * 0.16, colWidths[1] - 14, 700, 23, FONT_SANS, '#000000');
-        drawFitText(staff?.role || '', colXs[1] + colWidths[1] / 2, cy + rowH * 0.19, colWidths[1] - 14, 700, 18, FONT_SANS, '#475569');
+        drawFitText(fullNameStr, colXs[1] + colWidths[1] / 2, cy - rowH * 0.18, colWidths[1] - 10, 700, fitRowSz(33, 0.30), FONT_SANS, '#000000');
+        drawFitText(staff?.role || '', colXs[1] + colWidths[1] / 2, cy + rowH * 0.21, colWidths[1] - 10, 700, fitRowSz(28, 0.25), FONT_SANS, '#475569');
 
         // 每日排班 / 畫假 / 可配時段
         dates.forEach((d, dIdx) => {
           const cIdx = 2 + dIdx;
           const cx = colXs[cIdx] + colWidths[cIdx] / 2;
-          const maxW = colWidths[cIdx] - 12;
+          const maxW = colWidths[cIdx] - 8;
 
           if (staff.role === '天使夥伴' || staff.nickname === 'David') {
             if (isDavidWorkDay(d.dateStr)) {
-              drawFitText('08:30-17:30', cx, cy, maxW, 700, 20, FONT_MONO, '#0f172a');
+              drawFitText('08:30-17:30', cx, cy, maxW, 700, fitRowSz(30, 0.32), FONT_MONO, '#0f172a');
             } else {
-              drawFitText('不配', cx, cy, maxW, 600, 20, FONT_SANS, '#94a3b8');
+              drawFitText('不配', cx, cy, maxW, 600, fitRowSz(30, 0.32), FONT_SANS, '#94a3b8');
             }
           } else if (getVacationDataForStaff(staff, d.dateStr)) {
             const vac = getVacationDataForStaff(staff, d.dateStr);
-            drawFitText('✕', cx, cy - rowH * 0.17, maxW, 700, 28, FONT_SANS, '#000000');
-            drawFitText(`【${vac.type || '休假'}】`, cx, cy + rowH * 0.19, maxW, 700, 19, FONT_SANS, '#0f172a');
+            const vacNote = String(vac.notes || '').trim();
+            if (vacNote) {
+              const topLineY = y0 + Math.max(20, rowH * 0.19);
+              drawFitText(`✕【${vac.type || '休假'}】`, cx, topLineY, maxW, 700, fitRowSz(29, 0.26), FONT_SANS, '#000000');
+              const noteBoxTop = y0 + Math.max(36, rowH * 0.35);
+              const noteBoxH = Math.max(26, (y0 + rowH - 6) - noteBoxTop);
+              drawWrappedFitText(vacNote, cx, noteBoxTop, noteBoxH, maxW, 600, 26, 13, FONT_SANS, '#334155');
+            } else {
+              drawFitText('✕', cx, cy - rowH * 0.19, maxW, 700, fitRowSz(38, 0.34), FONT_SANS, '#000000');
+              drawFitText(`【${vac.type || '休假'}】`, cx, cy + rowH * 0.21, maxW, 700, fitRowSz(29, 0.26), FONT_SANS, '#0f172a');
+            }
           } else if (!isBlank) {
             const shiftText = getScheduledShiftText(staff, d.dateStr);
             if (shiftText) {
@@ -9981,37 +10077,37 @@ ${beansContext}
               const isOT = isOvertimeShift(staff, d.dateStr);
 
               if (isSixth) {
-                const badgeW = Math.min(maxW, 88);
-                const badgeH = 24;
-                const by = cy - rowH * 0.30;
+                const badgeW = Math.min(maxW, 112);
+                const badgeH = Math.min(30, Math.floor(rowH * 0.24));
+                const by = cy - rowH * 0.33;
                 ctx.fillStyle = '#fef3c7';
                 ctx.fillRect(cx - badgeW / 2, by - badgeH / 2, badgeW, badgeH);
-                drawFitText('休上班', cx, by, badgeW - 6, 700, 15, FONT_SANS, '#92400e');
+                drawFitText('休上班', cx, by, badgeW - 6, 700, fitRowSz(23, 0.20), FONT_SANS, '#92400e');
                 if (parts && parts.name) {
-                  drawFitText(parts.name, cx, cy + rowH * 0.01, maxW, 700, 18, FONT_SANS, '#1e293b');
-                  drawFitText(parts.time, cx, cy + rowH * 0.27, maxW, 700, 19, FONT_MONO, '#000000', 'center', isOT);
+                  drawFitText(parts.name, cx, cy + rowH * 0.01, maxW, 700, fitRowSz(28, 0.24), FONT_SANS, '#1e293b');
+                  drawFitText(parts.time, cx, cy + rowH * 0.30, maxW, 700, fitRowSz(29, 0.25), FONT_MONO, '#000000', 'center', isOT);
                 } else {
-                  drawFitText(shiftText, cx, cy + rowH * 0.14, maxW, 700, 19, FONT_SANS, '#000000');
+                  drawFitText(shiftText, cx, cy + rowH * 0.16, maxW, 700, fitRowSz(29, 0.25), FONT_SANS, '#000000');
                 }
               } else if (parts && parts.name) {
-                drawFitText(parts.name, cx, cy - rowH * 0.15, maxW, 700, 19, FONT_SANS, '#1e293b');
-                drawFitText(parts.time, cx, cy + rowH * 0.18, maxW, 700, 20, FONT_MONO, '#000000', 'center', isOT);
+                drawFitText(parts.name, cx, cy - rowH * 0.18, maxW, 700, fitRowSz(29, 0.27), FONT_SANS, '#1e293b');
+                drawFitText(parts.time, cx, cy + rowH * 0.20, maxW, 700, fitRowSz(30, 0.28), FONT_MONO, '#000000', 'center', isOT);
               } else {
-                drawFitText(shiftText, cx, cy, maxW, 700, 20, FONT_SANS, '#000000');
+                drawFitText(shiftText, cx, cy, maxW, 700, fitRowSz(30, 0.30), FONT_SANS, '#000000');
               }
             } else {
-              drawFitText('-', cx, cy, maxW, 600, 22, FONT_SANS, '#cbd5e1');
+              drawFitText('-', cx, cy, maxW, 600, fitRowSz(32, 0.30), FONT_SANS, '#cbd5e1');
             }
           } else {
             const avail = getAvailabilityText(staff, d.dateStr);
             if (avail) {
               const availStr = String(avail);
               if (availStr.includes('~') || availStr.includes('-') || availStr.length <= 12) {
-                drawFitText(availStr, cx, cy, maxW, 700, 19, FONT_MONO, '#475569');
+                drawFitText(availStr, cx, cy, maxW, 700, fitRowSz(29, 0.30), FONT_MONO, '#475569');
               } else {
                 const mid = Math.ceil(availStr.length / 2);
-                drawFitText(availStr.slice(0, mid), cx, cy - rowH * 0.14, maxW, 700, 17, FONT_SANS, '#475569');
-                drawFitText(availStr.slice(mid), cx, cy + rowH * 0.16, maxW, 700, 17, FONT_SANS, '#475569');
+                drawFitText(availStr.slice(0, mid), cx, cy - rowH * 0.17, maxW, 700, fitRowSz(27, 0.25), FONT_SANS, '#475569');
+                drawFitText(availStr.slice(mid), cx, cy + rowH * 0.19, maxW, 700, fitRowSz(27, 0.25), FONT_SANS, '#475569');
               }
             }
           }
@@ -10019,7 +10115,7 @@ ${beansContext}
 
         // 本週工時
         const hoursStr = !isBlank ? `${calculateWeeklyStaffHours(staff)}h` : '-';
-        drawFitText(hoursStr, colXs[lastColIdx] + colWidths[lastColIdx] / 2, cy, colWidths[lastColIdx] - 12, 700, 23, FONT_MONO, !isBlank ? '#000000' : '#cbd5e1');
+        drawFitText(hoursStr, colXs[lastColIdx] + colWidths[lastColIdx] / 2, cy, colWidths[lastColIdx] - 8, 700, fitRowSz(33, 0.34), FONT_MONO, !isBlank ? '#000000' : '#cbd5e1');
       });
 
       // ===== 4. 繪製銳利格線與外框 =====
@@ -10084,13 +10180,13 @@ ${beansContext}
       const titleText = isBlank ? '門市週排班表' : '門市人員班表';
       const periodText = `${scheduleStartDate.value ? scheduleStartDate.value.replace(/-/g, '/') : ''} - ${scheduleEndDate.value ? scheduleEndDate.value.replace(/-/g, '/') : ''}`;
 
-      // 依據人數動態計算每列最舒適且不溢出的固定高度，確保 16~20 人皆平整呈現於單頁 A4 內
-      const rowHeightPx = staffArr.length <= 16 ? 54 : (staffArr.length <= 20 ? 44 : 38);
+      // 依據人數動態計算每列最舒適且不溢出的固定高度，搭配表格字體整體放大 4 號 (+4px) 確保單頁 A4 完整呈現
+      const rowHeightPx = staffArr.length <= 16 ? 58 : (staffArr.length <= 20 ? 48 : 41);
 
       const dateHeadersHtml = dates.map(d => `
-        <th style="width:9.8%;border:1px solid #000;background:#f1f5f9;padding:4px 2px;text-align:center;vertical-align:middle;">
-          <div style="font-size:11px;font-weight:900;line-height:1.2;color:#000;">${escapePdfHtml(d.displayDate)}</div>
-          <div style="font-size:9.5px;font-weight:700;line-height:1.2;color:#334155;">(${escapePdfHtml(d.weekday)})</div>
+        <th style="width:10.1%;border:1px solid #000;background:#f1f5f9;padding:4px 1px;text-align:center;vertical-align:middle;">
+          <div style="font-size:15px;font-weight:900;line-height:1.18;color:#000;">${escapePdfHtml(d.displayDate)}</div>
+          <div style="font-size:13.5px;font-weight:700;line-height:1.18;color:#334155;">(${escapePdfHtml(d.weekday)})</div>
         </th>
       `).join('');
 
@@ -10104,43 +10200,52 @@ ${beansContext}
           let cellInner = '';
           if (staff.role === '天使夥伴' || staff.nickname === 'David') {
             if (isDavidWorkDay(d.dateStr)) {
-              cellInner = `<div style="font-size:9.5px;font-weight:900;color:#0f172a;font-family:monospace;">08:30-17:30</div>`;
+              cellInner = `<div style="font-size:13.5px;font-weight:900;color:#0f172a;letter-spacing:-0.6px;font-variant-numeric:tabular-nums;white-space:nowrap;">08:30-17:30</div>`;
             } else {
-              cellInner = `<div style="font-size:9.5px;color:#94a3b8;font-weight:600;">不配</div>`;
+              cellInner = `<div style="font-size:13.5px;color:#94a3b8;font-weight:600;">不配</div>`;
             }
           } else if (getVacationDataForStaff(staff, d.dateStr)) {
             const vac = getVacationDataForStaff(staff, d.dateStr);
-            cellInner = `
-              <div style="font-size:14px;font-weight:900;color:#000;line-height:1;">✕</div>
-              <div style="font-size:8.5px;font-weight:900;color:#0f172a;margin-top:2px;line-height:1.15;">【${escapePdfHtml(vac.type)}】</div>
-            `;
+            const vacNote = String(vac.notes || '').trim();
+            if (vacNote) {
+              const noteFontSize = vacNote.length > 22 ? '10.5px' : (vacNote.length > 12 ? '11px' : '11.5px');
+              cellInner = `
+                <div style="font-size:12.5px;font-weight:900;color:#000;line-height:1.12;letter-spacing:-0.4px;">✕【${escapePdfHtml(vac.type || '休假')}】</div>
+                <div style="font-size:${noteFontSize};font-weight:700;color:#334155;margin-top:2px;line-height:1.18;word-break:break-all;overflow-wrap:anywhere;white-space:normal;">${escapePdfHtml(vacNote)}</div>
+              `;
+            } else {
+              cellInner = `
+                <div style="font-size:18px;font-weight:900;color:#000;line-height:1;">✕</div>
+                <div style="font-size:12.5px;font-weight:900;color:#0f172a;margin-top:2px;line-height:1.12;letter-spacing:-0.4px;">【${escapePdfHtml(vac.type || '休假')}】</div>
+              `;
+            }
           } else if (!isBlank) {
             const shiftText = getScheduledShiftText(staff, d.dateStr);
             if (shiftText) {
               const parts = getScheduledShiftParts(staff, d.dateStr);
               const sixthBadge = isConsecutiveSixthDay(staff, d.dateStr)
-                ? `<div style="font-size:8px;font-weight:900;color:#92400e;background:#fef3c7;padding:1px 3px;border-radius:3px;display:inline-block;margin-bottom:2px;">休上班</div>`
+                ? `<div style="font-size:11.5px;font-weight:900;color:#92400e;background:#fef3c7;padding:1px 3px;border-radius:3px;display:inline-block;margin-bottom:1px;line-height:1.05;">休上班</div>`
                 : '';
               const overtimeStyle = isOvertimeShift(staff, d.dateStr) ? 'text-decoration:underline;' : '';
               if (parts && parts.name) {
                 cellInner = `
                   ${sixthBadge}
-                  <div style="font-size:8.5px;font-weight:700;color:#1e293b;line-height:1.2;">${escapePdfHtml(parts.name)}</div>
-                  <div style="font-size:9px;font-weight:900;color:#000;font-family:monospace;line-height:1.2;${overtimeStyle}">${escapePdfHtml(parts.time)}</div>
+                  <div style="font-size:12.5px;font-weight:700;color:#1e293b;line-height:1.15;">${escapePdfHtml(parts.name)}</div>
+                  <div style="font-size:13px;font-weight:900;color:#000;letter-spacing:-0.6px;font-variant-numeric:tabular-nums;line-height:1.15;white-space:nowrap;${overtimeStyle}">${escapePdfHtml(parts.time)}</div>
                 `;
               } else {
-                cellInner = `${sixthBadge}<div style="font-size:9px;font-weight:900;color:#000;line-height:1.2;">${escapePdfHtml(shiftText)}</div>`;
+                cellInner = `${sixthBadge}<div style="font-size:13px;font-weight:900;color:#000;line-height:1.15;">${escapePdfHtml(shiftText)}</div>`;
               }
             } else {
-              cellInner = `<div style="font-size:10px;color:#cbd5e1;">-</div>`;
+              cellInner = `<div style="font-size:14px;color:#cbd5e1;">-</div>`;
             }
           } else {
             const avail = getAvailabilityText(staff, d.dateStr);
             if (avail) {
-              cellInner = `<div style="font-size:8.5px;font-weight:700;color:#475569;font-family:monospace;line-height:1.2;word-break:break-word;">${escapePdfHtml(avail)}</div>`;
+              cellInner = `<div style="font-size:12.5px;font-weight:700;color:#475569;letter-spacing:-0.5px;font-variant-numeric:tabular-nums;line-height:1.15;word-break:break-word;">${escapePdfHtml(avail)}</div>`;
             }
           }
-          return `<td style="border:1px solid #000;padding:2px;text-align:center;vertical-align:middle;height:${rowHeightPx}px;">${cellInner}</td>`;
+          return `<td style="border:1px solid #000;padding:2px 1px;text-align:center;vertical-align:middle;height:${rowHeightPx}px;">${cellInner}</td>`;
         }).join('');
 
         const hoursCell = !isBlank
@@ -10149,13 +10254,13 @@ ${beansContext}
 
         return `
           <tr>
-            <td style="border:1px solid #000;padding:2px;text-align:center;vertical-align:middle;font-family:monospace;font-size:9.5px;font-weight:900;color:#000;height:${rowHeightPx}px;">${empId}</td>
-            <td style="border:1px solid #000;padding:2px 3px;text-align:center;vertical-align:middle;height:${rowHeightPx}px;">
-              <div style="font-size:10.5px;font-weight:900;color:#000;line-height:1.2;">${sName} (${sNick})</div>
-              <div style="font-size:8.5px;font-weight:700;color:#475569;line-height:1.2;margin-top:1px;">${sRole}</div>
+            <td style="border:1px solid #000;padding:2px 1px;text-align:center;vertical-align:middle;font-variant-numeric:tabular-nums;letter-spacing:-0.6px;font-size:13.5px;font-weight:900;color:#000;height:${rowHeightPx}px;">${empId}</td>
+            <td style="border:1px solid #000;padding:2px 2px;text-align:center;vertical-align:middle;height:${rowHeightPx}px;">
+              <div style="font-size:14.5px;font-weight:900;color:#000;line-height:1.15;letter-spacing:-0.3px;">${sName} (${sNick})</div>
+              <div style="font-size:12.5px;font-weight:700;color:#475569;line-height:1.15;margin-top:1px;">${sRole}</div>
             </td>
             ${dayCellsHtml}
-            <td style="border:1px solid #000;padding:2px;text-align:center;vertical-align:middle;background:#f8fafc;font-family:monospace;font-size:10.5px;font-weight:900;color:#000;height:${rowHeightPx}px;">${hoursCell}</td>
+            <td style="border:1px solid #000;padding:2px 1px;text-align:center;vertical-align:middle;background:#f8fafc;font-variant-numeric:tabular-nums;font-size:14.5px;font-weight:900;color:#000;height:${rowHeightPx}px;">${hoursCell}</td>
           </tr>
         `;
       }).join('');
@@ -10165,7 +10270,7 @@ ${beansContext}
       wrapper.style.left = '-99999px';
       wrapper.style.top = '0';
       wrapper.style.width = '794px';
-      wrapper.style.padding = '16px';
+      wrapper.style.padding = '10px';
       wrapper.style.background = '#ffffff';
       wrapper.style.color = '#000000';
       wrapper.style.boxSizing = 'border-box';
@@ -10188,10 +10293,10 @@ ${beansContext}
         <table style="width:100%;border-collapse:collapse;table-layout:fixed;border:2px solid #000;">
           <thead>
             <tr>
-              <th style="width:9%;border:1px solid #000;background:#f1f5f9;padding:5px 2px;font-size:10px;font-weight:900;text-align:center;">員工編號</th>
-              <th style="width:14.2%;border:1px solid #000;background:#f1f5f9;padding:5px 2px;font-size:10px;font-weight:900;text-align:center;">員工姓名</th>
+              <th style="width:8.5%;border:1px solid #000;background:#f1f5f9;padding:5px 1px;font-size:14px;font-weight:900;text-align:center;letter-spacing:-0.5px;">員工編號</th>
+              <th style="width:13.5%;border:1px solid #000;background:#f1f5f9;padding:5px 1px;font-size:14px;font-weight:900;text-align:center;">員工姓名</th>
               ${dateHeadersHtml}
-              <th style="width:8.2%;border:1px solid #000;background:#f1f5f9;padding:5px 2px;font-size:10px;font-weight:900;text-align:center;">本週工時</th>
+              <th style="width:7.3%;border:1px solid #000;background:#f1f5f9;padding:5px 1px;font-size:14px;font-weight:900;text-align:center;letter-spacing:-0.5px;">本週工時</th>
             </tr>
           </thead>
           <tbody>
@@ -10285,8 +10390,8 @@ ${beansContext}
       const violTheadHtml = `
         <thead>
           <tr style="background:#f1f5f9;">
-            <th style="border:1px solid #000;padding:6px 8px;width:30%;font-size:11.5px;font-weight:900;text-align:center;color:#000;">缺失項目 (依嚴重度排序)</th>
-            <th style="border:1px solid #000;padding:6px 8px;width:70%;font-size:11.5px;font-weight:900;text-align:center;color:#000;">缺失說明 (違反細項、現場狀況與行動方案)</th>
+            <th style="border:1px solid #000;padding:7px 8px;width:30%;font-size:15.5px;font-weight:900;text-align:center;color:#000;">缺失項目 (依嚴重度排序)</th>
+            <th style="border:1px solid #000;padding:7px 8px;width:70%;font-size:15.5px;font-weight:900;text-align:center;color:#000;">缺失說明 (違反細項、現場狀況與行動方案)</th>
           </tr>
         </thead>
       `;
@@ -10294,9 +10399,9 @@ ${beansContext}
       const statTheadHtml = `
         <thead>
           <tr style="background:#f1f5f9;">
-            <th style="border:1px solid #000;padding:6px 6px;width:18%;font-size:11.5px;font-weight:900;text-align:center;color:#000;">項目</th>
-            <th style="border:1px solid #000;padding:6px 8px;width:64%;font-size:11.5px;font-weight:900;text-align:center;color:#000;">內容</th>
-            <th style="border:1px solid #000;padding:6px 6px;width:18%;font-size:11.5px;font-weight:900;text-align:center;color:#000;">符合/不符合</th>
+            <th style="border:1px solid #000;padding:7px 6px;width:18%;font-size:15.5px;font-weight:900;text-align:center;color:#000;">項目</th>
+            <th style="border:1px solid #000;padding:7px 8px;width:64%;font-size:15.5px;font-weight:900;text-align:center;color:#000;">內容</th>
+            <th style="border:1px solid #000;padding:7px 6px;width:18%;font-size:15.5px;font-weight:900;text-align:center;color:#000;">符合/不符合</th>
           </tr>
         </thead>
       `;
@@ -10306,15 +10411,15 @@ ${beansContext}
         const zoneTag = v.zone ? `【${escapePdfHtml(v.zone)}】` : '';
         const titleStr = escapePdfHtml(v.missingItemTitle || v.clauseCode || '');
         const descStr = escapePdfHtml(v.findingDesc || '').replace(/\n/g, '<br>');
-        const planStr = v.actionPlan ? `<div style="margin-top:5px;font-size:10.5px;color:#0f172a;font-weight:400;">${escapePdfHtml(v.actionPlan).replace(/\n/g, '<br>')}</div>` : '';
+        const planStr = v.actionPlan ? `<div style="margin-top:6px;font-size:14.5px;color:#0f172a;font-weight:400;">${escapePdfHtml(v.actionPlan).replace(/\n/g, '<br>')}</div>` : '';
         return `
           <tr>
-            <td style="border:1px solid #000;padding:6px 8px;vertical-align:top;text-align:left;word-break:break-word;line-height:1.4;color:#000;">
-              <div style="font-size:10px;font-weight:900;color:#1e293b;">【${escapePdfHtml(meta.severityName)}】${zoneTag}</div>
-              <div style="font-size:11px;font-weight:800;margin-top:2px;">${titleStr}</div>
+            <td style="border:1px solid #000;padding:7px 8px;vertical-align:top;text-align:left;word-break:break-word;line-height:1.4;color:#000;">
+              <div style="font-size:14px;font-weight:900;color:#1e293b;">【${escapePdfHtml(meta.severityName)}】${zoneTag}</div>
+              <div style="font-size:15px;font-weight:800;margin-top:2px;">${titleStr}</div>
             </td>
-            <td style="border:1px solid #000;padding:6px 8px;vertical-align:top;text-align:left;word-break:break-word;line-height:1.45;color:#000;">
-              <div style="font-size:11px;font-weight:700;">${descStr}</div>
+            <td style="border:1px solid #000;padding:7px 8px;vertical-align:top;text-align:left;word-break:break-word;line-height:1.45;color:#000;">
+              <div style="font-size:15px;font-weight:700;">${descStr}</div>
               ${planStr}
             </td>
           </tr>
@@ -10324,14 +10429,14 @@ ${beansContext}
       // 若缺失項目很少，補齊空白列維持官方表單視覺完整度
       const blankCount = Math.max(0, 4 - violRowHtmlList.length);
       for (let b = 0; b < blankCount; b++) {
-        violRowHtmlList.push(`<tr style="height:30px;"><td style="border:1px solid #000;">&nbsp;</td><td style="border:1px solid #000;">&nbsp;</td></tr>`);
+        violRowHtmlList.push(`<tr style="height:34px;"><td style="border:1px solid #000;">&nbsp;</td><td style="border:1px solid #000;">&nbsp;</td></tr>`);
       }
 
       const statRowHtmlList = statutory.map(chk => `
         <tr>
-          <td style="border:1px solid #000;padding:5px 6px;text-align:center;vertical-align:middle;font-size:11px;font-weight:800;color:#000;word-break:break-word;">${escapePdfHtml(chk.category)}</td>
-          <td style="border:1px solid #000;padding:5px 8px;text-align:left;vertical-align:middle;font-size:10.5px;line-height:1.4;color:#000;word-break:break-word;">${escapePdfHtml(chk.content).replace(/\n/g, '<br>')}</td>
-          <td style="border:1px solid #000;padding:5px 6px;text-align:center;vertical-align:middle;font-size:11px;font-weight:900;color:${chk.status === '不符合' ? '#dc2626' : '#000'};">${escapePdfHtml(chk.status)}</td>
+          <td style="border:1px solid #000;padding:6px 6px;text-align:center;vertical-align:middle;font-size:15px;font-weight:800;color:#000;word-break:break-word;">${escapePdfHtml(chk.category)}</td>
+          <td style="border:1px solid #000;padding:6px 8px;text-align:left;vertical-align:middle;font-size:14.5px;line-height:1.4;color:#000;word-break:break-word;">${escapePdfHtml(chk.content).replace(/\n/g, '<br>')}</td>
+          <td style="border:1px solid #000;padding:6px 6px;text-align:center;vertical-align:middle;font-size:15px;font-weight:900;color:${chk.status === '不符合' ? '#dc2626' : '#000'};">${escapePdfHtml(chk.status)}</td>
         </tr>
       `);
 
@@ -10465,7 +10570,7 @@ ${beansContext}
             `;
           }
           pageHtml += `
-            <div style="margin-top:8px;text-align:right;font-size:10px;font-weight:700;color:#475569;">
+            <div style="margin-top:8px;text-align:right;font-size:14px;font-weight:700;color:#475569;">
               FY2026 食品安全衛生檢查紀錄表 ｜ 第 ${pIdx + 1} 頁 / 共 ${pagesData.length} 頁
             </div>
           `;
@@ -10704,51 +10809,119 @@ ${beansContext}
       return dates;
     });
 
-    const submitVacation = async () => {
-      const targetSid = isDutyOrAbove.value ? (vacationForm.value.staffId || currentPartner.value?.id || currentPartner.value?._key) : (currentPartner.value?.id || currentPartner.value?._key);
-      const cleanDate = normalizeDateStr(vacationForm.value.date);
-      if (!targetSid || !cleanDate) return alert('請確認夥伴與休假日期！');
+    const onVacationStartDateChange = () => {
+      const sDate = normalizeDateStr(vacationForm.value.startDate);
+      if (!sDate) return;
+      const eDate = normalizeDateStr(vacationForm.value.endDate);
+      // 選取開始日時，若結束日尚未選取或早於開始日，自動帶入同一天（單日休假免重複選取）
+      if (!eDate || eDate < sDate) {
+        vacationForm.value.endDate = sDate;
+      }
+    };
+    watch(() => vacationForm.value.startDate, onVacationStartDateChange);
 
-      if (blackoutDates.value && blackoutDates.value[cleanDate]) {
-        alert(`❌ ${cleanDate} 為門市禁休日！\n原因：${blackoutDates.value[cleanDate]}`);
+    const vacationRangeDaysCount = computed(() => {
+      const sDate = normalizeDateStr(vacationForm.value.startDate);
+      if (!sDate) return 0;
+      const eDate = normalizeDateStr(vacationForm.value.endDate || sDate);
+      if (eDate < sDate) return 0;
+      const startObj = parseLocalDate(sDate);
+      const endObj = parseLocalDate(eDate);
+      return Math.round((endObj - startObj) / 86400000) + 1;
+    });
+
+    const submitVacation = async () => {
+      const targetSid = isDutyOrAbove.value
+        ? (vacationForm.value.staffId || currentPartner.value?.id || currentPartner.value?._key)
+        : (currentPartner.value?.id || currentPartner.value?._key);
+      const startStr = normalizeDateStr(vacationForm.value.startDate);
+      const endStr = normalizeDateStr(vacationForm.value.endDate || vacationForm.value.startDate);
+      if (!targetSid || !startStr) return alert('請確認夥伴與休假開始日期！');
+      if (endStr < startStr) return alert('❌ 休假結束日期不可早於開始日期！');
+
+      // 展開起訖區間內的所有日期陣列
+      const dateRange = [];
+      const cursor = parseLocalDate(startStr);
+      const endObj = parseLocalDate(endStr);
+      while (cursor <= endObj) {
+        dateRange.push(formatDateLocal(cursor));
+        cursor.setDate(cursor.getDate() + 1);
+        if (dateRange.length > 60) {
+          return alert('❌ 單次畫假區間上限為 60 天，請確認起訖日期是否輸入有誤！');
+        }
+      }
+
+      // 檢查整段區間是否違反提早兩週畫假規範（值班以上可代為補登）
+      if (!isDutyOrAbove.value && dateRange.some(dStr => dStr < allowedVacationStartStr.value)) {
+        return alert(`❌ 違反應提早兩週畫假規範！（最早可畫假日期為 ${allowedVacationStartStr.value}）`);
+      }
+
+      // 檢查整段區間是否包含門市禁休日（若有任何一天撞到禁休日，列出全部衝突日期）
+      const hitBlackouts = dateRange.filter(dStr => blackoutDates.value && blackoutDates.value[dStr]);
+      if (hitBlackouts.length > 0) {
+        const detailLines = hitBlackouts.map(dStr => `• ${dStr} (${blackoutDates.value[dStr]})`).join('\n');
+        alert(`❌ 選取的休假區間包含門市禁休日，無法送出：\n${detailLines}`);
         return;
       }
 
-      if (cleanDate < allowedVacationStartStr.value && !isDutyOrAbove.value) {
-        return alert(`❌ 違反應提早兩週畫假規範！`);
-      }
-
       const targetStaffObj = findStaffByAnyId(targetSid) || currentPartner.value;
-      const id = Date.now().toString();
-      const newVacObj = {
-        id,
-        staffId: targetStaffObj ? (targetStaffObj.id || targetStaffObj._key || `staff_${targetStaffObj.empId}`) : targetSid,
-        empId: targetStaffObj ? String(targetStaffObj.empId || '') : '',
-        staffName: targetStaffObj ? targetStaffObj.name : '',
-        date: cleanDate,
-        type: vacationForm.value.type,
-        notes: vacationForm.value.notes
-      };
+      const canonicalStaffId = targetStaffObj
+        ? (targetStaffObj.id || targetStaffObj._key || `staff_${targetStaffObj.empId}`)
+        : targetSid;
+      const baseTs = Date.now();
+      const cleanNotes = String(vacationForm.value.notes || '').trim();
 
-      // 立即更新本機陣列並同步寫入雲端，若該日已有預排班表則一併清除衝突班次
-      vacationList.value = mergeAndSanitizeVacations([...vacationList.value, newVacObj], null);
+      const newVacItems = [];
+      const vacFirebaseUpdates = {};
+      const rosterRemovals = {};
+
+      dateRange.forEach((cleanDate, idx) => {
+        // 若該夥伴當日已有畫假紀錄，直接沿用原 ID 覆寫更新假別與備註，避免同一天出現重複資料
+        const existingVac = targetStaffObj ? getVacationDataForStaff(targetStaffObj, cleanDate) : null;
+        const id = existingVac ? String(existingVac.id) : (dateRange.length === 1 ? String(baseTs) : `${baseTs}_${idx}`);
+
+        const vacObj = {
+          id,
+          staffId: canonicalStaffId,
+          empId: targetStaffObj ? String(targetStaffObj.empId || '') : '',
+          staffName: targetStaffObj ? targetStaffObj.name : '',
+          date: cleanDate,
+          type: vacationForm.value.type,
+          notes: cleanNotes
+        };
+        newVacItems.push(vacObj);
+        vacFirebaseUpdates[id] = vacObj;
+
+        // 收集該區間內與預排班表衝突之班次，一併清除
+        if (targetStaffObj && scheduledRoster.value) {
+          const keysToClean = [targetStaffObj.id, targetStaffObj._key, `staff_${targetStaffObj.empId}`, targetStaffObj.empId].filter(Boolean);
+          keysToClean.forEach(k => {
+            const rosterKey = `${k}_${cleanDate}`;
+            if (scheduledRoster.value[rosterKey]) {
+              rosterRemovals[rosterKey] = null;
+            }
+          });
+        }
+      });
+
+      // 立即更新本機清單並以單次批次寫入同步至 Firebase 雲端
+      vacationList.value = mergeAndSanitizeVacations([...vacationList.value, ...newVacItems], null);
       saveInstantSnapshot();
       try {
         if (db) {
-          await db.ref('sbux/vacations/' + id).set(newVacObj);
-          if (targetStaffObj) {
-            const keysToClean = [targetStaffObj.id, targetStaffObj._key, `staff_${targetStaffObj.empId}`, targetStaffObj.empId].filter(Boolean);
-            for (const k of keysToClean) {
-              if (scheduledRoster.value && scheduledRoster.value[`${k}_${cleanDate}`]) {
-                await db.ref(`sbux/scheduled_roster/${k}_${cleanDate}`).remove();
-              }
-            }
+          await db.ref('sbux/vacations').update(vacFirebaseUpdates);
+          if (Object.keys(rosterRemovals).length > 0) {
+            await db.ref('sbux/scheduled_roster').update(rosterRemovals);
           }
           await db.ref('sbux/lastRosterSyncAt').set(Date.now());
         }
         updateSyncTimestampDisplay();
-        vacationForm.value = { staffId: '', date: '', type: '無法排班', notes: '' };
-        alert('✅ 畫假成功！已即時同步至全店所有裝置。');
+        vacationForm.value = { staffId: '', startDate: '', endDate: '', type: '無法排班', notes: '' };
+        if (dateRange.length > 1) {
+          alert(`✅ 長假畫假成功！\n📅 ${startStr} ～ ${endStr}（共 ${dateRange.length} 天）\n已即時同步至全店所有裝置。`);
+        } else {
+          alert(`✅ 畫假成功（${startStr}）！已即時同步至全店所有裝置。`);
+        }
       } catch (err) {
         alert('⚠️ 網路或雲端寫入異常，請確認網路連線後再試一次：' + err.message);
       }
@@ -11572,7 +11745,7 @@ ${beansContext}
       calYear, calMonth, changeMonth, resetToCurrentMonth, calendarDays, todayStr, todayPullItems, selectedDate, selectedDateItems,
       staffList, validStaffList, sortedValidStaffList, allDutyStaff, selectedWeeklyOpenManagers, selectedWeeklyCloseManagers, getManagerRotationHint, autoSelectRotatedManagers, getPrintRowHeight,
       isSpecialCoffeeMaster, isDavidWorkDay,
-      vacationList, vacationForm, submitVacation, isVacationOwnedByMe,
+      vacationList, vacationForm, onVacationStartDateChange, vacationRangeDaysCount, submitVacation, isVacationOwnedByMe,
       secureDeleteModal, promptSecureDeleteVacation, confirmSecureDelete,
       staffModal, openAddStaffModal, editStaff, saveStaffForm,
       secureStaffDeleteModal, promptSecureDeleteStaff, confirmSecureStaffDelete,
