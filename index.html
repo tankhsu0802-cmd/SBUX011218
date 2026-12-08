@@ -8,6 +8,7 @@
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#064e3b">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="永安門市">
   <link rel="apple-touch-icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' fill='%23064e3b'/><text x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-size='260'>☕</text></svg>">
@@ -43,13 +44,22 @@
       overflow-x: hidden;
     }
     .app-screen {
-      padding-top: calc(64px + env(safe-area-inset-top, 0px));
+      padding-top: calc(60px + env(safe-area-inset-top, 0px));
       padding-bottom: calc(95px + env(safe-area-inset-bottom, 0px));
       width: 100%;
       overflow-x: hidden;
     }
     header.ios-header-glass {
       padding-top: env(safe-area-inset-top, 0px);
+    }
+    /* 手機與 iOS 桌面獨立模式：在狀態列安全區下方多保留 6px 緩衝，讓單行姓名與右側圖示完全避開 iOS 頂部柔焦漸層、保持清晰銳利 */
+    @media (max-width: 767px), (display-mode: standalone) {
+      header.ios-header-glass {
+        padding-top: calc(env(safe-area-inset-top, 0px) + 6px);
+      }
+      .app-screen {
+        padding-top: calc(66px + env(safe-area-inset-top, 0px));
+      }
     }
     footer.ios-glass-bar {
       padding-bottom: env(safe-area-inset-bottom, 0px);
@@ -166,6 +176,7 @@
       }
       html, body {
         background: white !important;
+        background-color: #ffffff !important;
         color: black !important;
         padding: 0 !important;
         margin: 0 !important;
@@ -287,12 +298,14 @@
     <header class="fixed top-0 left-0 right-0 z-50 ios-header-glass text-white shadow-md">
       <div class="max-w-md mx-auto px-3 py-2.5 flex items-center justify-between gap-1.5">
         <div class="flex items-center space-x-2 min-w-0 flex-1">
-          <span class="text-xl flex-shrink-0">☕</span>
-          <div class="min-w-0">
-            <h1 class="text-sm font-bold tracking-wider leading-tight truncate">永和永安 (011218)</h1>
-            <p class="text-[10px] text-emerald-200 truncate">
-              Hi, {{ currentPartner?.name || '夥伴' }} ({{ currentPartner?.role || '夥伴' }})
-            </p>
+          <span class="text-lg flex-shrink-0">☕</span>
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="text-sm font-bold tracking-wider leading-none truncate">
+              {{ currentPartner?.name || '夥伴' }}
+            </span>
+            <span class="text-[10px] font-bold text-emerald-100 bg-emerald-950/50 border border-emerald-500/30 px-1.5 py-0.5 rounded-md leading-none whitespace-nowrap flex-shrink-0">
+              {{ currentPartner?.role || '夥伴' }}
+            </span>
           </div>
         </div>
         <div class="flex items-center gap-1.5 flex-shrink-0">
@@ -3597,7 +3610,7 @@
 
           <div class="flex justify-between items-center p-2.5 bg-sky-50/70 dark:bg-sky-950/40 rounded-xl border border-sky-200 dark:border-sky-800">
             <div>
-              <span class="font-bold text-sky-900 dark:text-sky-200 block">🔄 系統版本 v2026.11</span>
+              <span class="font-bold text-sky-900 dark:text-sky-200 block">🔄 系統版本 v2026.14</span>
               <span class="text-[10px] text-slate-500 dark:text-slate-400">若 iPhone 畫面未更新請點此清除快取</span>
             </div>
             <button type="button" @click="forceUpdateAppVersion" class="px-2.5 py-1 bg-sky-700 hover:bg-sky-600 text-white rounded-lg font-bold text-[11px] active:scale-95 transition">
