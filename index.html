@@ -1020,7 +1020,7 @@
                 <div class="flex items-center gap-1.5">
                   <span class="text-[10px] font-mono px-2 py-0.5 rounded-full border"
                         :class="isSyncingRoster ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'">
-                    {{ isSyncingRoster ? '🔄 同步中...' : '🟢 已同步 ' + lastVacSyncTimeStr + ' (' + vacationList.length + '筆)' }}
+                    {{ isSyncingRoster ? '🔄 同步中...' : '🟢 已同步' }}
                   </span>
                   <button 
                     type="button" 
@@ -1446,13 +1446,27 @@
             <!--  2：沖煮與豆寶典 -->
             <div v-if="otherSubTab === 'coffee'" class="space-y-4">
               <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-3">
-                <div class="flex justify-between items-center">
+                <div class="flex justify-between items-center flex-wrap gap-1.5">
                   <h3 class="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                     <span>📖</span> 沖煮標準參數
                   </h3>
-                  <a href="https://www.starbucks.com.tw/coffee/our-coffees.jspx" target="_blank" class="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 hover:underline">
-                    官網總覽 ↗
-                  </a>
+                  <div class="flex items-center gap-2">
+                    <button
+                      type="button"
+                      @click="syncStarbucksTaiwanBeanUrls(true)"
+                      :disabled="isSyncingBeans"
+                      class="px-2 py-0.5 bg-emerald-100 hover:bg-emerald-200 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 rounded-full text-[10px] font-bold flex items-center gap-1 transition active:scale-95 disabled:opacity-50">
+                      <span :class="isSyncingBeans ? 'animate-spin inline-block' : ''">🔄</span>
+                      <span>{{ isSyncingBeans ? '同步官網中...' : '同步最新豆單' }}</span>
+                    </button>
+                    <a href="https://www.starbucks.com.tw/coffee/our-coffees.jspx" target="_blank" class="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 hover:underline">
+                      官網總覽 ↗
+                    </a>
+                  </div>
+                </div>
+                <div v-if="beanSyncMessage" class="px-2.5 py-1.5 rounded-xl text-[10.5px] font-bold border"
+                     :class="beanSyncMessage.startsWith('⚠️') ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800' : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'">
+                  {{ beanSyncMessage }}
                 </div>
                 <div class="grid grid-cols-2 gap-2 text-xs">
                   <div class="bg-emerald-50/60 dark:bg-emerald-950/40 p-3 rounded-xl border border-emerald-200 dark:border-emerald-800 space-y-1">
@@ -5123,7 +5137,18 @@ const app = createApp({
         updateSyncTimestampDisplay();
         saveInstantSnapshot();
         if (showToast) {
-          alert(`✅ 已完成雲端最新畫假同步！\n目前共有 ${vacationList.value.length} 筆最新畫假紀錄。`);
+          activeToastNotification.value = {
+            id: 'sync_vac_' + Date.now(),
+            icon: '✅',
+            title: '已同步',
+            body: '已完成雲端最新畫假同步！',
+            targetTab: 'roster'
+          };
+          setTimeout(() => {
+            if (activeToastNotification.value && activeToastNotification.value.title === '已同步') {
+              activeToastNotification.value = null;
+            }
+          }, 3000);
         }
       } catch (e) {
         console.warn('同步略過：', e);
