@@ -3510,36 +3510,117 @@
     </div>
   </transition>
 
-  <!-- 畫假明細 Modal -->
+  <!-- 畫假明細 Modal（含名單下方直接畫休功能） -->
   <transition name="modal">
-    <div v-if="vacationDetailModal.show" class="fixed inset-0 bg-black/60 z-[99999] flex items-center justify-center p-4">
-      <div class="bg-white dark:bg-slate-800 rounded-3xl w-full max-w-sm p-5 shadow-2xl space-y-3.5 border">
-        <div class="flex justify-between items-center border-b pb-2">
+    <div v-if="vacationDetailModal.show" @click.self="vacationDetailModal.show = false" class="fixed inset-0 bg-black/60 z-[99999] flex items-center justify-center p-4">
+      <div class="bg-white dark:bg-slate-800 rounded-3xl w-full max-w-sm max-h-[88vh] overflow-y-auto p-5 shadow-2xl space-y-3.5 border border-slate-200 dark:border-slate-700">
+        <div class="flex justify-between items-center border-b dark:border-slate-700 pb-2">
           <h3 class="font-bold text-sm text-slate-900 dark:text-white">
             📅 {{ vacationDetailModal.dateStr }} 畫假明細
           </h3>
-          <button @click="vacationDetailModal.show = false" class="text-slate-400 text-sm">✕</button>
+          <button @click="vacationDetailModal.show = false" class="text-slate-400 hover:text-slate-600 text-sm px-1">✕</button>
         </div>
 
-        <div v-if="vacationDetailModal.isBlackout" class="p-2.5 bg-rose-50 dark:bg-rose-950/40 border border-rose-300 rounded-xl text-xs text-rose-700">
+        <div v-if="vacationDetailModal.isBlackout" class="p-2.5 bg-rose-50 dark:bg-rose-950/40 border border-rose-300 dark:border-rose-800 rounded-xl text-xs text-rose-700 dark:text-rose-300">
           🚫 <b>門市禁休日：</b>{{ vacationDetailModal.blackoutReason }}
         </div>
 
-        <div class="space-y-2 text-xs max-h-56 overflow-y-auto">
-          <div v-for="v in vacationDetailModal.vacations" :key="v.id" class="p-2.5 bg-slate-50 dark:bg-slate-700/60 rounded-xl flex justify-between items-center border">
+        <!-- 當日畫假名單 -->
+        <div class="space-y-2 text-xs max-h-52 overflow-y-auto">
+          <div v-for="v in vacationDetailModal.vacations" :key="v.id" class="p-2.5 bg-slate-50 dark:bg-slate-700/60 rounded-xl flex justify-between items-center border border-slate-200/80 dark:border-slate-600">
             <div>
               <span class="font-bold text-slate-900 dark:text-white">{{ getStaffName(v.staffId) }}</span>
-              <span class="text-red-600 font-bold ml-1.5">【{{ v.type }}】</span>
-              <div v-if="v.notes" class="text-[10px] text-slate-500 mt-0.5">{{ v.notes }}</div>
+              <span class="text-red-600 dark:text-rose-400 font-bold ml-1.5">【{{ v.type }}】</span>
+              <div v-if="v.notes" class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">{{ v.notes }}</div>
             </div>
             <button 
               v-if="isDutyOrAbove || isVacationOwnedByMe(v)" 
               @click="promptSecureDeleteVacation(v); vacationDetailModal.show = false" 
-              class="text-slate-400 hover:text-red-600 text-xs px-2 py-0.5 bg-white dark:bg-slate-800 rounded border">
+              class="text-slate-400 hover:text-red-600 text-xs px-2 py-0.5 bg-white dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-600">
               刪除
             </button>
           </div>
           <p v-if="vacationDetailModal.vacations.length === 0" class="text-slate-400 text-center py-4">無夥伴畫假</p>
+        </div>
+
+        <!-- 名單下方：直接畫休互動區 -->
+        <div class="pt-2 border-t border-slate-100 dark:border-slate-700 space-y-2">
+          <!-- 未達提前兩週畫假規範時提示（僅限制一般夥伴） -->
+          <div v-if="!vacationDetailModal.isBlackout && !canQuickBookInModal" class="p-2.5 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-xl text-[11px] text-amber-800 dark:text-amber-300 font-medium text-center">
+            ⏳ 未達提前兩週畫假規範（最早可畫 {{ allowedVacationStartStr }}），如需請假請洽值班／店經理代登
+          </div>
+
+          <!-- 尚未展開快速表單時：顯示一鍵「直接畫休」按鈕 -->
+          <button
+            v-else-if="canQuickBookInModal && !vacationDetailModal.showQuickForm"
+            type="button"
+            @click="openQuickVacationInModal"
+            class="w-full py-2.5 bg-emerald-800 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-sm active:scale-95 transition flex items-center justify-center gap-1.5">
+            <span>➕</span>
+            <span>直接畫 {{ vacationDetailModal.dateStr.slice(5) }} 休假</span>
+          </button>
+
+          <!-- 展開後：彈窗內快速畫假表單 -->
+          <form
+            v-else-if="canQuickBookInModal && vacationDetailModal.showQuickForm"
+            @submit.prevent="submitQuickVacationFromModal"
+            class="p-3 bg-emerald-50/60 dark:bg-emerald-950/30 rounded-2xl border border-emerald-200 dark:border-emerald-800 space-y-2 text-xs">
+            <div class="flex justify-between items-center">
+              <span class="font-black text-emerald-900 dark:text-emerald-300">✍️ 快速登記 {{ vacationDetailModal.dateStr }} 休假</span>
+              <button type="button" @click="vacationDetailModal.showQuickForm = false" class="text-[10px] text-slate-400 hover:text-slate-600 font-bold">收起</button>
+            </div>
+
+            <div v-if="isDutyOrAbove">
+              <label class="text-[10px] text-slate-500 dark:text-slate-400 font-bold block mb-0.5">登記夥伴</label>
+              <select v-model="vacationDetailModal.quickForm.staffId" required class="w-full px-2 py-1.5 text-xs rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 dark:text-white">
+                <option v-for="s in sortedValidStaffList" :key="'qv_' + (s._key || s.id)" :value="s.id || s._key">
+                  {{ s.name }} ({{ s.nickname }}) - {{ s.role }}
+                </option>
+              </select>
+            </div>
+            <div v-else class="text-[11px] font-bold text-slate-700 dark:text-slate-300 bg-white/80 dark:bg-slate-800/80 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700">
+              登記夥伴：{{ currentPartner?.name }} ({{ currentPartner?.nickname }})
+            </div>
+
+            <div class="flex gap-2">
+              <div class="w-5/12">
+                <label class="text-[10px] text-slate-500 dark:text-slate-400 font-bold block mb-0.5">假別</label>
+                <select v-model="vacationDetailModal.quickForm.type" class="w-full px-2 py-1.5 text-xs rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 dark:text-white">
+                  <option value="無法排班">無法排班</option>
+                  <option value="代休假">代休假</option>
+                  <option value="特別假">特別假</option>
+                </select>
+              </div>
+              <div class="flex-1 min-w-0">
+                <label class="text-[10px] text-slate-500 dark:text-slate-400 font-bold block mb-0.5">備註 (選填)</label>
+                <input
+                  v-model="vacationDetailModal.quickForm.notes"
+                  type="text"
+                  placeholder="例：可早、14:00前有事"
+                  class="w-full px-2.5 py-1.5 text-xs rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 dark:text-white"
+                >
+              </div>
+            </div>
+
+            <div v-if="vacationDetailModal.errorMsg" class="p-2 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 rounded-xl text-[11px] text-rose-700 dark:text-rose-300 font-bold">
+              {{ vacationDetailModal.errorMsg }}
+            </div>
+
+            <div class="flex gap-2 pt-0.5">
+              <button
+                type="submit"
+                :disabled="vacationDetailModal.isSubmitting"
+                class="flex-1 py-2 bg-emerald-800 hover:bg-emerald-700 disabled:bg-slate-400 text-white rounded-xl text-xs font-bold shadow-sm active:scale-95 transition">
+                {{ vacationDetailModal.isSubmitting ? '送出中...' : '✅ 確認送出畫假' }}
+              </button>
+              <button
+                type="button"
+                @click="vacationDetailModal.showQuickForm = false"
+                class="px-3 py-2 bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-200 border border-slate-200 dark:border-slate-600 rounded-xl text-xs font-bold">
+                取消
+              </button>
+            </div>
+          </form>
         </div>
 
         <button @click="vacationDetailModal.show = false" class="w-full py-2 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold">關閉</button>
@@ -4810,7 +4891,17 @@ const app = createApp({
     const selectedWeeklyCloseManagers = ref([]);
     const aiRosterModal = ref({ show: false, result: [], warnings: [], aiAnalysis: '' });
     const blackoutModal = ref({ show: false, form: { date: '', reason: '' } });
-    const vacationDetailModal = ref({ show: false, dateStr: '', isBlackout: false, blackoutReason: '', vacations: [] });
+    const vacationDetailModal = ref({
+      show: false,
+      dateStr: '',
+      isBlackout: false,
+      blackoutReason: '',
+      vacations: [],
+      showQuickForm: false,
+      isSubmitting: false,
+      errorMsg: '',
+      quickForm: { staffId: '', type: '無法排班', notes: '' }
+    });
     const settingsModal = ref({ show: false, newPassword: '', birthday: '', geminiApiKey: '' });
     const addRuleModal = ref({ show: false, isEdit: false, form: { id: '', keyword: '', advance_days: 7 } });
     const calcModal = ref({ show: false, item: {}, targetTimeStr: '', pullDate: '', timing: '', isAdjustedForClose: false });
@@ -11133,13 +11224,124 @@ ${beansContext}
 
     const openVacationDetailModal = (day) => {
       if (!day.dateStr) return;
+      const myId = currentPartner.value?.id || currentPartner.value?._key || '';
       vacationDetailModal.value = {
         show: true,
         dateStr: day.dateStr,
         isBlackout: day.isBlackout,
         blackoutReason: day.blackoutReason,
-        vacations: day.vacations
+        vacations: day.vacations,
+        showQuickForm: false,
+        isSubmitting: false,
+        errorMsg: '',
+        quickForm: { staffId: myId, type: '無法排班', notes: '' }
       };
+    };
+
+    const canQuickBookInModal = computed(() => {
+      const m = vacationDetailModal.value;
+      if (!m.dateStr || m.isBlackout) return false;
+      if (!isDutyOrAbove.value && normalizeDateStr(m.dateStr) < allowedVacationStartStr.value) return false;
+      return true;
+    });
+
+    const openQuickVacationInModal = () => {
+      const myId = currentPartner.value?.id || currentPartner.value?._key || '';
+      const cleanDate = normalizeDateStr(vacationDetailModal.value.dateStr);
+      // 若本人當日已有畫假紀錄，自動帶入原假別與備註方便直接修改
+      const myExisting = currentPartner.value ? getVacationDataForStaff(currentPartner.value, cleanDate) : null;
+      vacationDetailModal.value.errorMsg = '';
+      vacationDetailModal.value.quickForm = {
+        staffId: myId,
+        type: myExisting?.type || '無法排班',
+        notes: myExisting?.notes || ''
+      };
+      vacationDetailModal.value.showQuickForm = true;
+    };
+
+    const submitQuickVacationFromModal = async () => {
+      const m = vacationDetailModal.value;
+      const cleanDate = normalizeDateStr(m.dateStr);
+      const myId = currentPartner.value?.id || currentPartner.value?._key || '';
+      const targetSid = isDutyOrAbove.value ? (m.quickForm.staffId || myId) : myId;
+
+      if (!targetSid || !cleanDate) {
+        m.errorMsg = '❌ 請確認夥伴與日期資訊！';
+        return;
+      }
+      if (blackoutDates.value && blackoutDates.value[cleanDate]) {
+        m.errorMsg = `❌ ${cleanDate} 為門市禁休日 (${blackoutDates.value[cleanDate]})，無法畫休！`;
+        return;
+      }
+      if (!isDutyOrAbove.value && cleanDate < allowedVacationStartStr.value) {
+        m.errorMsg = `❌ 違反應提早兩週畫假規範（最早可畫 ${allowedVacationStartStr.value}）`;
+        return;
+      }
+
+      const targetStaffObj = findStaffByAnyId(targetSid) || currentPartner.value;
+      const canonicalStaffId = targetStaffObj
+        ? (targetStaffObj.id || targetStaffObj._key || `staff_${targetStaffObj.empId}`)
+        : targetSid;
+      const existingVac = targetStaffObj ? getVacationDataForStaff(targetStaffObj, cleanDate) : null;
+      const id = existingVac ? String(existingVac.id) : String(Date.now());
+
+      const vacObj = {
+        id,
+        staffId: canonicalStaffId,
+        empId: targetStaffObj ? String(targetStaffObj.empId || '') : '',
+        staffName: targetStaffObj ? targetStaffObj.name : '',
+        date: cleanDate,
+        type: m.quickForm.type || '無法排班',
+        notes: String(m.quickForm.notes || '').trim()
+      };
+
+      // 若該夥伴當日已有預排班次，同步標記移除以避免衝突
+      const rosterRemovals = {};
+      if (targetStaffObj && scheduledRoster.value) {
+        const keysToClean = [targetStaffObj.id, targetStaffObj._key, `staff_${targetStaffObj.empId}`, targetStaffObj.empId].filter(Boolean);
+        keysToClean.forEach(k => {
+          const rosterKey = `${k}_${cleanDate}`;
+          if (scheduledRoster.value[rosterKey]) rosterRemovals[rosterKey] = null;
+        });
+      }
+
+      m.isSubmitting = true;
+      m.errorMsg = '';
+      try {
+        vacationList.value = mergeAndSanitizeVacations([...vacationList.value, vacObj], null);
+        saveInstantSnapshot();
+
+        if (db) {
+          await db.ref('sbux/vacations/' + id).set(vacObj);
+          if (Object.keys(rosterRemovals).length > 0) {
+            await db.ref('sbux/scheduled_roster').update(rosterRemovals);
+          }
+          await db.ref('sbux/lastRosterSyncAt').set(Date.now());
+        }
+
+        updateSyncTimestampDisplay();
+        // 立即刷新彈窗內的當日名單，送出後馬上看到名字出現在清單中
+        m.vacations = (vacationList.value || []).filter(it => normalizeDateStr(it.date) === cleanDate);
+        m.showQuickForm = false;
+        m.quickForm = { staffId: myId, type: '無法排班', notes: '' };
+
+        activeToastNotification.value = {
+          id: 'quick_vac_' + Date.now(),
+          icon: '✅',
+          title: '畫假成功',
+          body: `已為 ${vacObj.staffName || '夥伴'} 登記 ${cleanDate}（${vacObj.type}）`,
+          targetTab: 'roster'
+        };
+        setTimeout(() => {
+          if (activeToastNotification.value && activeToastNotification.value.id.startsWith('quick_vac_')) {
+            activeToastNotification.value = null;
+          }
+        }, 3200);
+      } catch (err) {
+        m.errorMsg = '⚠️ 雲端同步異常，請確認網路後再試：' + (err?.message || err);
+      } finally {
+        m.isSubmitting = false;
+      }
     };
 
     const allowedVacationStartStr = computed(() => {
@@ -12128,6 +12330,7 @@ ${beansContext}
       blackoutDates, blackoutDatesList, blackoutModal, openBlackoutModal, saveBlackoutDate, deleteBlackoutDate,
       vacationCalYear, vacationCalMonth, changeVacationMonth, resetVacationMonth, vacationCalendarDays,
       vacationDetailModal, openVacationDetailModal,
+      canQuickBookInModal, openQuickVacationInModal, submitQuickVacationFromModal,
       printTodayStr, getStaffName, resolveWorkPartnerName, resolveArchiveWinner, getVacationData, getVacationDataForStaff,
       latteArtArchives, calculateCombinedScore, promptEditArchivedWork,
       hasVoted, voteLattePost, activeCommentPostId, newCommentText, toggleComments, getCommentCount, submitComment,
