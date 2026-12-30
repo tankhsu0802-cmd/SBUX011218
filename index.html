@@ -4593,6 +4593,7 @@ const initialStarbucksBeans = [
     description: "展現糖漬胡桃、鼠尾草與無花果乾的優雅風味。",
     officialUrl: "https://www.starbucks.com.tw/coffee/our-coffees/product.jspx?id=577"
   },
+  
   {
     id: "579",
     name: "星巴克®1971 深烘焙™",
@@ -4608,6 +4609,70 @@ const initialStarbucksBeans = [
     foodPairing: "黑巧克力、起司、烘烤堅果、甜點／甜麵包",
     description: "展現焦糖糖香與濃郁核桃尾韻。",
     officialUrl: "https://www.starbucks.com.tw/coffee/our-coffees/product.jspx?id=579"
+  },
+  {
+    id: "595",
+    name: "星巴克® 墨西哥普埃布拉單一產區",
+    enName: "Starbucks® México Puebla Single-origin",
+    matchKey: "墨西哥普埃布拉",
+    category: "季節限定豆",
+    roast: "黃金烘焙",
+    region: "拉丁美洲",
+    processing: "水洗法",
+    acidity: "中高 (明亮柑橘調性)",
+    body: "中等滑順",
+    flavorNotes: "肉桂、糖漬香橙與柔和可可甜香",
+    foodPairing: "烘焙香料、可可、堅果",
+    description: "溫暖的肉桂辛香與明亮的糖漬香橙風味交織，融合柔和的可可甜香，呈現豐富細膩的風味層次，尾韻滑順而均衡。",
+    officialUrl: "https://www.starbucks.com.tw/coffee/our-coffees/product.jspx?id=595"
+  },
+  {
+    id: "584",
+    name: "星巴克®2026耶誕黃金烘焙咖啡豆",
+    enName: "Starbucks® Christmas Blonde Roast 2026",
+    matchKey: "耶誕黃金烘焙",
+    category: "季節限定豆",
+    roast: "黃金烘焙",
+    region: "亞洲/太平洋",
+    processing: "水洗法、濕剝法、日曬法",
+    acidity: "中高 (輕盈香橙酸質)",
+    body: "輕盈滑順",
+    flavorNotes: "香料柳橙和無花果醬",
+    foodPairing: "柑橘、莓果塔",
+    description: "黃金烘焙細緻呈現明亮清新的風味，帶出香橙般的輕盈酸質與無花果醬的甜潤果香，交織柔和香料氣息。",
+    officialUrl: "https://www.starbucks.com.tw/coffee/our-coffees/product.jspx?id=584"
+  },
+  {
+    id: "582",
+    name: "星巴克®2026耶誕綜合深烘焙",
+    enName: "Starbucks® Christmas Blend 2026",
+    matchKey: "耶誕綜合深烘焙",
+    category: "季節限定豆",
+    roast: "深度烘焙",
+    region: "綜合產區",
+    processing: "水洗法、半水洗法",
+    acidity: "低",
+    body: "厚實飽滿",
+    flavorNotes: "香料巧克力、溫暖辛香料與細緻雪松香氣",
+    foodPairing: "巧克力、肉桂香料甜點、焦糖點心",
+    description: "承襲 1984 年經典配方，濃郁醇厚的深烘焙交織香料巧克力與細緻雪松香氣，帶出柔順甘甜的豐富層次。",
+    officialUrl: "https://www.starbucks.com.tw/coffee/our-coffees/product.jspx?id=582"
+  },
+  {
+    id: "583",
+    name: "星巴克®2026耶誕濃縮深烘焙",
+    enName: "Starbucks® Christmas Blend Espresso Roast 2026",
+    matchKey: "耶誕濃縮深烘焙",
+    category: "季節限定豆",
+    roast: "深度烘焙",
+    region: "綜合產區",
+    processing: "水洗法、半水洗法",
+    acidity: "低",
+    body: "厚重濃郁",
+    flavorNotes: "節慶香料、煙燻香草豆與糖漬蜜李",
+    foodPairing: "黑巧克力、太妃糖、濃郁起司蛋糕",
+    description: "專為濃縮風味表現打造，融合節慶香料、煙燻香草豆的馥郁氣息以及糖漬蜜李般的甜美果韻。",
+    officialUrl: "https://www.starbucks.com.tw/coffee/our-coffees/product.jspx?id=583"
   }
 ];
 
@@ -5185,55 +5250,36 @@ const app = createApp({
 
     // Firebase SDK 長連線在切回前景時會自動斷線重連並僅推送差異，無需重抓整包 REST
 
-    // ==================== 忠實呈現台灣星巴克官網咖啡豆資料 (自動區分耶誕綜合、耶誕濃縮與耶誕黃金) ====================
+    // ==================== 忠實呈現台灣星巴克官網咖啡豆資料（自動同步季節總表與經典總表） ====================
+    const isSyncingBeans = ref(false);
+    const beanSyncMessage = ref('');
+    const BEAN_CACHE_KEY = 'sbux_tw_official_beans_v3';
+    const BEAN_SYNC_TIME_KEY = 'sbux_tw_beans_last_sync_ts';
+    const BEAN_SYNC_INTERVAL_MS = 12 * 60 * 60 * 1000; // 每 12 小時自動背景更新一次（手動點擊則不受限）
+
+    // 名稱別字正規化（相容「卡西賽羅／卡西塞羅」等常見同音字）
+    const normalizeBeanText = (str) => String(str || '').trim().toLowerCase().replace(/賽/g, '塞');
+
     const sanitizeBeanRoastData = (bean) => {
       if (!bean || !bean.name) return bean;
-      let n = String(bean.name).trim();
-      let en = String(bean.enName || '').trim();
+      const n = String(bean.name).trim();
+      const en = String(bean.enName || '').trim();
       const desc = String(bean.description || '');
       const notes = String(bean.flavorNotes || '');
-      const combinedText = `${n} ${en} ${desc} ${notes}`;
 
-      // 修復先前被誤改名為「星巴克®耶誕黃金烘焙咖啡豆」的其他耶誕系列豆款，忠實還原官網設定
       if (n.includes('耶誕') || n.includes('聖誕') || en.toLowerCase().includes('christmas')) {
-        const isEspressoXmas = n.includes('濃縮') || en.toLowerCase().includes('espresso') || desc.includes('濃縮') || notes.includes('糖蜜') || notes.includes('黑可可');
-        const isDarkTraditionalXmas = (!n.includes('黃金') && !en.toLowerCase().includes('blonde') && !desc.includes('較淺') && !notes.includes('甜橙') && !notes.includes('無花果')) || desc.includes('陳年蘇門答臘') || desc.includes('1984') || notes.includes('雪松') || notes.includes('甜美草本');
-
-        if (isEspressoXmas) {
-          return {
-            ...bean,
-            name: '星巴克®耶誕濃縮烘焙咖啡豆',
-            enName: 'Starbucks® Christmas Blend Espresso Roast',
-            roast: '深度烘焙',
-            acidity: '低',
-            body: '厚重濃郁',
-            flavorNotes: notes && !notes.includes('甜橙') ? notes : '雪松香料、糖蜜與醇厚黑可可'
-          };
-        } else if (isDarkTraditionalXmas && (desc.includes('陳年') || desc.includes('1984') || notes.includes('雪松') || notes.includes('草本'))) {
-          return {
-            ...bean,
-            name: '星巴克®耶誕綜合咖啡豆',
-            enName: 'Starbucks® Christmas Blend',
-            roast: '深度烘焙',
-            acidity: '低',
-            body: '厚實飽滿',
-            flavorNotes: notes && !notes.includes('甜橙') ? notes : '甜美草本、烘焙香料與絲滑可可尾韻'
-          };
-        } else if (n.includes('黃金') || en.toLowerCase().includes('blonde') || notes.includes('甜橙') || notes.includes('無花果') || desc.includes('較淺')) {
-          return {
-            ...bean,
-            name: '星巴克®耶誕黃金烘焙咖啡豆',
-            enName: 'Starbucks® Christmas Blonde Roast',
-            roast: '黃金烘焙',
-            acidity: '高 (柔和柑橘酸質)',
-            body: '輕盈柔順',
-            flavorNotes: notes || '香料甜橙、無花果與楓糖甜香'
-          };
+        if (n.includes('濃縮') || en.toLowerCase().includes('espresso')) {
+          return { ...bean, roast: '深度烘焙' };
+        }
+        if (n.includes('黃金') || en.toLowerCase().includes('blonde')) {
+          return { ...bean, roast: '黃金烘焙' };
+        }
+        if (n.includes('深烘焙') || desc.includes('1984') || notes.includes('雪松')) {
+          return { ...bean, roast: '深度烘焙' };
         }
       }
 
-      // 一般豆款：嚴格依據該豆本身的名稱與英文名稱判定烘焙度
-      if (n.includes('黃金') || en.toLowerCase().includes('blonde') || n.includes('輕柳') || n.includes('日安') || n.includes('瑟加堤')) {
+      if (n.includes('黃金') || en.toLowerCase().includes('blonde') || n.includes('輕柳') || n.includes('日安') || n.includes('瑟加堤') || n.includes('墨西哥普埃布拉')) {
         return { ...bean, roast: '黃金烘焙' };
       }
       if (n.includes('深烘焙') || n.includes('深度烘焙') || n.includes('佛羅娜') || n.includes('濃縮烘焙') || n === '蘇門答臘咖啡豆') {
@@ -5242,33 +5288,51 @@ const app = createApp({
       return bean;
     };
 
+    // 4 組 CORS 代理輪詢（含 allorigins JSON 模式，大幅提高抓官網成功率）
     const fetchHtmlViaCorsProxy = async (targetUrl) => {
-      const proxies = [
-        (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
-        (u) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`,
-        (u) => `https://corsproxy.io/?${encodeURIComponent(u)}`
+      const strategies = [
+        async (u) => {
+          const res = await fetch(`https://corsproxy.io/?url=${encodeURIComponent(u)}`);
+          return res.ok ? await res.text() : '';
+        },
+        async (u) => {
+          const res = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(u)}`);
+          if (!res.ok) return '';
+          const json = await res.json();
+          return json && typeof json.contents === 'string' ? json.contents : '';
+        },
+        async (u) => {
+          const res = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`);
+          return res.ok ? await res.text() : '';
+        },
+        async (u) => {
+          const res = await fetch(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`);
+          return res.ok ? await res.text() : '';
+        }
       ];
-      for (const buildProxy of proxies) {
+
+      for (const runProxy of strategies) {
         try {
-          const controller = new AbortController();
-          const timer = setTimeout(() => controller.abort(), 7000);
-          const res = await fetch(buildProxy(targetUrl), { signal: controller.signal });
-          clearTimeout(timer);
-          if (res.ok) {
-            const text = await res.text();
-            if (text && text.includes('starbucks') && text.length > 500) return text;
+          const result = await Promise.race([
+            runProxy(targetUrl),
+            new Promise((resolve) => setTimeout(() => resolve(''), 8000))
+          ]);
+          if (result && result.includes('starbucks') && result.length > 500) {
+            return result;
           }
         } catch (e) {}
       }
       return '';
     };
 
+    // 解析官網單品頁（全面改用 textContent，修正 iOS Safari 未掛載 DOM 讀取異常）
     const parseOfficialBeanDetailPage = (html, id, fallbackMeta = {}) => {
       const parser = new DOMParser();
       const doc = parser.parseFromString(html, 'text/html');
-      const rawFullText = (doc.body ? doc.body.innerText : html).replace(/\s+/g, ' ');
-      // 關鍵修正：只截取官網單品頁「更多咖啡豆選擇」輪播區之前的正文，避免被底部其他推薦豆的烘焙度干擾！
-      const mainProductText = rawFullText.split(/更多咖啡豆選擇|相關商品|前往生活頻道/)[0] || rawFullText;
+      doc.querySelectorAll('script, style, noscript').forEach(el => el.remove());
+
+      const rawFullText = (doc.body ? (doc.body.textContent || '') : html).replace(/\s+/g, ' ').trim();
+      const mainProductText = rawFullText.split(/更多咖啡豆選擇|相關商品|前往生活頻道|如何調理好咖啡/)[0] || rawFullText;
 
       const titleText = (doc.querySelector('title')?.textContent || '').trim();
       let category = fallbackMeta.category || (titleText.includes('季節') ? '季節限定豆' : '常態經典豆');
@@ -5283,16 +5347,18 @@ const app = createApp({
       const enEl = doc.querySelector('.en, .sub-title, h2, .eng');
       let enName = (enEl ? enEl.textContent.trim() : '') || fallbackMeta.enName || 'Starbucks® Whole Bean Coffee';
 
-      // 忠實讀取官網該單品頁標示的烘焙程度
-      let roast = '中度烘焙';
-      if (mainProductText.includes('黃金烘焙') || name.includes('黃金') || enName.toLowerCase().includes('blonde')) {
-        roast = '黃金烘焙';
-      } else if (mainProductText.includes('深度烘焙') || name.includes('深烘焙') || enName.toLowerCase().includes('dark')) {
-        roast = '深度烘焙';
-      } else if (mainProductText.includes('中度烘焙')) {
-        roast = '中度烘焙';
-      } else if (fallbackMeta.roast) {
-        roast = fallbackMeta.roast;
+      // 優先尊重清單頁抓到的官方烘焙度，避免單品頁烘焙度為圖片圖示時被誤判
+      let roast = fallbackMeta.roast || '';
+      if (!roast) {
+        if (mainProductText.includes('黃金烘焙') || name.includes('黃金') || enName.toLowerCase().includes('blonde')) {
+          roast = '黃金烘焙';
+        } else if (mainProductText.includes('深度烘焙') || name.includes('深烘焙') || enName.toLowerCase().includes('dark')) {
+          roast = '深度烘焙';
+        } else if (mainProductText.includes('中度烘焙')) {
+          roast = '中度烘焙';
+        } else {
+          roast = '中度烘焙';
+        }
       }
 
       const extractField = (regex, defaultVal) => {
@@ -5300,25 +5366,28 @@ const app = createApp({
         return (m && m[1]) ? m[1].trim() : defaultVal;
       };
 
-      const region = extractField(/產區\s*([^\s*•｜|]{2,18})/, fallbackMeta.region || '綜合產區');
-      const flavorNotes = extractField(/風味\s*([^\s*•｜|]{2,25})/, fallbackMeta.flavorNotes || '層次豐富平衡');
-      const processing = extractField(/處理法\s*([^\s*•｜|]{2,20})/, fallbackMeta.processing || '水洗法');
-      const foodPairing = extractField(/適合搭配的食物風味\s*([^\s*•｜|認識咖啡豆]{2,35})/, fallbackMeta.foodPairing || '可頌、巧克力、堅果點心');
+      const region = extractField(/產區\s*([^\s*•｜|風味處理法]{2,20})/, fallbackMeta.region || '綜合產區');
+      const flavorNotes = extractField(/風味\s*(.+?)\s*(?:處理法|適合搭配|$)/, fallbackMeta.flavorNotes || '層次豐富平衡').slice(0, 40);
+      const processing = extractField(/處理法\s*(.+?)\s*(?:適合搭配|認識咖啡豆|$)/, fallbackMeta.processing || '水洗法').slice(0, 30);
+      const foodPairing = extractField(/適合搭配的食物風味\s*(.+?)\s*(?:認識咖啡豆|前往生活頻道|$)/, fallbackMeta.foodPairing || '可頌、巧克力、堅果點心').slice(0, 45);
 
       let description = fallbackMeta.description || '';
-      const descMatch = rawFullText.match(/認識咖啡豆\s*(.+?)\s*(?:前往生活頻道|更多咖啡豆選擇|如何調理好咖啡)/);
+      const descMatch = mainProductText.match(/認識咖啡豆\s*(.+?)$/);
       if (descMatch && descMatch[1]) {
         description = descMatch[1].trim().slice(0, 140);
+      } else {
+        const introMatch = mainProductText.match(/(?:250G|250g)\s*(.+?)\s*咖啡風味介紹/);
+        if (introMatch && introMatch[1]) description = introMatch[1].trim().slice(0, 140);
       }
 
-      let acidity = extractField(/酸度\s*([^\s*•｜|]{1,10})/, roast === '黃金烘焙' ? '高' : (roast === '深度烘焙' ? '低' : '中等'));
-      let body = extractField(/醇度\s*([^\s*•｜|]{1,10})/, roast === '黃金烘焙' ? '輕盈柔順' : (roast === '深度烘焙' ? '厚實飽滿' : '中等'));
+      const acidity = extractField(/酸度\s*([^\s*•｜|醇度產區]{1,10})/, roast === '黃金烘焙' ? '高' : (roast === '深度烘焙' ? '低' : '中等'));
+      const body = extractField(/醇度\s*([^\s*•｜|產區風味]{1,10})/, roast === '黃金烘焙' ? '輕盈柔順' : (roast === '深度烘焙' ? '厚實飽滿' : '中等'));
 
       return sanitizeBeanRoastData({
         id: String(id),
         name,
         enName,
-        matchKey: name.replace(/星巴克|®|™|咖啡豆|單一產區/g, '').trim() || String(id),
+        matchKey: name.replace(/星巴克|®|™|咖啡豆|單一產區|202\d/g, '').trim() || String(id),
         category,
         roast,
         region,
@@ -5332,6 +5401,52 @@ const app = createApp({
       });
     };
 
+    // 從官網總表頁擷取所有整包咖啡豆連結（同時提取卡片上的官方烘焙度，絕不遺失！）
+    const extractBeansMetaFromListingHtml = (html, defaultCategory = '季節限定豆') => {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(html, 'text/html');
+      const links = doc.querySelectorAll('a[href*="product.jspx?id="]');
+      const discovered = [];
+      const seenIds = new Set();
+
+      links.forEach(a => {
+        const href = a.getAttribute('href') || '';
+        const idMatch = href.match(/product\.jspx\?id=(\d+)/);
+        if (!idMatch) return;
+        const beanId = idMatch[1];
+        if (seenIds.has(beanId)) return;
+
+        const containerEl = a.closest('li') || a.closest('.item') || a.parentElement;
+        const containerText = ((containerEl ? containerEl.textContent : a.textContent) || '').replace(/\s+/g, ' ').trim();
+
+        const isExcluded = /掛耳|VIA|禮盒|提袋|濾壓|手沖壺|典藏雙星|典藏電子|收納包/.test(containerText);
+        if (isExcluded) return;
+
+        const isClassic = containerText.includes('經典咖啡豆');
+        const isSeason = containerText.includes('季節咖啡豆') || containerText.includes('季節推薦');
+        const isReserve = containerText.includes('典藏咖啡');
+        if (!isClassic && !isSeason && !isReserve) return;
+
+        // 先擷取烘焙度，再清理名稱
+        let roast = '';
+        if (containerText.includes('黃金烘焙')) roast = '黃金烘焙';
+        else if (containerText.includes('深度烘焙')) roast = '深度烘焙';
+        else if (containerText.includes('中度烘焙')) roast = '中度烘焙';
+
+        const category = isClassic ? '常態經典豆' : '季節限定豆';
+        const cleanName = containerText
+          .replace(/經典咖啡豆|季節咖啡豆|季節推薦|星巴克典藏咖啡|黃金烘焙|中度烘焙|深度烘焙|了解詳情/g, '')
+          .trim();
+
+        if (cleanName) {
+          seenIds.add(beanId);
+          discovered.push({ id: beanId, name: cleanName, category, roast });
+        }
+      });
+
+      return discovered;
+    };
+
     const mergeBeansIntoCatalog = (incomingBeans) => {
       if (!incomingBeans) return;
       const list = Array.isArray(incomingBeans) ? incomingBeans : Object.values(incomingBeans);
@@ -5341,7 +5456,7 @@ const app = createApp({
       });
       list.forEach(nb => {
         if (nb && nb.id && nb.name) {
-          if (nb.name.includes('禮盒') || nb.name.includes('提袋') || nb.name.includes('掛耳')) return;
+          if (/禮盒|提袋|掛耳|VIA/.test(nb.name)) return;
           const fixedBean = sanitizeBeanRoastData({
             ...(mapById[String(nb.id)] || {}),
             ...nb,
@@ -5351,97 +5466,121 @@ const app = createApp({
         }
       });
 
-      // 去重保護：若不同 ID 因舊快取同名為「星巴克®耶誕黃金烘焙咖啡豆」，先去重避免畫面出現三個一模一樣的豆卡，並觸發背景官網重抓還原
+      // 新季節豆依 ID 由新到舊、常態經典豆緊接在後，確保最新豆款一打開就看得到
       const uniqueList = [];
       const seenNames = new Set();
-      Object.values(mapById).forEach(b => {
-        if (!seenNames.has(b.name)) {
-          seenNames.add(b.name);
-          uniqueList.push(b);
-        }
-      });
+      Object.values(mapById)
+        .sort((a, b) => Number(b.id || 0) - Number(a.id || 0))
+        .forEach(b => {
+          const normName = normalizeBeanText(b.name);
+          if (!seenNames.has(normName)) {
+            seenNames.add(normName);
+            uniqueList.push(b);
+          }
+        });
       starbucksCoreBeans.value = uniqueList;
     };
 
-    const syncStarbucksTaiwanBeanUrls = async () => {
+    const syncStarbucksTaiwanBeanUrls = async (force = false) => {
+      if (isSyncingBeans.value) return;
+
+      // 1. 先載入本機快取（立即顯示）
       try {
-        const cachedBeans = localStorage.getItem('sbux_tw_official_beans_v2');
+        const cachedBeans = localStorage.getItem(BEAN_CACHE_KEY);
         if (cachedBeans) mergeBeansIntoCatalog(JSON.parse(cachedBeans));
       } catch (e) {}
 
+      // 2. 非手動點擊時，檢查 12 小時冷卻避免每次開啟都重抓官網
+      const lastSyncTs = Number(localStorage.getItem(BEAN_SYNC_TIME_KEY) || 0);
+      if (!force && (Date.now() - lastSyncTs) < BEAN_SYNC_INTERVAL_MS) {
+        return;
+      }
+
+      isSyncingBeans.value = true;
+      if (force) beanSyncMessage.value = '🔄 正在連線台灣星巴克官網檢查最新季節豆...';
+
       try {
-        // 自動檢查雲端是否有被舊版誤改名的耶誕豆款，直接從各自的官網 product.jspx?id=XXX 重新抓取真實名稱與烘焙度修復！
+        // 先合併雲端既有豆單（所有夥伴共享）
         if (db) {
           const snap = await db.ref('sbux/officialCoffeeBeans').once('value');
-          const cloudBeans = snap.val();
-          if (cloudBeans && typeof cloudBeans === 'object') {
-            for (const bId of Object.keys(cloudBeans)) {
-              const cb = cloudBeans[bId];
-              if (cb && cb.name && (cb.name.includes('耶誕') || cb.name.includes('聖誕'))) {
-                const detailUrl = `https://www.starbucks.com.tw/coffee/our-coffees/product.jspx?id=${bId}`;
-                const detailHtml = await fetchHtmlViaCorsProxy(detailUrl);
-                if (detailHtml) {
-                  const trueBean = parseOfficialBeanDetailPage(detailHtml, bId, {});
-                  await db.ref('sbux/officialCoffeeBeans/' + bId).set(trueBean);
-                  cloudBeans[bId] = trueBean;
-                }
-              }
-            }
-            mergeBeansIntoCatalog(cloudBeans);
-            localStorage.setItem('sbux_tw_official_beans_v2', JSON.stringify(starbucksCoreBeans.value));
+          if (snap.val()) mergeBeansIntoCatalog(snap.val());
+        }
+
+        // 改抓官網真正的「季節咖啡豆總表」與「經典咖啡豆總表」
+        const listingUrls = [
+          { url: 'https://www.starbucks.com.tw/coffee/our-coffees.jspx?cat=season', cat: '季節限定豆' },
+          { url: 'https://www.starbucks.com.tw/coffee/our-coffees.jspx?cat=classic', cat: '常態經典豆' }
+        ];
+
+        const discoveredMap = new Map();
+        let fetchedAnyListing = false;
+
+        for (const target of listingUrls) {
+          const html = await fetchHtmlViaCorsProxy(target.url);
+          if (html) {
+            fetchedAnyListing = true;
+            const foundList = extractBeansMetaFromListingHtml(html, target.cat);
+            foundList.forEach(item => {
+              if (!discoveredMap.has(item.id)) discoveredMap.set(item.id, item);
+            });
           }
         }
 
-        const seedHtml = await fetchHtmlViaCorsProxy('https://www.starbucks.com.tw/coffee/our-coffees/product.jspx?id=149');
-        if (!seedHtml) return;
+        // 備援：若分類頁皆未抓到，改抓總覽頁 our-coffees.jspx
+        if (discoveredMap.size === 0) {
+          const fallbackHtml = await fetchHtmlViaCorsProxy('https://www.starbucks.com.tw/coffee/our-coffees.jspx');
+          if (fallbackHtml) {
+            fetchedAnyListing = true;
+            extractBeansMetaFromListingHtml(fallbackHtml, '季節限定豆').forEach(item => {
+              if (!discoveredMap.has(item.id)) discoveredMap.set(item.id, item);
+            });
+          }
+        }
 
-        const parser = new DOMParser();
-        const doc = parser.parseFromString(seedHtml, 'text/html');
-        const links = doc.querySelectorAll('a[href*="product.jspx?id="]');
+        if (!fetchedAnyListing) {
+          if (force) beanSyncMessage.value = '⚠️ 目前無法透過代理連線官網，已維持最新內建與雲端豆單。';
+          return;
+        }
 
         const existingIds = new Set(starbucksCoreBeans.value.map(b => String(b.id)));
-        const newlyDiscoveredMeta = [];
+        const newlyDiscoveredMeta = Array.from(discoveredMap.values()).filter(meta => !existingIds.has(String(meta.id)));
 
-        links.forEach(a => {
-          const href = a.getAttribute('href') || '';
-          const idMatch = href.match(/product\.jspx\?id=(\d+)/);
-          if (!idMatch) return;
-          const beanId = idMatch[1];
-
-          const containerText = (a.closest('li')?.textContent || a.parentElement?.textContent || '').replace(/\s+/g, ' ').trim();
-          const isBeanCategory = containerText.includes('經典咖啡豆') || containerText.includes('季節咖啡豆');
-          const isExcluded = containerText.includes('掛耳') || containerText.includes('VIA') || containerText.includes('禮盒') || containerText.includes('提袋');
-
-          if (isBeanCategory && !isExcluded && !existingIds.has(beanId)) {
-            const category = containerText.includes('季節咖啡豆') ? '季節限定豆' : '常態經典豆';
-            const cleanName = containerText
-              .replace(/經典咖啡豆|季節咖啡豆|黃金烘焙|中度烘焙|深度烘焙|了解詳情/g, '')
-              .trim();
-
-            if (cleanName) {
-              existingIds.add(beanId);
-              newlyDiscoveredMeta.push({ id: beanId, name: cleanName, category });
-            }
-          }
-        });
-
-        if (newlyDiscoveredMeta.length > 0) {
-          const newBeansFetched = [];
-          for (const meta of newlyDiscoveredMeta.slice(0, 6)) {
+        const newBeansFetched = [];
+        // 每批 3 款併發抓單品詳情頁，不再限制 6 款上限
+        for (let i = 0; i < newlyDiscoveredMeta.length; i += 3) {
+          const batch = newlyDiscoveredMeta.slice(i, i + 3);
+          const results = await Promise.all(batch.map(async (meta) => {
             const detailUrl = `https://www.starbucks.com.tw/coffee/our-coffees/product.jspx?id=${meta.id}`;
             const detailHtml = await fetchHtmlViaCorsProxy(detailUrl);
-            if (detailHtml) {
-              const parsedBean = parseOfficialBeanDetailPage(detailHtml, meta.id, meta);
+            if (!detailHtml) return null;
+            return parseOfficialBeanDetailPage(detailHtml, meta.id, meta);
+          }));
+          for (const parsedBean of results) {
+            if (parsedBean) {
               newBeansFetched.push(parsedBean);
-              if (db) db.ref('sbux/officialCoffeeBeans/' + meta.id).set(parsedBean);
+              if (db) await db.ref('sbux/officialCoffeeBeans/' + parsedBean.id).set(parsedBean);
             }
           }
-          if (newBeansFetched.length > 0) {
-            mergeBeansIntoCatalog(newBeansFetched);
-            localStorage.setItem('sbux_tw_official_beans_v2', JSON.stringify(starbucksCoreBeans.value));
-          }
         }
-      } catch (err) {}
+
+        if (newBeansFetched.length > 0) {
+          mergeBeansIntoCatalog(newBeansFetched);
+        }
+
+        localStorage.setItem(BEAN_CACHE_KEY, JSON.stringify(starbucksCoreBeans.value));
+        localStorage.setItem(BEAN_SYNC_TIME_KEY, String(Date.now()));
+        if (db) db.ref('sbux/systemConfig/lastBeanSyncAt').set(Date.now());
+
+        if (force) {
+          beanSyncMessage.value = newBeansFetched.length > 0
+            ? `✅ 已從官網新增 ${newBeansFetched.length} 款新豆：${newBeansFetched.map(b => b.name).join('、')}`
+            : `✅ 已完成官網比對，目前豆單已為最新（共 ${starbucksCoreBeans.value.length} 款）！`;
+        }
+      } catch (err) {
+        if (force) beanSyncMessage.value = '⚠️ 同步過程發生網路異常，請稍後再試。';
+      } finally {
+        isSyncingBeans.value = false;
+      }
     };
 
     // ==================== 🥤 官方格式飲品配方卡庫 (移除所有預設配方、支援多照片/PDF批次匯入、小杯開關與代號留白) ====================
@@ -11393,18 +11532,18 @@ ${beansContext}
     };
 
     const filteredCoffeeBeans = computed(() => {
-      const q = coffeeSearchQuery.value.trim().toLowerCase();
+      const q = normalizeBeanText(coffeeSearchQuery.value);
       return starbucksCoreBeans.value.filter(b => {
         if (coffeeCategoryFilter.value !== 'all' && b.category !== coffeeCategoryFilter.value) return false;
         if (coffeeRoastFilter.value !== 'all' && b.roast !== coffeeRoastFilter.value) return false;
         if (!q) return true;
         return (
-          b.name.toLowerCase().includes(q) ||
-          b.enName.toLowerCase().includes(q) ||
-          b.region.toLowerCase().includes(q) ||
-          b.processing.toLowerCase().includes(q) ||
-          b.flavorNotes.toLowerCase().includes(q) ||
-          b.foodPairing.toLowerCase().includes(q)
+          normalizeBeanText(b.name).includes(q) ||
+          normalizeBeanText(b.enName).includes(q) ||
+          normalizeBeanText(b.region).includes(q) ||
+          normalizeBeanText(b.processing).includes(q) ||
+          normalizeBeanText(b.flavorNotes).includes(q) ||
+          normalizeBeanText(b.foodPairing).includes(q)
         );
       });
     });
@@ -11960,6 +12099,7 @@ ${beansContext}
       lightboxModal, openPhotoLightbox, stepLightboxPhoto, downloadPhoto,
       bravoCardsList, bravoModal, openBravoModal, submitBravoCard,
       starbucksCoreBeans, coffeeSearchQuery, coffeeCategoryFilter, coffeeRoastFilter, filteredCoffeeBeans,
+      isSyncingBeans, beanSyncMessage, syncStarbucksTaiwanBeanUrls,
       customRecipesList, recipeCategoryFilter, recipeSearchQuery,
       isImportingRecipes, recipeImportProgress, handleBatchRecipeFilesUpload,
       filteredDrinkRecipes, hasStepSizeNumbers, toggleRecipeShortColumn,
