@@ -736,27 +736,40 @@
                 </div>
               </div>
 
-              <div class="grid grid-cols-7 gap-1 text-center font-bold text-[11px] text-slate-400 mb-1">
-                <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
-              </div>
+              <!-- 支援左右滑動切換月份容器 -->
+              <div
+                class="overflow-hidden touch-pan-y select-none"
+                @touchstart.passive="onCalSwipeStart($event, 'intake')"
+                @touchmove.passive="onCalSwipeMove($event, 'intake')"
+                @touchend.passive="onCalSwipeEnd($event, 'intake')"
+                @touchcancel.passive="resetCalSwipe"
+                @mousedown="onCalSwipeStart($event, 'intake')"
+                @mousemove="onCalSwipeMove($event, 'intake')"
+                @mouseup="onCalSwipeEnd($event, 'intake')"
+                @mouseleave="resetCalSwipe"
+                :style="getCalSwipeStyle('intake')">
+                <div class="grid grid-cols-7 gap-1 text-center font-bold text-[11px] text-slate-400 mb-1">
+                  <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
+                </div>
 
-              <div class="grid grid-cols-7 gap-1">
-                <div 
-                  v-for="(day, idx) in calendarDays" :key="idx" 
-                  @click="day.dateStr && (selectedDate = day.dateStr)" 
-                  :class="[
-                    'h-12 p-1 rounded-lg border flex flex-col justify-between text-[11px] transition cursor-pointer',
-                    day.isCurrentMonth ? 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700' : 'bg-slate-50 dark:bg-slate-900 border-transparent text-slate-300 dark:text-slate-600',
-                    day.dateStr === todayStr ? 'border-emerald-600 bg-emerald-50/40 dark:bg-emerald-950/40 font-bold' : '',
-                    selectedDate === day.dateStr ? 'ring-2 ring-emerald-700 bg-emerald-100/30' : ''
-                  ]">
-                  <span :class="day.dateStr === todayStr ? 'text-emerald-800 dark:text-emerald-300' : ''">{{ day.dayNum }}</span>
-                  <div class="flex justify-end">
-                    <span v-if="day.items.length > 0" class="px-1 bg-red-600 text-white rounded-full text-[9px] font-bold leading-tight">{{ day.items.length }}</span>
+                <div class="grid grid-cols-7 gap-1">
+                  <div 
+                    v-for="(day, idx) in calendarDays" :key="idx" 
+                    @click="selectIntakeCalendarDay(day)" 
+                    :class="[
+                      'h-12 p-1 rounded-lg border flex flex-col justify-between text-[11px] transition cursor-pointer',
+                      day.isCurrentMonth ? 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700' : 'bg-slate-50 dark:bg-slate-900 border-transparent text-slate-300 dark:text-slate-600',
+                      day.dateStr === todayStr ? 'border-emerald-600 bg-emerald-50/40 dark:bg-emerald-950/40 font-bold' : '',
+                      selectedDate === day.dateStr ? 'ring-2 ring-emerald-700 bg-emerald-100/30' : ''
+                    ]">
+                    <span :class="day.dateStr === todayStr ? 'text-emerald-800 dark:text-emerald-300' : ''">{{ day.dayNum }}</span>
+                    <div class="flex justify-end">
+                      <span v-if="day.items.length > 0" class="px-1 bg-red-600 text-white rounded-full text-[9px] font-bold leading-tight">{{ day.items.length }}</span>
+                    </div>
                   </div>
                 </div>
+                <div class="text-[9.5px] text-slate-400 text-center mt-1.5">👆 左右滑動月曆可快速切換上／下個月</div>
               </div>
-            </div>
 
             <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700">
               <h4 class="font-bold text-xs text-slate-900 dark:text-white mb-2 flex justify-between">
@@ -1111,30 +1124,44 @@
                 </div>
               </div>
 
-              <div class="grid grid-cols-7 gap-1 text-center font-bold text-[10px] text-slate-400">
-                <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
-              </div>
+              <!-- 支援左右滑動切換月份容器 -->
+              <div
+                class="space-y-1.5 overflow-hidden touch-pan-y select-none"
+                @touchstart.passive="onCalSwipeStart($event, 'vacation')"
+                @touchmove.passive="onCalSwipeMove($event, 'vacation')"
+                @touchend.passive="onCalSwipeEnd($event, 'vacation')"
+                @touchcancel.passive="resetCalSwipe"
+                @mousedown="onCalSwipeStart($event, 'vacation')"
+                @mousemove="onCalSwipeMove($event, 'vacation')"
+                @mouseup="onCalSwipeEnd($event, 'vacation')"
+                @mouseleave="resetCalSwipe"
+                :style="getCalSwipeStyle('vacation')">
+                <div class="grid grid-cols-7 gap-1 text-center font-bold text-[10px] text-slate-400">
+                  <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
+                </div>
 
-              <div class="grid grid-cols-7 gap-1">
-                <div 
-                  v-for="(day, idx) in vacationCalendarDays" :key="idx" 
-                  @click="openVacationDetailModal(day)" 
-                  :class="[
-                    'min-h-[50px] p-1 rounded-xl border flex flex-col justify-between text-[10px] transition cursor-pointer relative',
-                    day.isCurrentMonth ? 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700' : 'bg-slate-50 dark:bg-slate-900 border-transparent text-slate-300 dark:text-slate-600',
-                    day.isBlackout ? 'bg-rose-50/80 dark:bg-rose-950/40 border-rose-300 dark:border-rose-900' : ''
-                  ]">
-                  <div class="flex justify-between items-start">
-                    <span :class="day.isBlackout ? 'text-rose-600 font-bold' : ''">{{ day.dayNum }}</span>
-                    <span v-if="day.isBlackout" class="text-[8px] bg-rose-600 text-white font-bold px-1 rounded">禁休</span>
-                  </div>
+                <div class="grid grid-cols-7 gap-1">
+                  <div 
+                    v-for="(day, idx) in vacationCalendarDays" :key="idx" 
+                    @click="openVacationDetailModal(day)" 
+                    :class="[
+                      'min-h-[50px] p-1 rounded-xl border flex flex-col justify-between text-[10px] transition cursor-pointer relative',
+                      day.isCurrentMonth ? 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700' : 'bg-slate-50 dark:bg-slate-900 border-transparent text-slate-300 dark:text-slate-600',
+                      day.isBlackout ? 'bg-rose-50/80 dark:bg-rose-950/40 border-rose-300 dark:border-rose-900' : ''
+                    ]">
+                    <div class="flex justify-between items-start">
+                      <span :class="day.isBlackout ? 'text-rose-600 font-bold' : ''">{{ day.dayNum }}</span>
+                      <span v-if="day.isBlackout" class="text-[8px] bg-rose-600 text-white font-bold px-1 rounded">禁休</span>
+                    </div>
 
-                  <div v-if="day.vacations.length > 0" class="mt-1">
-                    <span class="px-1.5 py-0.5 bg-amber-100 dark:bg-amber-950 text-amber-900 dark:text-amber-200 rounded text-[9px] font-bold block text-center truncate">
-                      {{ day.vacations.length }}人假
-                    </span>
+                    <div v-if="day.vacations.length > 0" class="mt-1">
+                      <span class="px-1.5 py-0.5 bg-amber-100 dark:bg-amber-950 text-amber-900 dark:text-amber-200 rounded text-[9px] font-bold block text-center truncate">
+                        {{ day.vacations.length }}人假
+                      </span>
+                    </div>
                   </div>
                 </div>
+                <div class="text-[9.5px] text-slate-400 text-center pt-0.5">👆 左右滑動月曆可快速切換上／下個月</div>
               </div>
             </div>
 
@@ -11590,7 +11617,114 @@ ${beansContext}
       return days;
     });
 
+    // ==================== 👆 月曆左右滑動切換月份手勢引擎（支援手機觸控與滑鼠拖曳） ====================
+    const calSwipeState = ref({
+      active: false,        // 目前是否正在滑動中
+      target: '',           // 'intake' (下架月曆) 或 'vacation' (畫假月曆)
+      startX: 0,
+      startY: 0,
+      offsetX: 0,           // 拖曳時的視覺跟手位移 (px)
+      isHorizontal: false,  // 是否已鎖定為水平滑動
+      lastTouchAt: 0,       // 記錄最近觸控時間，避免行動裝置重複觸發模擬滑鼠事件
+      justSwipedAt: 0       // 記錄剛完成切月滑動的時間，防止放開瞬間誤觸日期點擊
+    });
+
+    const getSwipeEventPoint = (e) => {
+      if (e.changedTouches && e.changedTouches.length > 0) {
+        return { x: e.changedTouches[0].clientX, y: e.changedTouches[0].clientY };
+      }
+      if (e.touches && e.touches.length > 0) {
+        return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      }
+      return { x: e.clientX, y: e.clientY };
+    };
+
+    const onCalSwipeStart = (e, target) => {
+      if (e.type === 'touchstart') {
+        if (e.touches && e.touches.length > 1) return; // 多指縮放不觸發切月
+        calSwipeState.value.lastTouchAt = Date.now();
+      } else if (e.type === 'mousedown') {
+        if (e.button !== 0) return; // 僅允許滑鼠左鍵拖曳
+        if (Date.now() - calSwipeState.value.lastTouchAt < 600) return;
+      }
+      const pt = getSwipeEventPoint(e);
+      calSwipeState.value.active = true;
+      calSwipeState.value.target = target;
+      calSwipeState.value.startX = pt.x;
+      calSwipeState.value.startY = pt.y;
+      calSwipeState.value.offsetX = 0;
+      calSwipeState.value.isHorizontal = false;
+    };
+
+    const onCalSwipeMove = (e, target) => {
+      const s = calSwipeState.value;
+      if (!s.active || s.target !== target) return;
+      const pt = getSwipeEventPoint(e);
+      const dx = pt.x - s.startX;
+      const dy = pt.y - s.startY;
+
+      // 當水平位移大於 12px 且明顯大於垂直位移 (1.2倍) 時，判定為水平切換意圖
+      if (!s.isHorizontal && Math.abs(dx) > 12) {
+        if (Math.abs(dx) > Math.abs(dy) * 1.2) {
+          s.isHorizontal = true;
+        } else if (Math.abs(dy) > 16) {
+          // 判定為一般上下捲動網頁，立即中止本次滑動追蹤
+          s.active = false;
+          s.offsetX = 0;
+          return;
+        }
+      }
+
+      if (s.isHorizontal) {
+        // 阻尼係數 0.35 並限制在 ±36px 內，提供彈性跟手回饋
+        s.offsetX = Math.max(-36, Math.min(36, dx * 0.35));
+      }
+    };
+
+    const onCalSwipeEnd = (e, target) => {
+      const s = calSwipeState.value;
+      if (!s.active || s.target !== target) return;
+      const pt = getSwipeEventPoint(e);
+      const dx = pt.x - s.startX;
+      const dy = pt.y - s.startY;
+
+      const SWIPE_THRESHOLD = 45; // 至少滑動 45px 才切換月份
+      if (Math.abs(dx) >= SWIPE_THRESHOLD && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        s.justSwipedAt = Date.now();
+        const step = dx < 0 ? 1 : -1; // 往左滑(dx<0) => 下一個月(+1)；往右滑(dx>0) => 上一個月(-1)
+        if (target === 'intake') changeMonth(step);
+        else if (target === 'vacation') changeVacationMonth(step);
+      }
+
+      s.active = false;
+      s.target = '';
+      s.offsetX = 0;
+      s.isHorizontal = false;
+    };
+
+    const resetCalSwipe = () => {
+      calSwipeState.value.active = false;
+      calSwipeState.value.target = '';
+      calSwipeState.value.offsetX = 0;
+      calSwipeState.value.isHorizontal = false;
+    };
+
+    const getCalSwipeStyle = (target) => {
+      const s = calSwipeState.value;
+      const isDraggingThis = s.active && s.target === target && s.isHorizontal;
+      return {
+        transform: isDraggingThis ? `translateX(${s.offsetX}px)` : 'translateX(0px)',
+        transition: isDraggingThis ? 'none' : 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)'
+      };
+    };
+
+    const selectIntakeCalendarDay = (day) => {
+      if (Date.now() - calSwipeState.value.justSwipedAt < 300) return;
+      if (day && day.dateStr) selectedDate.value = day.dateStr;
+    };
+
     const openVacationDetailModal = (day) => {
+      if (Date.now() - calSwipeState.value.justSwipedAt < 300) return;
       if (!day.dateStr) return;
       const myId = currentPartner.value?.id || currentPartner.value?._key || '';
       vacationDetailModal.value = {
@@ -12697,6 +12831,7 @@ ${beansContext}
       aiRosterModal, isAiGeneratingRoster, generateAiRoster, applyAiRosterToSchedule, getScheduledShiftText, getScheduledShiftParts, isOvertimeShift, isConsecutiveSixthDay, calculateWeeklyStaffHours,
       blackoutDates, blackoutDatesList, blackoutModal, openBlackoutModal, saveBlackoutDate, deleteBlackoutDate,
       vacationCalYear, vacationCalMonth, changeVacationMonth, resetVacationMonth, vacationCalendarDays,
+      onCalSwipeStart, onCalSwipeMove, onCalSwipeEnd, resetCalSwipe, getCalSwipeStyle, selectIntakeCalendarDay,
       vacationDetailModal, openVacationDetailModal,
       canQuickBookInModal, openQuickVacationInModal, submitQuickVacationFromModal,
       printTodayStr, getStaffName, resolveWorkPartnerName, resolveArchiveWinner, getVacationData, getVacationDataForStaff,
