@@ -2595,37 +2595,101 @@
 
             </div>
 
-          <!-- 🛡️ 子頁籤 8：FY2026 食品安全衛生檢查紀錄表 (20260514版) & 2026 FSA 條文自動對照系統 -->
+          <!-- 🛡️ 子頁籤 8：FY2027 食品安全評核 (FSA) 100分制檢查表、行動計畫表 & 2027 條文自動對照系統 -->
             <div v-if="otherSubTab === 'fsa'" class="space-y-4">
               
-              <!-- 1. 頂部橫幅與 2026 官方條文庫檢視器 -->
+              <!-- 1. 頂部橫幅：2027 官方條文庫 & 2027 變革/時程/常見缺失速查器 -->
               <div class="bg-gradient-to-r from-rose-900 via-red-900 to-zinc-900 rounded-2xl p-4 text-white shadow-sm space-y-3 border border-rose-700/50">
                 <div class="flex justify-between items-start flex-wrap gap-2">
                   <div>
-                    <span class="px-2 py-0.5 bg-white/20 rounded text-[10px] font-mono font-bold">20260514版</span>
-                    <h3 class="font-black text-sm flex items-center gap-1.5 mt-1">
-                      <span>🛡️</span> FY2026 食品安全衛生檢查紀錄表 ＆ AI 條文核對
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="px-2 py-0.5 bg-amber-400 text-black rounded text-[10px] font-mono font-black">2027/1/1 新制</span>
+                      <span class="px-2 py-0.5 bg-white/15 rounded text-[10px] font-mono font-bold">100分制 S/A/B/C</span>
+                    </div>
+                    <h3 class="font-black text-sm flex items-center gap-1.5 mt-1.5">
+                      <span>🛡️</span> FY2027 食品安全衛生檢查紀錄表 ＆ 行動計畫表
                     </h3>
                   </div>
-                  <button 
-                    @click="showFsaClauseLibrary = !showFsaClauseLibrary" 
-                    class="px-2.5 py-1.5 bg-white/15 hover:bg-white/25 text-white rounded-xl text-[11px] font-bold border border-white/20 transition whitespace-nowrap">
-                    📚 {{ showFsaClauseLibrary ? '收起 2026 條文庫' : '查看 2026 標準條文 (' + fsa2026OfficialClauses.length + '條)' }}
-                  </button>
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <button 
+                      @click="showFsaClauseLibrary = !showFsaClauseLibrary" 
+                      class="px-2.5 py-1.5 bg-white/15 hover:bg-white/25 text-white rounded-xl text-[11px] font-bold border border-white/20 transition whitespace-nowrap">
+                      📚 {{ showFsaClauseLibrary ? '收起條文庫' : '2027 條文庫 (' + fsa2027OfficialClauses.length + '條)' }}
+                    </button>
+                    <button 
+                      @click="showFsaGuide = !showFsaGuide" 
+                      class="px-2.5 py-1.5 bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 rounded-xl text-[11px] font-bold border border-amber-400/40 transition whitespace-nowrap">
+                      📋 {{ showFsaGuide ? '收起指南' : '2027 稽核與常見缺失' }}
+                    </button>
+                  </div>
                 </div>
 
-                <!-- 展開：內建 2026 FSA 標準條文速查庫 -->
+                <!-- 展開 A：2027 計分變革、SGS 改善時程、現場備查文件與 5 大常見缺失速查 -->
+                <div v-if="showFsaGuide" class="p-3 bg-black/45 rounded-xl border border-amber-400/35 space-y-3 text-[11px] leading-relaxed">
+                  <div class="space-y-1">
+                    <div class="font-black text-amber-300">📊 2027 計分與分級新制（100 分起算，同條文不重複扣分）</div>
+                    <div class="text-slate-200">
+                      • 扣分標準：<b>重要 (.1) 扣 5 分</b> ｜ <b>主要 (.2) 扣 3 分</b> ｜ <b>次要 (.3) 扣 1 分</b><br>
+                      • 計算公式：<span class="font-mono text-amber-200">100 - (5×重要 + 3×主要 + 1×次要)</span><br>
+                      • 分級制度：<b>S 級 (96–100)</b>、<b>A 級 (90–95)</b>、<b>B 級 (85–89)</b> 皆合格；<b>C 級 (≤84) 不合格</b>（45 天內初次複評、30 天內二次複評，複評費 2,500 元）。<br>
+                      • 評核頻率：單店每年 2 次例行評核（1–6 月 Routine-1、7–12 月 Routine-2），隨機評核及現烤第三次評核取消。
+                    </div>
+                  </div>
+
+                  <div class="border-t border-white/15 pt-2 space-y-1">
+                    <div class="font-black text-emerald-300">⏱️ SGS 評核後行動計畫時程（D = 評核日）＆ DM 自評新規</div>
+                    <div class="text-slate-200">
+                      • <b>D+1 (管理幹部)</b>：依初稿確認根因、制定行動計畫表；非操作問題（設備／病媒）立即叫修。<br>
+                      • <b>D+6 (SM)</b>：確認改善完成並簽名，列印評核結果與行動計畫表公布於食安評核板，全員閱讀簽名。<br>
+                      • <b>D+13 (DM)</b>：確認門市改善完成並簽名。<br>
+                      • <b>當月 (SM)</b>：登入 FSA_Steton 系統上傳行動計畫並通知 DM 審核。<br>
+                      • <b>次月 2 日前 (DM)</b>：於 Steton 審核結案。<br>
+                      • <b>DM 自評新制</b>：2027 起免上傳 Steton（既有店 Q1 必要執行，4 月起 SGS 查檢）；列印路徑：<span class="font-mono text-emerald-200">EIP-門市相關空白表格-QA-FY2027 FSA紀錄表(含行動計畫)</span>。
+                    </div>
+                  </div>
+
+                  <div class="border-t border-white/15 pt-2 space-y-1">
+                    <div class="font-black text-sky-300">📁 評核現場須備妥文件（以服務顧客為優先，無須全程陪同）</div>
+                    <div class="text-slate-200">
+                      夥伴健檢表、工作日誌、病媒防治紀錄、水塔清洗紀錄、飲料與食品標示 (QR Code)、食安衛教育訓練紀錄 (2026 SUMMER1 食品安全)、安全與保全手冊（生物性危害嘔吐／營運中斷停電停水流程）、最近一次 SGS／DM 自評與行動計畫表、門市自評。
+                    </div>
+                  </div>
+
+                  <div class="border-t border-white/15 pt-2 space-y-1">
+                    <div class="font-black text-rose-300">⚠️ 品保 5 大常見缺失提醒 ＆ 6 項日常自檢</div>
+                    <div class="text-slate-200 space-y-0.5">
+                      <div>1. <b>產品中心溫度</b>：冰箱顯示正常但產品中心 &gt;7°C ➔ 補貨要快、入櫃前須先冷藏（含瓶裝水）。</div>
+                      <div>2. <b>TCS 效期管理</b>：分裝日期或落點插卡寫錯 ➔ 落實 CSR 與開店／打烊核對插卡與庫存。</div>
+                      <div>3. <b>病媒出沒</b>：櫃內、水槽或烤箱下方果蠅／蟑螂 ➔ 打烊徹底清潔，發現立即反映並叫修。</div>
+                      <div>4. <b>製冰機與器具</b>：儲冰槽粉紅／黑垢、冰鏟／冰鏟杯裂痕 ➔ 每週 2 次清潔製冰機，破損立即換新。</div>
+                      <div>5. <b>地面與冷藏清潔</b>：水槽／吧檯下方積垢、墊圈與通風口髒 ➔ 每日清潔地面並於打烊前擦拭墊圈門框通風口。</div>
+                    </div>
+                    <div class="flex flex-wrap gap-1 pt-1">
+                      <span class="px-1.5 py-0.5 bg-white/10 rounded text-[10px]">☑ 糕點/開放櫃品溫≤7°C</span>
+                      <span class="px-1.5 py-0.5 bg-white/10 rounded text-[10px]">☑ 效期插卡數量符合</span>
+                      <span class="px-1.5 py-0.5 bg-white/10 rounded text-[10px]">☑ 物料皆在效期內</span>
+                      <span class="px-1.5 py-0.5 bg-white/10 rounded text-[10px]">☑ 擋冰板及冰格無汙垢</span>
+                      <span class="px-1.5 py-0.5 bg-white/10 rounded text-[10px]">☑ 冰鏟/杯無裂痕</span>
+                      <span class="px-1.5 py-0.5 bg-white/10 rounded text-[10px]">☑ 水槽與吧檯下方無垢</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 展開 B：內建 2027 FSA 標準條文速查庫 -->
                 <div v-if="showFsaClauseLibrary" class="p-3 bg-black/40 rounded-xl border border-rose-400/30 space-y-2 text-xs">
                   <input 
                     v-model="fsaClauseSearch" 
                     type="text" 
-                    placeholder="搜尋條文編號 (如 1.2a、2.1b、4.2o) 或關鍵字 (如 冰杓、抹布、溫度、效期)..." 
+                    placeholder="搜尋 2027 條文編號 (如 2.1h、3.1d、4.1k、4.2o) 或關鍵字 (如 冰杓、抹布、溫度、效期)..." 
                     class="w-full px-3 py-1.5 rounded-lg bg-zinc-900/90 border border-white/20 text-white text-xs"
                   >
                   <div class="max-h-60 overflow-y-auto divide-y divide-white/10 pr-1 text-[11px] space-y-1.5">
                     <div v-for="cl in filteredFsaClauses" :key="cl.code" class="pt-1.5">
                       <div class="font-black text-amber-300">
-                        <span class="px-1.5 py-0.2 bg-rose-600 text-white font-mono rounded text-[10px] mr-1">{{ cl.code }}</span>
+                        <span class="px-1.5 py-0.2 font-mono rounded text-[10px] mr-1"
+                              :class="cl.code.includes('.1') ? 'bg-rose-600 text-white' : (cl.code.includes('.2') ? 'bg-amber-400 text-black' : 'bg-sky-600 text-white')">
+                          {{ cl.code }}
+                        </span>
                         <span>{{ cl.title }}</span>
                         <span class="text-[10px] text-rose-200 ml-1">({{ cl.category }})</span>
                       </div>
@@ -2648,7 +2712,7 @@
                   </button>
                 </div>
 
-                <!-- 對應《表格.pdf》的 5 個表頭欄位 -->
+                <!-- 評核表頭 5 欄位 + 縣市 -->
                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
                   <div>
                     <label class="text-[10px] text-slate-500 font-bold block mb-0.5">門市店號</label>
@@ -2682,37 +2746,37 @@
                   </div>
                 </div>
 
-                <!-- 現場口語速記輸入框 (附帶前區 FOH / 後區 BOH 巡檢動線快捷按鈕) -->
-             <div class="pt-1 space-y-1.5">
-               <div class="flex items-center justify-between flex-wrap gap-1">
-                 <label class="text-[11px] font-black text-rose-800 dark:text-rose-300">
-                   📱 現場不符合事項隨手記：
-                 </label>
-                 <div class="flex items-center gap-1 flex-wrap">
-                   <span class="text-[10px] text-slate-400 font-bold">點選插入區域：</span>
-                   <button type="button" @click="insertFsaZoneTag('【前區 FOH】')" class="px-2 py-0.5 bg-amber-100 hover:bg-amber-200 dark:bg-amber-950/80 text-amber-900 dark:text-amber-300 rounded-md text-[10px] font-black border border-amber-300 dark:border-amber-700 active:scale-95 transition">
-                     📍 + 前區 (FOH)
-                   </button>
-                   <button type="button" @click="insertFsaZoneTag('【後區 BOH】')" class="px-2 py-0.5 bg-indigo-100 hover:bg-indigo-200 dark:bg-indigo-950/80 text-indigo-900 dark:text-indigo-300 rounded-md text-[10px] font-black border border-indigo-300 dark:border-indigo-700 active:scale-95 transition">
-                     📍 + 後區 (BOH)
-                   </button>
-                   <button type="button" @click="insertFsaZoneTag('【糕點展示櫃/RTD】')" class="px-2 py-0.5 bg-emerald-100 hover:bg-emerald-200 dark:bg-emerald-950/80 text-emerald-900 dark:text-emerald-300 rounded-md text-[10px] font-black border border-emerald-300 dark:border-emerald-700 active:scale-95 transition">
-                     📍 + 展示櫃
-                   </button>
-                   <button type="button" @click="insertFsaZoneTag('【客席/洗手間】')" class="px-2 py-0.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-md text-[10px] font-bold border border-slate-300 dark:border-slate-600 active:scale-95 transition">
-                     📍 + 客席/廁所
-                   </button>
-                 </div>
-               </div>
-               <textarea 
-                 v-model="fsaForm.rawNotes" 
-                 rows="4" 
-                 placeholder="巡檢小技巧：先點上方「📍 + 前區 (FOH)」再打字，底下寫的所有項目就會自動判定為前區！&#10;範例：&#10;【前區 FOH】&#10;1. 洗手槽裡面有冰塊、沒有擦手紙&#10;2. 吧台冰箱牛奶 7.8 度、墊圈破損&#10;【後區 BOH】&#10;3. 製冰機儲冰槽有黑黴、四門冰箱少早班溫度紀錄" 
-                 class="w-full p-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900/60 dark:text-white text-xs leading-relaxed"
-               ></textarea>
-             </div>
+                <!-- 現場口語速記輸入框 -->
+                <div class="pt-1 space-y-1.5">
+                  <div class="flex items-center justify-between flex-wrap gap-1">
+                    <label class="text-[11px] font-black text-rose-800 dark:text-rose-300">
+                      📱 現場不符合事項隨手記：
+                    </label>
+                    <div class="flex items-center gap-1 flex-wrap">
+                      <span class="text-[10px] text-slate-400 font-bold">點選插入區域：</span>
+                      <button type="button" @click="insertFsaZoneTag('【前區 FOH】')" class="px-2 py-0.5 bg-amber-100 hover:bg-amber-200 dark:bg-amber-950/80 text-amber-900 dark:text-amber-300 rounded-md text-[10px] font-black border border-amber-300 dark:border-amber-700 active:scale-95 transition">
+                        📍 + 前區 (FOH)
+                      </button>
+                      <button type="button" @click="insertFsaZoneTag('【後區 BOH】')" class="px-2 py-0.5 bg-indigo-100 hover:bg-indigo-200 dark:bg-indigo-950/80 text-indigo-900 dark:text-indigo-300 rounded-md text-[10px] font-black border border-indigo-300 dark:border-indigo-700 active:scale-95 transition">
+                        📍 + 後區 (BOH)
+                      </button>
+                      <button type="button" @click="insertFsaZoneTag('【糕點展示櫃/RTD】')" class="px-2 py-0.5 bg-emerald-100 hover:bg-emerald-200 dark:bg-emerald-950/80 text-emerald-900 dark:text-emerald-300 rounded-md text-[10px] font-black border border-emerald-300 dark:border-emerald-700 active:scale-95 transition">
+                        📍 + 展示櫃
+                      </button>
+                      <button type="button" @click="insertFsaZoneTag('【客席/洗手間】')" class="px-2 py-0.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-md text-[10px] font-bold border border-slate-300 dark:border-slate-600 active:scale-95 transition">
+                        📍 + 客席/廁所
+                      </button>
+                    </div>
+                  </div>
+                  <textarea 
+                    v-model="fsaForm.rawNotes" 
+                    rows="4" 
+                    placeholder="巡檢小技巧：先點上方「📍 + 前區 (FOH)」再打字，底下寫的所有項目就會自動判定為前區！&#10;範例：&#10;【前區 FOH】&#10;1. 洗手槽裡面有冰塊、沒有擦手紙&#10;2. 吧台冰箱牛奶中心溫度 7.8 度、墊圈破損&#10;【後區 BOH】&#10;3. 製冰機儲冰槽有黑黴、四門冰箱少早班溫度紀錄" 
+                    class="w-full p-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900/60 dark:text-white text-xs leading-relaxed"
+                  ></textarea>
+                </div>
 
-                <!-- 附加現場缺失照片 (支援 20~30+ 張批次上傳與預覽) -->
+                <!-- 附加現場缺失照片 -->
                 <div class="space-y-2">
                   <div class="flex items-center gap-2">
                     <label class="flex-1 py-2.5 px-3 border-2 border-dashed border-rose-400 dark:border-rose-700 bg-rose-50/40 dark:bg-rose-950/20 rounded-xl text-center cursor-pointer hover:bg-rose-50 transition">
@@ -2748,7 +2812,7 @@
                     class="col-span-2 py-2.5 bg-rose-700 hover:bg-rose-600 disabled:bg-slate-300 text-white rounded-xl font-black text-xs shadow transition active:scale-95 flex items-center justify-center gap-1.5">
                     <span v-if="isAnalyzingFsa" class="animate-spin">🔄</span>
                     <span v-else>🤖</span>
-                    <span>{{ isAnalyzingFsa ? (fsaPhotoProgressText || '正在核對 2026 條文與生成行動方案...') : 'AI 自動辨識條文並填入檢查表' }}</span>
+                    <span>{{ isAnalyzingFsa ? (fsaPhotoProgressText || '正在核對 2027 條文與生成行動方案...') : 'AI 自動辨識 2027 條文並填入表單' }}</span>
                   </button>
 
                   <button 
@@ -2760,42 +2824,62 @@
                 </div>
               </div>
 
-              <!-- 3. 1:1 還原《FY2026 食品安全衛生檢查紀錄表 (20260514版)》預覽與編輯區 -->
+              <!-- 3. 1:1 還原《FY2027 食品安全衛生檢查紀錄表》預覽與雙格式 PDF 匯出區 -->
               <div class="bg-white dark:bg-slate-800 rounded-2xl border-2 border-slate-800 dark:border-slate-500 overflow-hidden shadow-md text-xs">
                 
-                <!-- 官方表單標題與表頭 (含右上角 X/X/X 扣分統計與 0/2/5 通過判定) -->
+                <!-- 官方表單標題與表頭 (2027 100分制 & S/A/B/C 分級面板) -->
                 <div class="bg-slate-900 text-white p-3.5 space-y-2.5">
                   <div class="flex justify-between items-start flex-wrap gap-2">
                     <div>
-                      <h4 class="font-black text-sm tracking-wide">FY2026 食品安全衛生檢查紀錄表 (含法規及集團要求)</h4>
-                      <span class="text-[10px] text-slate-400 font-mono">(20260514版)</span>
+                      <h4 class="font-black text-sm tracking-wide">FY2027 食品安全衛生檢查紀錄表 (含法規及集團要求)</h4>
+                      <span class="text-[10px] text-slate-400 font-mono">2027 100分制 ｜ S(96-100) / A(90-95) / B(85-89) 合格 ｜ C(≤84) 不合格</span>
                     </div>
 
-                    <!-- 右上角 X/X/X 扣分總結面板 (通過政府/集團稽核上限 0/2/5) -->
-                    <div class="px-3 py-1.5 rounded-xl border flex flex-col items-end"
-                         :class="currentFsaScoreSummary.isPass ? 'bg-emerald-950/80 border-emerald-500/60 text-emerald-200' : 'bg-rose-950/90 border-rose-500 text-rose-200'">
+                    <!-- 右上角 2027 分數與 S/A/B/C 等級面板 -->
+                    <div class="px-3 py-2 rounded-xl border flex flex-col items-end gap-0.5"
+                         :class="currentFsaScoreSummary.isPass ? 'bg-emerald-950/80 border-emerald-500/60 text-emerald-100' : 'bg-rose-950/90 border-rose-500 text-rose-100'">
                       <div class="flex items-center gap-2">
-                        <span class="text-[10px] font-bold text-slate-300">扣分總結 (關注/主要/次要)：</span>
-                        <span class="font-mono font-black text-base tracking-wider px-2 py-0.2 rounded bg-black/50 text-white border border-white/20">
-                          {{ currentFsaScoreSummary.ratioStr }}
+                        <span class="text-[10px] font-bold text-slate-300">評核得分：</span>
+                        <span class="font-mono font-black text-lg leading-none text-white">
+                          {{ currentFsaScoreSummary.score }} 分
+                        </span>
+                        <span class="px-2 py-0.5 rounded-md font-black text-xs shadow" :class="currentFsaScoreSummary.gradeBadgeClass">
+                          {{ currentFsaScoreSummary.grade }} 級
                         </span>
                       </div>
-                      <div class="text-[10px] font-bold mt-0.5 flex items-center gap-1.5">
-                        <span>通過上限：0/2/5</span>
-                        <span>｜</span>
-                        <span :class="currentFsaScoreSummary.isPass ? 'text-emerald-400 font-black' : 'text-amber-300 font-black'">
-                          {{ currentFsaScoreSummary.statusText }}
-                        </span>
+                      <div class="text-[10px] font-mono text-slate-300">
+                        重要(-5):{{ currentFsaScoreSummary.c1 }} ｜ 主要(-3):{{ currentFsaScoreSummary.c2 }} ｜ 次要(-1):{{ currentFsaScoreSummary.c3 }}
+                      </div>
+                      <div class="text-[10px] font-black" :class="currentFsaScoreSummary.isPass ? 'text-emerald-400' : 'text-amber-300'">
+                        {{ currentFsaScoreSummary.statusText }}
                       </div>
                     </div>
                   </div>
 
+                  <!-- 若含中止評估條文 4.1a~4.1d 顯示強制紅框警示 -->
+                  <div v-if="currentFsaScoreSummary.hasStopClause" class="p-2 bg-rose-600/90 text-white rounded-xl text-[11px] font-black text-center border border-rose-300">
+                    ⛔ 注意：本次紀錄包含中止評估條文（4.1a~4.1d 重大危害事件），評核將直接中止並判定不合格！
+                  </div>
+
+                  <!-- 雙格式 PDF 匯出與操作列 -->
                   <div class="flex gap-1.5 flex-wrap pt-1">
                     <button 
                       type="button"
                       @click="triggerPrintFsaOfficialTable()" 
                       class="px-2.5 py-1.5 bg-rose-600 hover:bg-rose-500 text-white rounded-lg text-[11px] font-black shadow active:scale-95 transition flex items-center gap-1">
-                      <span>🖨️</span> 匯出官方格式表單 (PDF/列印)
+                      <span>🖨️</span> 匯出檢查紀錄表 PDF
+                    </button>
+                    <button 
+                      type="button"
+                      @click="triggerPrintFsaActionPlan(null, false)" 
+                      class="px-2.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-[11px] font-black shadow active:scale-95 transition flex items-center gap-1">
+                      <span>📝</span> 匯出 2027 行動計畫表 PDF
+                    </button>
+                    <button 
+                      type="button"
+                      @click="triggerPrintFsaActionPlan(null, true)" 
+                      class="px-2.5 py-1.5 bg-slate-700 hover:bg-slate-600 text-slate-100 rounded-lg text-[11px] font-bold shadow active:scale-95 transition flex items-center gap-1">
+                      <span>📄</span> 空白行動計畫表
                     </button>
                     <button @click="publishFsaToStoreBulletin(fsaForm)" class="px-2.5 py-1.5 bg-amber-400 hover:bg-amber-300 text-black rounded-lg text-[11px] font-black shadow active:scale-95 transition flex items-center gap-1">
                       <span>📢</span> 公布至首頁公告欄
@@ -2822,42 +2906,42 @@
                   <table class="w-full border-collapse text-xs">
                     <thead>
                       <tr class="bg-slate-200 dark:bg-slate-700 text-slate-900 dark:text-white font-black text-center">
-                        <th class="py-2 px-2 border border-slate-400 dark:border-slate-600 w-[34%]">缺失項目 (依嚴重度 .1關注 ➔ .2主要 ➔ .3次要)</th>
-                        <th class="py-2 px-2 border border-slate-400 dark:border-slate-600 w-[66%]">缺失說明 (同條文集中顯示：違反細項、現場狀況與行動方案)</th>
+                        <th class="py-2 px-2 border border-slate-400 dark:border-slate-600 w-[34%]">缺失項目 (.1重要-5分 ➔ .2主要-3分 ➔ .3次要-1分)</th>
+                        <th class="py-2 px-2 border border-slate-400 dark:border-slate-600 w-[66%]">缺失說明 (同條文集中顯示：違反細項、現場狀況與行動計畫)</th>
                       </tr>
                     </thead>
                     <tbody>
                       <tr v-for="(vItem, vIdx) in fsaForm.violations" :key="vIdx" class="border-b border-slate-300 dark:border-slate-700 align-top">
-                        <!-- 左欄：缺失項目 (可下拉切換或直接修改條文，自動顯示 .1/.2/.3 嚴重度徽章) -->
+                        <!-- 左欄：缺失項目 -->
                         <td class="p-2.5 border border-slate-300 dark:border-slate-700 bg-rose-50/30 dark:bg-rose-950/20 space-y-1.5">
                           <div class="flex justify-between items-center gap-1 flex-wrap">
-                         <div class="flex items-center gap-1 flex-wrap">
-                           <span class="px-1.5 py-0.5 bg-slate-800 text-white font-mono font-black rounded text-[10px]">
-                             #{{ vIdx + 1 }}
-                           </span>
-                           <span class="px-1.5 py-0.5 font-black rounded text-[10px] border" :class="getFsaClauseMeta(vItem).badgeClass">
-                             {{ getFsaClauseMeta(vItem).severityName }}
-                           </span>
-                           <select 
-                             v-model="vItem.zone" 
-                             @change="syncZoneToFindingDesc(vItem)"
-                             class="px-1.5 py-0.5 rounded text-[10px] font-black border"
-                             :class="vItem.zone === '後區 (BOH)' ? 'bg-indigo-100 text-indigo-900 border-indigo-300' : (vItem.zone === '前區 (FOH)' ? 'bg-amber-100 text-amber-900 border-amber-300' : 'bg-slate-100 text-slate-700 border-slate-300')">
-                             <option value="前區 (FOH)">前區 (FOH)</option>
-                             <option value="後區 (BOH)">後區 (BOH)</option>
-                             <option value="展示櫃/RTD">展示櫃/RTD</option>
-                             <option value="客席/洗手間">客席/洗手間</option>
-                             <option value="全店共通">全店共通</option>
-                           </select>
-                         </div>
-                         <button @click="fsaForm.violations.splice(vIdx, 1)" class="text-slate-400 hover:text-rose-600 text-xs px-1" title="刪除此列">✕</button>
-                       </div>
+                            <div class="flex items-center gap-1 flex-wrap">
+                              <span class="px-1.5 py-0.5 bg-slate-800 text-white font-mono font-black rounded text-[10px]">
+                                #{{ vIdx + 1 }}
+                              </span>
+                              <span class="px-1.5 py-0.5 font-black rounded text-[10px] border" :class="getFsaClauseMeta(vItem).badgeClass">
+                                {{ getFsaClauseMeta(vItem).severityName }}
+                              </span>
+                              <select 
+                                v-model="vItem.zone" 
+                                @change="syncZoneToFindingDesc(vItem)"
+                                class="px-1.5 py-0.5 rounded text-[10px] font-black border"
+                                :class="vItem.zone === '後區 (BOH)' ? 'bg-indigo-100 text-indigo-900 border-indigo-300' : (vItem.zone === '前區 (FOH)' ? 'bg-amber-100 text-amber-900 border-amber-300' : 'bg-slate-100 text-slate-700 border-slate-300')">
+                                <option value="前區 (FOH)">前區 (FOH)</option>
+                                <option value="後區 (BOH)">後區 (BOH)</option>
+                                <option value="展示櫃/RTD">展示櫃/RTD</option>
+                                <option value="客席/洗手間">客席/洗手間</option>
+                                <option value="全店共通">全店共通</option>
+                              </select>
+                            </div>
+                            <button @click="fsaForm.violations.splice(vIdx, 1)" class="text-slate-400 hover:text-rose-600 text-xs px-1" title="刪除此列">✕</button>
+                          </div>
                           <select 
                             @change="onSelectFsaClauseCode(vItem, $event.target.value)" 
                             :value="vItem.clauseCode"
                             class="w-full p-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-[11px] font-bold">
-                            <option value="">-- 選擇 2026 標準條文 --</option>
-                            <option v-for="cl in fsa2026OfficialClauses" :key="cl.code" :value="cl.code">
+                            <option value="">-- 選擇 2027 標準條文 --</option>
+                            <option v-for="cl in fsa2027OfficialClauses" :key="cl.code" :value="cl.code">
                               {{ cl.code }} {{ cl.title }}
                             </option>
                           </select>
@@ -2869,7 +2953,7 @@
                           ></textarea>
                         </td>
 
-                        <!-- 右欄：缺失說明 (違反細項 + 現場狀況 + 立即改善與預防行動方案) -->
+                        <!-- 右欄：缺失說明與行動計畫 -->
                         <td class="p-2.5 border border-slate-300 dark:border-slate-700 space-y-2">
                           <div>
                             <span class="text-[10px] font-bold text-rose-700 dark:text-rose-400 block mb-0.5">🔍 違反細項與現場狀況描述：</span>
@@ -2881,11 +2965,11 @@
                             ></textarea>
                           </div>
                           <div>
-                            <span class="text-[10px] font-bold text-emerald-800 dark:text-emerald-400 block mb-0.5">🛠️ 改善與預防行動方案 (Action Plan)：</span>
+                            <span class="text-[10px] font-bold text-emerald-800 dark:text-emerald-400 block mb-0.5">🛠️ 改善與預防行動計畫 (同步帶入 2027 行動計畫表)：</span>
                             <textarea 
                               v-model="vItem.actionPlan" 
                               rows="3" 
-                              placeholder="【立即矯正】...&#10;【預防再發】..."
+                              placeholder="【立即改善】：...&#10;【預防行動方案】：..."
                               class="w-full p-2 rounded-lg border border-emerald-300 dark:border-emerald-800 bg-emerald-50/40 dark:bg-emerald-950/30 text-slate-900 dark:text-white text-xs leading-relaxed"
                             ></textarea>
                           </div>
@@ -2894,7 +2978,7 @@
 
                       <tr v-if="fsaForm.violations.length === 0">
                         <td colspan="2" class="py-6 text-center text-slate-400 text-xs border border-slate-300 dark:border-slate-700">
-                          目前尚無缺失項目（請於上方輸入現場速記後點擊「🤖 AI 自動辨識條文並填入檢查表」）
+                          目前尚無缺失項目（目前 100 分 S 級；請於上方輸入現場速記後點擊「🤖 AI 自動辨識 2027 條文並填入表單」）
                         </td>
                       </tr>
                     </tbody>
@@ -2947,7 +3031,7 @@
                   <span>🗂️</span> 歷史已存檔 FSA 檢查紀錄表 ({{ fsaAuditReports.length }})
                 </h4>
                 <div class="space-y-2">
-                  <div v-for="rep in fsaAuditReports" :key="rep.id" class="p-3 bg-slate-50 dark:bg-slate-900/60 rounded-xl border border-slate-200 dark:border-slate-700 flex justify-between items-center gap-2 text-xs">
+                  <div v-for="rep in fsaAuditReports" :key="rep.id" class="p-3 bg-slate-50 dark:bg-slate-900/60 rounded-xl border border-slate-200 dark:border-slate-700 flex justify-between items-center gap-2 flex-wrap text-xs">
                     <div>
                       <div class="font-black text-slate-900 dark:text-white">
                         {{ rep.auditDate }} ｜ {{ rep.storeName }} ({{ rep.storeId }})
@@ -2956,13 +3040,16 @@
                         <span>評核員：{{ rep.auditorName }} · 值班：{{ rep.dutyManagerName || '-' }}</span>
                         <span class="px-2 py-0.2 rounded font-mono font-black text-[10px] border"
                               :class="getFsaScoreSummary(rep).isPass ? 'bg-emerald-100 text-emerald-900 border-emerald-300' : 'bg-rose-100 text-rose-800 border-rose-300'">
-                          扣分 {{ getFsaScoreSummary(rep).ratioStr }} ({{ getFsaScoreSummary(rep).isPass ? '通過' : '未通過' }})
+                          {{ getFsaScoreSummary(rep).score }}分 ({{ getFsaScoreSummary(rep).grade }}級 · {{ getFsaScoreSummary(rep).ratioStr }})
                         </span>
                       </div>
                     </div>
-                    <div class="flex items-center gap-1.5">
+                    <div class="flex items-center gap-1.5 flex-wrap">
                       <button @click="loadSavedFsaReport(rep)" class="px-2.5 py-1 bg-emerald-800 text-white rounded-lg text-[11px] font-bold">
-                        📂 載入檢視
+                        📂 載入
+                      </button>
+                      <button @click="triggerPrintFsaActionPlan(rep, false)" class="px-2.5 py-1 bg-indigo-600 text-white rounded-lg text-[11px] font-bold">
+                        📝 行動表
                       </button>
                       <button @click="copyOfficialFsaTableText(rep)" class="px-2.5 py-1 bg-amber-400 text-black rounded-lg text-[11px] font-bold">
                         📋 複製
@@ -4045,7 +4132,7 @@
   <!-- ==================== A4 直式單頁滿版列印表格 ==================== -->
   <div class="print-only-container bg-white text-black font-sans">
     
-    <div v-if="printTargetMode !== 'fsa'" class="print-page-single">
+    <div v-if="printTargetMode !== 'fsa' && printTargetMode !== 'fsa_action'" class="print-page-single">
       
       <div class="print-header border-b-2 border-black pb-1">
         <div class="flex justify-between items-end">
@@ -4169,25 +4256,23 @@
 
     </div>
 
-    <!-- 🛡️ 1:1 還原官方《FY2026 食品安全衛生檢查紀錄表(含法規及集團要求) (20260514版)》A4 匯出表格 -->
-    <div v-else class="w-full text-black bg-white p-1 font-sans">
-      <!-- 頂部版本號與右上角 X/X/X 扣分總結面板 -->
+    <!-- 🛡️ 1:1 還原官方《FY2027 食品安全衛生檢查紀錄表 (100分制)》A4 匯出表格 -->
+    <div v-else-if="printTargetMode === 'fsa'" class="w-full text-black bg-white p-1 font-sans">
       <div class="flex justify-between items-end mb-1">
-        <div class="text-[10px] font-bold leading-none">(20260514版)</div>
+        <div class="text-[10px] font-bold leading-none">(2027新制 100分制)</div>
         <div class="border-2 border-black px-2.5 py-1 bg-slate-50 text-right leading-tight">
-          <div class="text-[10.5px] font-black">
-            缺失扣分總結 (關注.1 / 主要.2 / 次要.3)：<span class="font-mono text-sm font-black underline">{{ currentFsaScoreSummary.ratioStr }}</span>
+          <div class="text-[11px] font-black">
+            評核得分：<span class="font-mono text-sm font-black underline">{{ currentFsaScoreSummary.score }} 分（{{ currentFsaScoreSummary.grade }} 級）</span> ｜ <b>{{ currentFsaScoreSummary.statusText }}</b>
           </div>
           <div class="text-[9px] font-bold text-slate-800">
-            通過稽核上限：0/2/5 (同條文不重複扣分) ｜ 判定：<b>{{ currentFsaScoreSummary.statusText }}</b>
+            重要(-5)：{{ currentFsaScoreSummary.c1 }} / 主要(-3)：{{ currentFsaScoreSummary.c2 }} / 次要(-1)：{{ currentFsaScoreSummary.c3 }} ｜ S(96-100) A(90-95) B(85-89) 合格；C(≤84) 不合格
           </div>
         </div>
       </div>
       <div class="text-center font-black text-lg tracking-wider border-t-2 border-x-2 border-black py-1.5 bg-slate-50">
-        FY2026 食品安全衛生檢查紀錄表(含法規及集團要求)
+        FY2027 食品安全衛生檢查紀錄表(含法規及集團要求)
       </div>
 
-      <!-- 官方表頭五欄資訊區 -->
       <table class="w-full border-collapse border-2 border-black text-[11px] font-bold">
         <tbody>
           <tr>
@@ -4198,17 +4283,16 @@
           <tr>
             <td class="border border-black py-1 px-2 text-left">評核員姓名：{{ fsaForm.auditorName }}</td>
             <td class="border border-black py-1 px-2 text-left">值班經理姓名：{{ fsaForm.dutyManagerName }}</td>
-            <td class="border border-black py-1 px-2 text-left font-mono">扣分總計(關注/主要/次要)：{{ currentFsaScoreSummary.ratioStr }}</td>
+            <td class="border border-black py-1 px-2 text-left font-mono">得分/級別：{{ currentFsaScoreSummary.score }}分 ({{ currentFsaScoreSummary.grade }}級 / {{ currentFsaScoreSummary.ratioStr }})</td>
           </tr>
         </tbody>
       </table>
 
-      <!-- 上半部：缺失項目 (依嚴重程度 .1 ➔ .2 ➔ .3 排序且同條文集中顯示) | 缺失說明 -->
       <table class="w-full border-collapse border-x-2 border-b-2 border-black text-[14.5px]">
         <thead>
           <tr class="bg-slate-100 font-black text-center">
             <th class="border border-black py-1.5 px-2 w-[30%] text-[15px]">缺失項目 (依嚴重度排序)</th>
-            <th class="border border-black py-1.5 px-2 w-[70%] text-[15px]">缺失說明 (違反細項、現場狀況與行動方案)</th>
+            <th class="border border-black py-1.5 px-2 w-[70%] text-[15px]">缺失說明 (違反細項、現場狀況與行動計畫)</th>
           </tr>
         </thead>
         <tbody>
@@ -4224,7 +4308,6 @@
               <div v-if="v.actionPlan" class="mt-1 text-[14px] text-slate-900">{{ v.actionPlan }}</div>
             </td>
           </tr>
-          <!-- 自動補齊空白列以維持官方表單完整視覺高度 -->
           <tr v-for="n in Math.max(0, 6 - (fsaForm.violations ? fsaForm.violations.length : 0))" :key="'blank_'+n" style="height: 32px;">
             <td class="border border-black">&nbsp;</td>
             <td class="border border-black">&nbsp;</td>
@@ -4232,7 +4315,6 @@
         </tbody>
       </table>
 
-      <!-- 下半部：項目 | 內容 | 符合/不符合 -->
       <table class="w-full border-collapse border-x-2 border-b-2 border-black text-[14px]">
         <thead>
           <tr class="bg-slate-100 font-black text-center">
@@ -4243,86 +4325,65 @@
         </thead>
         <tbody>
           <tr v-for="(chk, cIdx) in fsaForm.statutoryChecklist" :key="'pchk_'+cIdx">
-            <td class="border border-black py-1.5 px-1.5 text-center font-bold align-middle">
-              {{ chk.category }}
-            </td>
-            <td class="border border-black py-1.5 px-2 text-left align-middle whitespace-pre-line leading-snug">
-              {{ chk.content }}
-            </td>
-            <td class="border border-black py-1.5 px-1.5 text-center font-black align-middle text-[14.5px]">
-              {{ chk.status }}
-            </td>
+            <td class="border border-black py-1.5 px-1.5 text-center font-bold align-middle">{{ chk.category }}</td>
+            <td class="border border-black py-1.5 px-2 text-left align-middle whitespace-pre-line leading-snug">{{ chk.content }}</td>
+            <td class="border border-black py-1.5 px-1.5 text-center font-black align-middle text-[14.5px]">{{ chk.status }}</td>
           </tr>
         </tbody>
       </table>
     </div>
 
-  </div>
-  
-</div>
-<script>
-// 啟動前自動清除 HTML 中不小心重複貼上的頁籤或子頁面，並修復列印表頭屬性
-(function() {
-  try {
-    var appRoot = document.getElementById('app');
-    if (!appRoot) return;
-
-    // 1. 若檔案中有重複的 <section v-if="currentTab === '...'">，自動移除多餘的區塊
-    var seenTabs = {};
-    var sections = appRoot.querySelectorAll('section');
-    sections.forEach(function(sec) {
-      var vif = sec.getAttribute('v-if') || '';
-      if (vif.indexOf('currentTab') !== -1) {
-        var tabMatch = vif.match(/'([^']+)'/);
-        var tabKey = tabMatch ? tabMatch[1] : vif;
-        if (seenTabs[tabKey]) {
-          sec.parentNode.removeChild(sec);
-        } else {
-          seenTabs[tabKey] = true;
-        }
-      }
-    });
-
-    // 2. 若「其他」頁籤內部有重複的子選單或重複的 otherSubTab 內容，自動移除第二份
-    var otherSec = appRoot.querySelector('section[v-if*="other"]');
-    if (otherSec) {
-      var seenSubTabs = {};
-      var menuCount = 0;
-      Array.from(otherSec.children).forEach(function(child) {
-        var subVif = child.getAttribute('v-if') || '';
-        if (subVif.indexOf('otherSubTab') !== -1) {
-          var subMatch = subVif.match(/'([^']+)'/);
-          var subKey = subMatch ? subMatch[1] : subVif;
-          if (seenSubTabs[subKey]) {
-            child.parentNode.removeChild(child);
-          } else {
-            seenSubTabs[subKey] = true;
-          }
-        } else if (child.innerHTML.indexOf("otherSubTab = 'academy'") !== -1) {
-          menuCount++;
-          if (menuCount > 1) {
-            child.parentNode.removeChild(child);
-          }
-        }
-      });
-    }
-
-    // 3. 確保列印表格的星期欄位樣式正確
-    var printThs = appRoot.querySelectorAll('table.print-table th[v-for*="targetRangeDates"]');
-    printThs.forEach(function(th) {
-      th.className = 'w-[10%]';
-    });
-  } catch (e) {
-    console.warn('自動去重檢查略過：', e);
-  }
-})();
-
-window.onerror = function(msg, url, line) {
-  var el = document.getElementById('app');
-  if (el) el.removeAttribute('v-cloak');
-  console.error("系統執行異常：", msg, "行號：", line);
-  return false;
-};
+    <!-- 📝 1:1 還原官方《2027食品安全評核(FSA)行動計畫表》A4 列印備援表格 -->
+    <div v-else class="w-full text-black bg-white p-1 font-sans">
+      <div class="text-center font-black text-lg tracking-wider border-2 border-black py-2 bg-white">
+        2027食品安全評核(FSA)行動計畫表
+      </div>
+      <table class="w-full border-collapse border-x-2 border-b-2 border-black text-[12px] font-bold">
+        <tbody>
+          <tr>
+            <td class="border border-black py-1.5 px-2 text-left w-[50%]">門市店號：{{ fsaForm.storeId }}</td>
+            <td class="border border-black py-1.5 px-2 text-left w-[50%]">檢查日期：{{ fsaForm.auditDate }}</td>
+          </tr>
+          <tr>
+            <td class="border border-black py-1.5 px-2 text-left" rowspan="2" style="vertical-align:top;">門市名稱：{{ fsaForm.storeName }}</td>
+            <td class="border border-black py-1.5 px-2 text-left">評核員姓名：{{ fsaForm.auditorName }}</td>
+          </tr>
+          <tr>
+            <td class="border border-black py-1.5 px-2 text-left">值班經理姓名：{{ fsaForm.dutyManagerName }}</td>
+          </tr>
+        </tbody>
+      </table>
+      <table class="w-full border-collapse border-x-2 border-b-2 border-black text-[12px]">
+        <thead>
+          <tr class="bg-slate-50 font-black text-center">
+            <th class="border border-black py-2 px-1.5 w-[18%]">缺失項目</th>
+            <th class="border border-black py-2 px-2 w-[42%]">行動計畫</th>
+            <th class="border border-black py-2 px-1 w-[10%]">執行夥伴</th>
+            <th class="border border-black py-2 px-1 w-[10%]">完成日期</th>
+            <th class="border border-black py-2 px-1 w-[10%]">店長確認/<br>日期</th>
+            <th class="border border-black py-2 px-1 w-[10%]">區組長確認/<br>日期</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="(v, idx) in consolidatedSortedFsaViolations" :key="'apv_'+idx">
+            <td class="border border-black py-1.5 px-1.5 text-left align-top font-bold">{{ v.missingItemTitle || v.clauseCode }}</td>
+            <td class="border border-black py-1.5 px-2 text-left align-top whitespace-pre-line">{{ v.actionPlan }}</td>
+            <td class="border border-black">&nbsp;</td>
+            <td class="border border-black">&nbsp;</td>
+            <td class="border border-black">&nbsp;</td>
+            <td class="border border-black">&nbsp;</td>
+          </tr>
+          <tr v-for="n in Math.max(0, 14 - consolidatedSortedFsaViolations.length)" :key="'apb_'+n" style="height: 36px;">
+            <td class="border border-black">&nbsp;</td>
+            <td class="border border-black">&nbsp;</td>
+            <td class="border border-black">&nbsp;</td>
+            <td class="border border-black">&nbsp;</td>
+            <td class="border border-black">&nbsp;</td>
+            <td class="border border-black">&nbsp;</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
 
 // ==================== Firebase 設定 ====================
 const firebaseConfig = {
@@ -6036,27 +6097,33 @@ ${recipesContext}
       recipeQuizModal.value.submitted = true;
     };
 
-    // ==================== 🛡️ 2026 食品安全評核 (FSA) 官方完整條文庫 (1.1a ~ 4.3j) ＆ 20260514版檢查紀錄表引擎 ====================
-    const fsa2026OfficialClauses = [
-      // 【1. 夥伴行為】
-      { code: '1.1a', category: '夥伴行為', title: '確保不在生病時工作', subItems: ['嚴重咳嗽及流鼻涕', '出現腹瀉症狀', '出現嘔吐症狀', '出現發燒症狀', '黃疸(皮膚或眼睛發黃)', '手部/手腕/手臂出現任何明顯的病灶', '手部/手腕繃帶外露或未使用拋棄式手套包覆'] },
-      { code: '1.1b', category: '夥伴行為', title: '免手觸接觸：正確使用手套', subItems: ['手部直接接觸冰塊', '手部直接接觸未包裝的即食品', '清洗/重複使用拋棄式手套'] },
-      { code: '1.1c', category: '夥伴行為', title: '在需要時洗手', subItems: ['進班前及休息後未洗手', '上廁所後未洗手', '戴上拋棄式手套處理食物前未洗手', '處理垃圾後未洗手', '咳嗽或擤鼻涕後未洗手', '飲食、吸菸、嚼菸草或口香糖後未洗手', '接觸臉部、頭髮或皮膚後未洗手', '執行清潔工作後未洗手', '清理桌面/處理髒盤或設備後未洗手'] },
-      { code: '1.1d', category: '夥伴行為', title: '正確洗手', subItems: ['未使用肥皂/洗手液洗手', '未進行至少10-15秒的搓洗', '洗手後未擦乾', '在圍裙上擦手', '在非指定的洗手槽洗手'] },
+    // ==================== 🛡️ 2027 食品安全評核 (FSA) 官方完整條文庫 (82條) ＆ 100分制計分與雙格式報表引擎 ====================
+    const fsa2027OfficialClauses = [
+      // 【1. 夥伴行為 (13條，2027起 1.3c 移至台灣不適用條文)】
+      { code: '1.1a', category: '夥伴行為', title: '確保夥伴不在生病時工作', subItems: ['嚴重咳嗽及流鼻涕', '出現腹瀉症狀', '出現嘔吐症狀', '出現發燒症狀', '黃疸(皮膚或眼睛發黃)', '手部/手腕/手臂出現任何明顯的病灶', '手部/手腕繃帶外露或未使用拋棄式手套包覆'] },
+      { code: '1.1b', category: '夥伴行為', title: '避免手部直接接觸：應正確使用手套', subItems: ['手部直接接觸冰塊', '手部直接接觸未包裝的即食品', '清洗/重複使用拋棄式手套'] },
+      { code: '1.1c', category: '夥伴行為', title: '應在需要時洗手', subItems: ['進班前及休息後未洗手', '上廁所後未洗手', '戴上拋棄式手套處理食物前未洗手', '處理垃圾後未洗手', '咳嗽或擤鼻涕後未洗手', '飲食、吸菸、嚼菸草或口香糖後未洗手', '接觸臉部、頭髮或皮膚後未洗手', '執行清潔工作後未洗手', '清理桌面/處理髒盤或設備後未洗手'] },
+      { code: '1.1d', category: '夥伴行為', title: '應執行正確洗手步驟', subItems: ['未使用肥皂/洗手液洗手', '未進行至少10-15秒的搓洗', '洗手後未擦乾', '在圍裙上擦手', '在非指定的洗手槽洗手'] },
       { code: '1.2a', category: '夥伴行為', title: '應設置洗手槽、提供清潔用品並正確使用', subItems: ['廁所洗手槽被阻隔', '後區洗手槽被阻隔', '車道型門市洗手槽被阻隔', '前區洗手槽被阻隔', '洗手槽內部/上方存放物品', '在指定洗手槽進行洗手以外的工作', '在指定洗手槽進行洗手以外工作的證據(洗手槽中出現冰塊內容物、吸管、咖啡牛奶等)', '洗手液分配器空了', '洗手液分配器故障/未裝設', '擦手紙分配器空了', '擦手紙分配器故障/未裝設', '烘手機故障/未裝設'] },
-      { code: '1.2b', category: '夥伴行為', title: '指甲/頭髮/飾品應符合標準', subItems: ['指甲未修剪/保持清潔', '黏貼人工指甲/指甲油/有其他裝飾', '長度超過肩膀的頭髮沒有紮起', '發現食物操作夥伴手腕配戴飾品'] },
+      { code: '1.2b', category: '夥伴行為', title: '指甲/頭髮/飾品應符合標準', subItems: ['指甲未修剪/保持清潔', '黏貼人工指甲/指甲油/有其他裝飾', '長度超過肩膀的頭髮沒有紮起', '發現食物操作夥伴手腕配戴飾品', '手腕處發現未經核准的飾品(光面戒指1枚或醫療手環除外)'] },
       { code: '1.2c', category: '夥伴行為', title: '值班經理應能正確回答本職學能題目', subItems: ['無法正確回答問題1「夥伴出現哪五種疾病的症狀應禁止/限制上班？」', '無法正確回答問題2「夥伴表示經確診法定傳染病、依然還有症狀，應該採取哪兩項措施？」', '無法正確回答問題3「請提供門市內發生嘔吐/腹瀉(生物危害)事件的書面處理流程」'] },
       { code: '1.2d', category: '夥伴行為', title: '夥伴的食物/飲料應妥善存放', subItems: ['夥伴的食物/飲料未存放於冰箱內指定的有蓋容器', '夥伴的食物/飲料放在架上，旁邊或下方還有乾貨/乾淨餐具/拋棄式物品', '存放夥伴食品的容器未標示'] },
       { code: '1.2e', category: '夥伴行為', title: '應遵守飲食及吸菸規定', subItems: ['在前區食品儲存區/準備區吃東西或喝飲料', '在後區食品儲存區/準備區吃東西或喝飲料', '在餐飲服務區抽香菸/電子菸/嚼菸草/嚼口香糖'] },
       { code: '1.3a', category: '夥伴行為', title: '夥伴制服應保持乾淨', subItems: ['使用洗手間沒有脫下圍裙', '休息時沒有脫下圍裙', '清潔洗手間沒有脫下圍裙', '清運垃圾到店外沒有脫下圍裙', '開始工作時圍裙外觀髒汙'] },
       { code: '1.3b', category: '夥伴行為', title: '夥伴的非食品個人物品應妥善存放', subItems: ['夥伴的非食品個人物品與食品/食品接觸物放在一起'] },
-      { code: '1.3c', category: '夥伴行為', title: '應按照規定進行食安培訓/備妥有效認證', subItems: ['未依規定完成食安培訓或認證'] },
-      { code: '1.3d', category: '夥伴行為', title: '應備妥衛生部門報告及許可證/行動計劃/門市自評報告', subItems: ['沒有健康檢查報告', '前次評核的行動計劃未完成', '內部評核或門市自評未完成'] },
+      { code: '1.3d', category: '夥伴行為', title: '應備妥衛生部門報告及許可證/行動計畫/門市自評報告', subItems: ['沒有健康檢查報告', '前次評核的行動計畫未完成', '內部評核或門市自評未完成'] },
       { code: '1.3e', category: '夥伴行為', title: '食安標示應清楚可見', subItems: ['需時間/溫度控制食品展示區沒有「僅供展示」的標示', '清洗水槽未標示「清洗/沖洗/消毒」', '清洗水槽標示順序不正確', '清洗水槽「清洗/沖洗/消毒」標示毀損或無法辨識', '沒有洗手標示', '菜單或價目表上沒有過敏原資訊'] },
 
-      // 【2. 溫度管理】
+      // 【2. 溫度管理 (16條，2027 依各冷藏設備拆分為 2.1b~2.1k)】
       { code: '2.1a', category: '溫度管理', title: '需時間/溫度控制安全食品(TCS)充分冷藏', subItems: ['完全沒有用於冷藏TCS食品的機器設備'] },
-      { code: '2.1b', category: '溫度管理', title: '需時間/溫度控制安全食品(TCS)冷藏溫度符合標準(台灣法規≤7°C)', subItems: ['吧台設備TCS產品超過溫度標準(台灣市場>7°C)', '即食RTD&E區TCS產品超過溫度標準(台灣市場>7°C)', '後區保存TCS產品超過溫度標準(台灣市場>7°C)', '冷藏工作台TCS產品超過冷藏溫度(台灣市場>7°C)', '直立式冷藏冰箱TCS產品超過冷藏溫度(台灣市場>7°C)', '展示櫃或其他設備TCS產品超過冷藏溫度(台灣市場>7°C)'] },
+      { code: '2.1b', category: '溫度管理', title: 'TCS冷藏溫度符合標準-吧台設備(≤7°C)', subItems: ['吧台設備TCS產品中心溫度超過標準(台灣市場>7°C)'] },
+      { code: '2.1c', category: '溫度管理', title: 'TCS冷藏溫度符合標準-即食RTD&E區(≤7°C)', subItems: ['即食RTD&E區TCS產品中心溫度超過標準(台灣市場>7°C)'] },
+      { code: '2.1d', category: '溫度管理', title: 'TCS冷藏溫度符合標準-後區保存(≤7°C)', subItems: ['後區保存TCS產品中心溫度超過標準(台灣市場>7°C)'] },
+      { code: '2.1e', category: '溫度管理', title: 'TCS冷藏溫度符合標準-冷藏工作台(≤7°C)', subItems: ['冷藏工作台TCS產品中心溫度超過標準(台灣市場>7°C)'] },
+      { code: '2.1g', category: '溫度管理', title: 'TCS冷藏溫度符合標準-直立式冷藏冰箱(≤7°C)', subItems: ['直立式冷藏冰箱TCS產品中心溫度超過標準(台灣市場>7°C)'] },
+      { code: '2.1h', category: '溫度管理', title: 'TCS冷藏溫度符合標準-展示櫃(≤7°C)', subItems: ['糕點/冷藏展示櫃TCS產品中心溫度超過標準(台灣市場>7°C)'] },
+      { code: '2.1i', category: '溫度管理', title: 'TCS冷藏溫度符合標準-其他設備(≤7°C)', subItems: ['其他冷藏設備TCS產品中心溫度超過標準(台灣市場>7°C)'] },
+      { code: '2.1k', category: '溫度管理', title: 'TCS食品收貨溫度符合標準(≤7°C)', subItems: ['TCS食品收貨時中心溫度超過冷藏標準(台灣市場>7°C)'] },
       { code: '2.2a', category: '溫度管理', title: '冷藏設備不應超過規定的溫度範圍', subItems: ['前區(FOH)冰箱空氣溫度過高', '後區(BOH)冰箱溫度過高', '展示櫃冰箱溫度過高', '其他冰箱溫度過高'] },
       { code: '2.2b', category: '溫度管理', title: '應備妥功能正常的數字溫度計', subItems: ['沒有數字溫度計', '數字溫度計無法正常運作/不準確'] },
       { code: '2.2d', category: '溫度管理', title: '溫度紀錄應完整填寫-主要', subItems: ['缺少晚班冰箱/冷凍冰箱紀錄', '缺少早班冰箱/冷凍冰箱紀錄', '缺少冷藏展示櫃的中班溫度記錄', '缺少TCS冷藏食品收貨的溫度記錄', '未按規定紀錄矯正措施', '溫度日誌缺少一整天或一整週的紀錄', '提前完成溫度記錄'] },
@@ -6065,8 +6132,12 @@ ${recipesContext}
       { code: '2.3c', category: '溫度管理', title: '冰箱門墊圈應妥善維修', subItems: ['前區冰箱/冷凍冰箱沒有墊圈或墊圈損壞', '後區冰箱/冷凍冰箱沒有墊圈或墊圈損壞', '其他冷藏設備沒有墊圈或墊圈損壞'] },
       { code: '2.3d', category: '溫度管理', title: '冷藏設備通風良好-次要', subItems: ['後區冰箱/冷凍冰箱頂部存放的物品會阻擋通風口', '冷藏展示櫃中存放的物品會阻礙空氣流通', '展示櫃後方的外部散熱片有塊狀灰塵', '冰箱層架上鋪設了阻礙空氣流通的厚紙板'] },
 
-      // 【3. 病媒防治】
-      { code: '3.1a~d', category: '病媒防治', title: '無嚴重病媒出沒(依發現區域紀錄)', subItems: ['在食品櫃或糕點展示櫃內發現果蠅/家蠅/螞蟻', '在食物接觸表面發現果蠅/家蠅/螞蟻', '發現活老鼠、老鼠屍體、被啃咬的產品或包裝或鼠便', '在後區、前區或客席區發現蟑螂'] },
+      // 【3. 病媒防治 (17條，2027 3.1a~3.1e 各自獨立、3.3d 移至台灣不適用)】
+      { code: '3.1a', category: '病媒防治', title: '無果蠅出沒-重要(依發現區域紀錄)', subItems: ['在食品櫃或糕點展示櫃內發現果蠅', '在食物接觸表面發現果蠅'] },
+      { code: '3.1b', category: '病媒防治', title: '無家蠅出沒-重要(依發現區域紀錄)', subItems: ['在食品櫃或糕點展示櫃內發現家蠅', '在食物接觸表面發現家蠅'] },
+      { code: '3.1c', category: '病媒防治', title: '無鼠類出沒-重要', subItems: ['發現活老鼠', '發現老鼠屍體', '發現被啃咬的產品或包裝', '發現鼠便'] },
+      { code: '3.1d', category: '病媒防治', title: '無蟑螂出沒-重要', subItems: ['在後區發現蟑螂', '在前區發現蟑螂', '在客席區發現蟑螂'] },
+      { code: '3.1e', category: '病媒防治', title: '無螞蟻出沒-重要(依發現區域紀錄)', subItems: ['在食品櫃或糕點展示櫃內發現螞蟻', '在食物接觸表面發現螞蟻'] },
       { code: '3.2a', category: '病媒防治', title: '無果蠅出沒-主要(依發現區域紀錄)', subItems: ['在店內觀察到5隻以上果蠅，未在食物或食物接觸面上發現'] },
       { code: '3.2b', category: '病媒防治', title: '無家蠅出沒-主要(依發現區域紀錄)', subItems: ['在店內觀察到5隻以上家蠅，未在食物或食物接觸面上發現'] },
       { code: '3.2c', category: '病媒防治', title: '無螞蟻出沒-主要(依發現區域紀錄)', subItems: ['櫥櫃或檯面上/非食品或食品接觸表面發現螞蟻'] },
@@ -6075,20 +6146,23 @@ ${recipesContext}
       { code: '3.3a', category: '病媒防治', title: '無病媒出沒-次要', subItems: ['在店內觀察到少於5隻果蠅，未在食物或食物接觸面上發現', '在店內觀察到少於5隻家蠅，未在食物或食物接觸面上發現', '在捕蟲屋/捕捉裝置內發現蟲屍體'] },
       { code: '3.3b', category: '病媒防治', title: '預防病媒藏匿', subItems: ['配管設備沒有與牆壁或檯面密合(位置)', '櫃子/檯面沒有與牆壁/防濺板接縫密合(位置)', '櫃子/檯面水平面/接縫未密封(位置)', '不銹鋼/工作檯面下的木頭腐壞(位置)', '櫃子出現因水漬導致的碎裂及腐壞', '檯面嚴重磨損/破損/凹陷', '櫃子/工作檯面木頭裸露(位置)', '垃圾未按照規定丟棄', '建築物外部周圍或外部垃圾桶(間)周圍藏匿病媒'] },
       { code: '3.3c', category: '病媒防治', title: '地面/牆面/天花板保持乾淨與維護', subItems: ['前區/後區/洗手間牆面髒', '前區/後區/洗手間牆面磁磚破裂/缺失', '前區/後區木頭裸露', '前區/後區/洗手間牆面/天花板輕微損壞', '前區/後區/洗手間天花板/通風口髒或損壞', '水泥縫線破損(位置)', '地磚損壞/缺失/鬆動(位置)', '前區/後區地面/牆壁踢腳板/排水孔沒有保持乾淨', '洗手間地面/牆壁接縫/踢腳板/邊緣累積深色汙垢'] },
-      { code: '3.3d', category: '病媒防治', title: '應按規定安裝空氣簾(如適用)', subItems: ['車道型門市窗口沒有安裝空氣簾', '門口沒有安裝空氣簾(依據要求)'] },
       { code: '3.3e', category: '病媒防治', title: '空氣簾應開啟並正常運作', subItems: ['車道窗口的空氣簾未開啟或無法正常運作', '門口空氣簾未開啟或無法正常運作'] },
       { code: '3.3f', category: '病媒防治', title: '病媒防治紀錄', subItems: ['無病媒防治紀錄', '紀錄病媒防治日期(MM/DD)'] },
       { code: '3.3g', category: '病媒防治', title: '拖把櫃區域應妥善維護', subItems: ['拖把水槽髒汙', '拖把泡在汙水中', '沒有將拖把收好正確晾乾'] },
       { code: '3.3h', category: '病媒防治', title: '配管設備應妥善維護', subItems: ['前區/後區水槽漏水', '前區/後區洗手水槽漏水', '洗手間水槽/馬桶/小便池漏水', '洗碗機/三水槽或其他設備漏水', '水龍頭鬆動或損壞(位置)'] },
 
-      // 【4. 交叉汙染】
-      { code: '4.1a~d', category: '交叉汙染', title: '無重大環境危害事件-中止評估', subItems: ['無法在生物危害事件汙染處設置半徑7.7公尺封鎖區', '發現汙水逆流到門市內(位置)', '門市沒有飲用水或未遵照停水規定', '發生火災/洪災/其他自然災害'] },
-      { code: '4.1e', category: '交叉汙染', title: '備有可用洗手間與足溫熱水', subItems: ['夥伴沒有可正常使用的洗手間', '水槽熱水溫度低於38°C/100°F'] },
-      { code: '4.1f', category: '交叉汙染', title: '正確的洗碗與消毒程序', subItems: ['高溫洗碗機熱水消毒溫度不符規定(餐具表面達71°C)', '三水槽的消毒液濃度不符合規定', '手動消毒時沒有按照流程的正確順序'] },
-      { code: '4.1g', category: '交叉汙染', title: '消毒溶液濃度符合規定', subItems: ['沒有消毒溶液或一次性使用的消毒抹布', '季銨鹽消毒液濃度大於400ppm', '季銨鹽消毒液濃度小於150ppm', '氯消毒液濃度大於200ppm', '氯消毒液濃度小於50ppm'] },
-      { code: '4.1h', category: '交叉汙染', title: '食品或冰塊未受汙染', subItems: ['發現食品或冰塊遭到化學性汙染(描述)', '發現食品或冰塊遭到物理性汙染(描述)', '發現食品或冰塊遭到生物性汙染(描述)'] },
-      { code: '4.1i', category: '交叉汙染', title: '不販售未經核准的食物', subItems: ['販售未經核准的食物'] },
-      { code: '4.1j', category: '交叉汙染', title: 'TCS食品在有效期限內且正確標示', subItems: ['TCS食品超過製造商的有效期(請標明品名/位置)', 'TCS食品開封後夥伴未標示有效日期(請標明品名/位置)', 'TCS食材或預製食品超過夥伴標示的有效日期(請標明品名/位置)'] },
+      // 【4. 交叉汙染 (36條，2027 4.1a~4.1d獨立、4.1e/4.1f分拆、4.1g~4.1k順移)】
+      { code: '4.1a', category: '交叉汙染', title: '無生物危害汙染事件-中止評估', subItems: ['無法在生物危害事件汙染處設置半徑7.7公尺封鎖區'] },
+      { code: '4.1b', category: '交叉汙染', title: '無汙水逆流事件-中止評估', subItems: ['發現汙水逆流到門市內(位置)'] },
+      { code: '4.1c', category: '交叉汙染', title: '飲用水供應中斷-中止評估', subItems: ['門市沒有飲用水或未遵照停水規定'] },
+      { code: '4.1d', category: '交叉汙染', title: '無重大火災/洪災/其他自然災害-中止評估', subItems: ['發生火災/洪災/其他自然災害'] },
+      { code: '4.1e', category: '交叉汙染', title: '應提供可用的洗手間', subItems: ['夥伴沒有可正常使用的洗手間'] },
+      { code: '4.1f', category: '交叉汙染', title: '應提供熱水', subItems: ['水槽熱水溫度低於38°C/100°F'] },
+      { code: '4.1g', category: '交叉汙染', title: '正確的洗碗與消毒程序', subItems: ['高溫洗碗機熱水消毒溫度不符規定(餐具表面達71°C)', '三水槽的消毒液濃度不符合規定', '手動消毒時沒有按照流程的正確順序'] },
+      { code: '4.1h', category: '交叉汙染', title: '消毒溶液濃度符合規定', subItems: ['沒有消毒溶液或一次性使用的消毒抹布', '季銨鹽消毒液濃度大於400ppm', '季銨鹽消毒液濃度小於150ppm', '氯消毒液濃度大於200ppm', '氯消毒液濃度小於50ppm'] },
+      { code: '4.1i', category: '交叉汙染', title: '食品或冰塊未受汙染', subItems: ['發現食品或冰塊遭到化學性汙染(描述)', '發現食品或冰塊遭到物理性汙染(描述)', '發現食品或冰塊遭到生物性汙染(描述)'] },
+      { code: '4.1j', category: '交叉汙染', title: '不販售未經核准的食物', subItems: ['販售未經核准的食物'] },
+      { code: '4.1k', category: '交叉汙染', title: 'TCS食品在有效期限內且正確標示', subItems: ['TCS食品超過製造商的有效期(請標明品名/位置)', 'TCS食品開封後夥伴未標示有效日期(請標明品名/位置)', 'TCS食材或預製食品超過夥伴標示的有效日期(請標明品名/位置)'] },
       { code: '4.2a', category: '交叉汙染', title: '設備排水管應設有回流防護', subItems: ['設備排水管沒有適當的回流防護'] },
       { code: '4.2b', category: '交叉汙染', title: '食品應妥善存放', subItems: ['食品沒有妥善保存/蓋好', '食品存放在洗手間', '食品存放在地上'] },
       { code: '4.2c', category: '交叉汙染', title: '食品接觸產品應妥善存放', subItems: ['食品接觸產品存放在髒汙或食物噴濺處', '存放的食品接觸產品出現缺口/裂縫/生鏽或其他毀損', '存放在洗手間、地上、排水管/冷凝水滴水口下方或髒的表面', '玻璃、陶瓷、塑膠或任何易碎的小器具和餐具未安全儲存，有破損風險'] },
@@ -6116,13 +6190,16 @@ ${recipesContext}
       { code: '4.3j', category: '交叉汙染', title: '洗手間保持乾淨', subItems: ['扶手髒或扶手鬆動', '馬桶髒', '沒有衛生紙或衛生紙未裝進捲筒架', '嬰兒尿布台髒'] }
     ];
 
-    // 建立對應《表格.pdf》下半部的「法規及集團要求必檢項目」預設清單
+    // 向下相容別名
+    const fsa2026OfficialClauses = fsa2027OfficialClauses;
+
+    // 法規及集團要求必檢項目預設清單
     const createDefaultStatutoryChecklist = (city = '新北市') => [
       { key: 'handwash', category: '洗手六步驟', content: '1. 未使用指甲刷不列入FSA缺失，未依照星巴克標準洗手仍列入缺失\n2. 指甲刷乾淨無發霉(無指甲刷則不符合)', status: '符合' },
       { key: 'water_tower', category: '水塔管理', content: '3. 應張貼水塔公告(無加裝水塔:店長桌上方 / 有加裝水塔:水塔上)\n4. 室內水塔有無上鎖', status: '符合' },
       { key: 'return_area', category: '退貨管理', content: '5. 台北市門市(後區)設立報廢區及待退貨區\n6. 非台北市門市(後區)設立待退貨區', status: '符合' },
       { key: 'chemical_date', category: '化學品', content: '「分裝日：應標示分裝日之化學品皆有標示」\n多用途清潔劑 / KAY-5消毒劑 / 玻璃清潔劑 / 分裝洗手乳(如有)', status: '符合' },
-      { key: 'training_3hr', category: '教育訓練紀錄', content: '7. 食品從業人員教育訓練3小時(2026新進夥伴於報到120天內)', status: '符合' },
+      { key: 'training_3hr', category: '教育訓練紀錄', content: '7. 食品從業人員教育訓練3小時(含 2026 SUMMER1 食品安全課程紀錄)', status: '符合' },
       { key: 'daily_log', category: '工作日誌紀錄', content: '1. 氮氣鋼瓶支數  2. 發泡奶油用氮氣支數\n3. 化學品紀錄表  4. 軟水器投鹽', status: '符合' },
       { key: 'local_ntpc_1', category: '地方條例', content: '【新北市】明顯處張貼管理衛生人員貼紙 (管理衛生人員:店經理)', status: city === '新北市' ? '符合' : '不適用' },
       { key: 'local_ntpc_2', category: '地方條例', content: '【新北市】化學品紀錄表：多用途清潔劑', status: city === '新北市' ? '符合' : '不適用' },
@@ -6132,6 +6209,7 @@ ${recipesContext}
     ];
 
     const showFsaClauseLibrary = ref(false);
+    const showFsaGuide = ref(false);
     const fsaClauseSearch = ref('');
     const isAnalyzingFsa = ref(false);
     const fsaAuditReports = ref([]);
@@ -6177,8 +6255,8 @@ ${recipesContext}
 
     const filteredFsaClauses = computed(() => {
       const q = fsaClauseSearch.value.trim().toLowerCase();
-      if (!q) return fsa2026OfficialClauses;
-      return fsa2026OfficialClauses.filter(c =>
+      if (!q) return fsa2027OfficialClauses;
+      return fsa2027OfficialClauses.filter(c =>
         c.code.toLowerCase().includes(q) ||
         c.title.toLowerCase().includes(q) ||
         c.category.toLowerCase().includes(q) ||
@@ -6202,18 +6280,26 @@ ${recipesContext}
     };
 
     const resetFsaCurrentForm = () => {
-      if (confirm('確定要清空目前畫面上的檢查表內容，重新開始新的評核嗎？')) {
-        fsaForm.value = createInitialFsaForm();
-      }
+      fsaForm.value = createInitialFsaForm();
+      activeToastNotification.value = {
+        id: 'fsa_reset_' + Date.now(),
+        icon: '🔄',
+        title: 'FSA 表單已重置',
+        body: '已清空目前評核項目，可開始新一輪 2027 巡檢。',
+        targetTab: 'other'
+      };
+      setTimeout(() => {
+        if (activeToastNotification.value && activeToastNotification.value.id.startsWith('fsa_reset_')) {
+          activeToastNotification.value = null;
+        }
+      }, 2800);
     };
 
-    // 📍 一鍵在速記框插入【前區 FOH】或【後區 BOH】標籤
     const insertFsaZoneTag = (tagText) => {
       const curr = fsaForm.value.rawNotes || '';
       fsaForm.value.rawNotes = curr ? `${curr.trim()}\n${tagText}\n` : `${tagText}\n`;
     };
 
-    // 當手動切換表格左欄的前後區下拉選單時，同步更新右欄說明文字
     const syncZoneToFindingDesc = (vItem) => {
       if (!vItem || !vItem.zone) return;
       const cleanDesc = String(vItem.findingDesc || '').replace(/^📍\s*【(前區\s*FOH|後區\s*BOH|展示櫃\/RTD|客席\/洗手間|全店共通)】\s*/, '');
@@ -6230,7 +6316,7 @@ ${recipesContext}
       });
     };
 
-    // ==================== 🔍 FSA 條文嚴重度解析 (.1關注 / .2主要 / .3次要)、同條文集中合併與 X/X/X (0/2/5) 去重計分引擎 ====================
+    // ==================== 🔍 2027 FSA 條文嚴重度解析 (.1重要-5分 / .2主要-3分 / .3次要-1分) 與 100分制 S/A/B/C 計分引擎 ====================
     const getFsaClauseMeta = (vItem) => {
       const rawText = `${vItem?.clauseCode || ''} ${vItem?.missingItemTitle || ''}`.trim();
       const m = rawText.match(/([1-4])\.([1-3])([a-zA-Z~]*)/);
@@ -6239,6 +6325,8 @@ ${recipesContext}
           canonicalCode: '',
           sectionNum: 9,
           severityLevel: 4,
+          deductPoints: 0,
+          isStopAssessment: false,
           severityName: '未分類',
           badgeClass: 'bg-slate-200 text-slate-700 border-slate-300',
           subCode: 'z',
@@ -6246,33 +6334,27 @@ ${recipesContext}
         };
       }
       const sectionNum = parseInt(m[1], 10);
-      const severityLevel = parseInt(m[2], 10); // 1: 關注(.1), 2: 主要(.2), 3: 次要(.3)
-      let subCode = (m[3] || '').toLowerCase();
-      let canonicalCode = `${sectionNum}.${severityLevel}${subCode}`;
+      const severityLevel = parseInt(m[2], 10); // 1: 重要(.1 -5分), 2: 主要(.2 -3分), 3: 次要(.3 -1分)
+      const subCode = (m[3] || '').toLowerCase();
+      const canonicalCode = `${sectionNum}.${severityLevel}${subCode}`;
 
-      // 對齊官方合併條文代號 3.1a~d 與 4.1a~d
-      if (sectionNum === 3 && severityLevel === 1 && ['a', 'b', 'c', 'd', 'a~d'].includes(subCode)) {
-        canonicalCode = '3.1a~d';
-        subCode = 'a~d';
-      } else if (sectionNum === 4 && severityLevel === 1 && ['a', 'b', 'c', 'd', 'a~d'].includes(subCode)) {
-        canonicalCode = '4.1a~d';
-        subCode = 'a~d';
-      }
-
-      const foundClause = fsa2026OfficialClauses.find(c => c.code.toLowerCase() === canonicalCode.toLowerCase());
+      const foundClause = fsa2027OfficialClauses.find(c => c.code.toLowerCase() === canonicalCode.toLowerCase());
       const officialTitle = foundClause ? `${foundClause.code} ${foundClause.title}` : (vItem?.missingItemTitle || canonicalCode);
+      const isStopAssessment = ['4.1a', '4.1b', '4.1c', '4.1d', '4.1a~d'].includes(canonicalCode);
 
       const severityMap = {
-        1: { name: '關注 (.1)', badge: 'bg-rose-600 text-white border-rose-700 shadow-sm' },
-        2: { name: '主要 (.2)', badge: 'bg-amber-400 text-black border-amber-500 shadow-sm' },
-        3: { name: '次要 (.3)', badge: 'bg-sky-600 text-white border-sky-700 shadow-sm' }
+        1: { name: isStopAssessment ? '中止評估 (.1)' : '重要 (.1 / -5分)', deduct: 5, badge: 'bg-rose-600 text-white border-rose-700 shadow-sm' },
+        2: { name: '主要 (.2 / -3分)', deduct: 3, badge: 'bg-amber-400 text-black border-amber-500 shadow-sm' },
+        3: { name: '次要 (.3 / -1分)', deduct: 1, badge: 'bg-sky-600 text-white border-sky-700 shadow-sm' }
       };
-      const sevInfo = severityMap[severityLevel] || { name: '未分類', badge: 'bg-slate-200 text-slate-700 border-slate-300' };
+      const sevInfo = severityMap[severityLevel] || { name: '未分類', deduct: 0, badge: 'bg-slate-200 text-slate-700 border-slate-300' };
 
       return {
         canonicalCode: foundClause ? foundClause.code : canonicalCode,
         sectionNum,
         severityLevel,
+        deductPoints: sevInfo.deduct,
+        isStopAssessment,
         severityName: sevInfo.name,
         badgeClass: sevInfo.badge,
         subCode,
@@ -6280,7 +6362,7 @@ ${recipesContext}
       };
     };
 
-    // 🔗 將相同條文（例如多處違反 4.3g 或 1.2a）的缺失內容與行動方案集中合併於同一列，並依嚴重程度 (.1 ➔ .2 ➔ .3) 由嚴重到輕微排序
+    // 🔗 相同條文集中合併於同一列，並嚴格依嚴重度 (.1重要 ➔ .2主要 ➔ .3次要) 排序
     const consolidateAndSortViolationsArray = (rawViolations) => {
       if (!Array.isArray(rawViolations) || rawViolations.length === 0) return [];
 
@@ -6315,7 +6397,6 @@ ${recipesContext}
           group.zones.push(zoneStr);
         }
 
-        // 拆解並去重違反細項與現場狀況描述 (具冪等性，重複執行不會重複加上 1. 1.)
         const rawDesc = String(v.findingDesc || '').trim();
         rawDesc.split('\n').forEach(line => {
           let cleanLine = line.trim().replace(/^(\d+[\.\、\)]|\(\d+\)|[①-⑩]|•|-)\s*/, '').trim();
@@ -6328,7 +6409,6 @@ ${recipesContext}
           }
         });
 
-        // 拆解並去重改善與預防行動方案 (自動將同條文的立即改善與預防行動分別集中)
         const rawPlan = String(v.actionPlan || '').trim();
         let mode = 'other';
         rawPlan.split('\n').forEach(line => {
@@ -6394,7 +6474,6 @@ ${recipesContext}
       });
 
       const allToSort = [...mergedEntries, ...unclassifiedList];
-      // 嚴格依照嚴重程度由嚴重到輕微排序：.1 (關注=1) ➔ .2 (主要=2) ➔ .3 (次要=3) ➔ 未分類(4)，同級內依條文編號排序
       allToSort.sort((a, b) => {
         if (a.meta.severityLevel !== b.meta.severityLevel) {
           return a.meta.severityLevel - b.meta.severityLevel;
@@ -6408,26 +6487,24 @@ ${recipesContext}
       return allToSort.map(entry => entry.item);
     };
 
-    const consolidateAndSortCurrentFsa = (showToast = false) => {
-      const beforeCount = fsaForm.value.violations.length;
+    const consolidateAndSortCurrentFsa = () => {
       fsaForm.value.violations = consolidateAndSortViolationsArray(fsaForm.value.violations);
-      const afterCount = fsaForm.value.violations.length;
-      if (showToast) {
-        alert(`✅ 已完成相同條文集中合併與嚴重度排序 (.1關注 ➔ .2主要 ➔ .3次要)！\n合併前：${beforeCount} 列 ➔ 合併後：${afterCount} 個獨立條文項目。`);
-      }
     };
 
-    // 計算右上角 X/X/X 扣分統計與 0/2/5 通過判定（相同條文使用 Set 自動去重，違反多處仍只扣 1 次）
+    // 2027 100分制計分公式：100 - (5 × 重要 + 3 × 主要 + 1 × 次要)，同條文自動去重不重複扣分
+    // S級: 96-100 (合格) ｜ A級: 90-95 (合格) ｜ B級: 85-89 (合格) ｜ C級: <=84 (不合格，須啟動45天內複評)
     const getFsaScoreSummary = (repObj = null) => {
       const target = repObj || fsaForm.value;
       const list = Array.isArray(target?.violations) ? target.violations : [];
-      const uniqueCritical = new Set(); // .1 關注 (上限 0)
-      const uniqueMajor = new Set();    // .2 主要 (上限 2)
-      const uniqueMinor = new Set();    // .3 次要 (上限 5)
+      const uniqueCritical = new Set(); // .1 重要缺失 (每條扣 5 分)
+      const uniqueMajor = new Set();    // .2 主要缺失 (每條扣 3 分)
+      const uniqueMinor = new Set();    // .3 次要缺失 (每條扣 1 分)
+      let hasStopClause = false;
 
       list.forEach((v) => {
         const meta = getFsaClauseMeta(v);
         if (!meta.canonicalCode) return;
+        if (meta.isStopAssessment) hasStopClause = true;
         if (meta.severityLevel === 1) uniqueCritical.add(meta.canonicalCode);
         else if (meta.severityLevel === 2) uniqueMajor.add(meta.canonicalCode);
         else if (meta.severityLevel === 3) uniqueMinor.add(meta.canonicalCode);
@@ -6436,38 +6513,58 @@ ${recipesContext}
       const c1 = uniqueCritical.size;
       const c2 = uniqueMajor.size;
       const c3 = uniqueMinor.size;
+      const totalDeduct = (c1 * 5) + (c2 * 3) + (c3 * 1);
+      const score = Math.max(0, 100 - totalDeduct);
       const ratioStr = `${c1}/${c2}/${c3}`;
-      const isPass = (c1 === 0) && (c2 <= 2) && (c3 <= 5);
+
+      let grade = 'C';
+      let gradeBadgeClass = 'bg-rose-600 text-white';
+      if (hasStopClause || score <= 84) {
+        grade = 'C';
+        gradeBadgeClass = 'bg-rose-600 text-white';
+      } else if (score >= 96) {
+        grade = 'S';
+        gradeBadgeClass = 'bg-amber-400 text-black';
+      } else if (score >= 90) {
+        grade = 'A';
+        gradeBadgeClass = 'bg-emerald-500 text-white';
+      } else {
+        grade = 'B';
+        gradeBadgeClass = 'bg-sky-500 text-white';
+      }
+
+      const isPass = !hasStopClause && score >= 85;
+      const statusText = hasStopClause
+        ? '⛔ 中止評估 (不合格)'
+        : (isPass ? `✅ ${grade} 級合格` : '🚨 C 級不合格 (45天內複評)');
 
       return {
         c1,
         c2,
         c3,
+        totalDeduct,
+        score,
+        grade,
+        gradeBadgeClass,
+        hasStopClause,
         ratioStr,
         isPass,
-        statusText: isPass ? '✅ 通過' : '🚨 未通過'
+        statusText
       };
     };
-    
+
     const currentFsaScoreSummary = computed(() => getFsaScoreSummary(fsaForm.value));
     const consolidatedSortedFsaViolations = computed(() => consolidateAndSortViolationsArray(fsaForm.value.violations));
 
     const onSelectFsaClauseCode = (vItem, selectedCode) => {
       vItem.clauseCode = selectedCode;
-      const found = fsa2026OfficialClauses.find(c => c.code === selectedCode);
+      const found = fsa2027OfficialClauses.find(c => c.code === selectedCode);
       if (found) {
         vItem.missingItemTitle = `${found.code} ${found.title}`;
       }
-      // 若選擇的條文在列表中已有重複，自動集中合併並依嚴重度排序
-      const sameCount = fsaForm.value.violations.filter(v => getFsaClauseMeta(v).canonicalCode === selectedCode).length;
-      if (sameCount > 1) {
-        consolidateAndSortCurrentFsa(false);
-      } else {
-        fsaForm.value.violations = consolidateAndSortViolationsArray(fsaForm.value.violations);
-      }
+      fsaForm.value.violations = consolidateAndSortViolationsArray(fsaForm.value.violations);
     };
 
-    // 📸 支援一次選取 20~50 張照片的記憶體安全序列壓縮狀態
     const isUploadingFsaPhotos = ref(false);
     const fsaPhotoProgressText = ref('');
 
@@ -6526,7 +6623,7 @@ ${recipesContext}
       }
     };
 
-    // 核心：將手機口語缺失速記與 20~30+ 張照片分批對照《2026 FSA 標準條文》，自動集中合併相同條文並依嚴重程度 (.1 ➔ .2 ➔ .3) 排序
+    // 核心：對照《2027 FSA 官方 82 條文》進行 AI 辨識與行動計畫生成
     const analyzeFsaNotesToOfficialTable = async () => {
       const hasNotes = !!fsaForm.value.rawNotes.trim();
       const totalPhotos = fsaForm.value.photos.length;
@@ -6534,7 +6631,7 @@ ${recipesContext}
 
       isAnalyzingFsa.value = true;
       try {
-        const clausesPromptList = fsa2026OfficialClauses.map(c =>
+        const clausesPromptList = fsa2027OfficialClauses.map(c =>
           `【${c.code} ${c.title}】細項：${c.subItems.join('；')}`
         ).join('\n');
 
@@ -6559,43 +6656,32 @@ ${recipesContext}
             const endNum = Math.min((bIdx + 1) * BATCH_SIZE, totalPhotos);
             fsaPhotoProgressText.value = `正在核對第 ${bIdx + 1}/${photoBatches.length} 批照片 (第 ${startNum}~${endNum} 張)...`;
           } else {
-            fsaPhotoProgressText.value = '正在核對 2026 條文與生成行動方案...';
+            fsaPhotoProgressText.value = '正在核對 2027 條文與生成行動計畫...';
           }
 
           const notesSection = includeTextNotes
             ? fsaForm.value.rawNotes
             : (currentBatchPhotos.length > 0 ? `（請仔細針對本批第 ${bIdx * BATCH_SIZE + 1} 至 ${bIdx * BATCH_SIZE + currentBatchPhotos.length} 張現場照片，逐張辨識所有不符合之食安缺失）` : '');
 
-          const promptText = `你是一位資深的台灣星巴克 FSA (食品安全評核) 專員。
-請根據評核員在門市現場記錄的「口語缺失速記」與「附加照片」，嚴格對照以下官方《2026 食品安全評核 (Food Safety Assessment) 標準條文》，將每一項不符合事項轉換為《FY2026 食品安全衛生檢查紀錄表 (20260514版)》的正式表格內容：
+          const promptText = `你是一位資深的台灣星巴克 2027 FSA (食品安全評核) 專員。
+請根據評核員在門市現場記錄的「口語缺失速記」與「附加照片」，嚴格對照以下官方《2027 食品安全評核 (Food Safety Assessment) 標準條文》，轉換為正式的缺失項目、缺失說明與具體可執行的行動計畫：
 
 【評核員現場速記】：
 ${notesSection}
 
-【官方 2026 食品安全評核標準條文庫】：
+【官方 2027 食品安全評核標準條文庫 (重要！請特別留意 2027 新編號)】：
+- 溫度 >7°C 依設備拆分為 2.1b(吧台)、2.1c(RTD&E)、2.1d(後區)、2.1e(冷藏工作台)、2.1g(直立式冷藏冰箱)、2.1h(展示櫃)、2.1i(其他設備)、2.1k(收貨)。
+- 病媒重要缺失拆分為 3.1a(果蠅)、3.1b(家蠅)、3.1c(鼠類)、3.1d(蟑螂)、3.1e(螞蟻)。
+- 交叉汙染 4.1e(洗手間)、4.1f(熱水)、4.1g(洗碗消毒)、4.1h(消毒液濃度)、4.1i(食品/冰塊汙染)、4.1j(未核准食物)、4.1k(TCS效期與標示)。
 ${clausesPromptList}
 
 【法定與集團必檢項目對照 keys】：
-- handwash: 洗手六步驟 / 指甲刷乾淨無發霉
-- water_tower: 水塔公告 / 室內水塔上鎖
-- return_area: 後區設立報廢區及待退貨區
-- chemical_date: 化學品(多用途清潔劑/KAY-5消毒劑/玻璃清潔劑/分裝洗手乳)標示分裝日
-- training_3hr: 新進夥伴報到120天內完成食品從業人員教育訓練3小時
-- daily_log: 工作日誌紀錄(氮氣鋼瓶支數、發泡奶油用氮氣支數、化學品紀錄表、軟水器投鹽)
-- local_ntpc_1: 新北市管理衛生人員貼紙
-- local_ntpc_2: 新北市多用途清潔劑化學品紀錄表
-- local_ntpc_3: 新北市豬肉不含萊克多巴胺警語張貼於糕點櫃
-- local_ty: 桃園市桃食安心QR CODE
-- local_kh: 高雄市產品責任險QR CODE
+- handwash / water_tower / return_area / chemical_date / training_3hr / daily_log / local_ntpc_1 / local_ntpc_2 / local_ntpc_3 / local_ty / local_kh
 
-【前區 (FOH) 與後區 (BOH) 智慧判定與相同條文集中規則】：
-1. 若速記中有標註【前區 FOH】、【後區 BOH】、【糕點展示櫃/RTD】或【客席/洗手間】，請優先依該區塊標記判定每項缺失的發生區域 (zone)。
-2. 若未標註區域，請依星巴克門市設備位置自動推論：
-   - 吧台設備（濃縮機、蒸奶棒、蒸奶壺、BPR沖洗器、冰沙機、前區儲冰槽、工作台小冰箱、調理吧台）➔ 判定為 "前區 (FOH)"。
-   - 內場設備（三水槽、高溫洗碗機、製冰機盛水盤/儲冰槽、四門大冰箱、拖把槽、乾貨貨架、待退貨區、水塔、軟水器）➔ 判定為 "後區 (BOH)"。
-   - 糕點櫃、RTD&E自取櫃 ➔ 判定為 "展示櫃/RTD"。
-3. 請為每一項缺失選出最精確的條文編號 (clauseCode) 與「缺失項目名稱 (missingItemTitle，如『4.3g 其他設備保持乾淨』)」，並在 findingDesc 開頭加上區域標記與對應之【官方細項原文】，接著於 actionPlan 制定具體的「【立即改善】」與「【預防行動方案】」。
-4. 若有多項缺失屬於同一個條文編號（例如多個設備髒汙皆屬 4.3g），系統會將同條文的內容與行動方案集中合併，並依照 .1(關注) ➔ .2(主要) ➔ .3(次要) 由嚴重到輕微排序。
+【前區 (FOH) 與後區 (BOH) 智慧判定與行動計畫規範】：
+1. 依速記區塊或設備位置精準判定 zone（前區 (FOH) / 後區 (BOH) / 展示櫃/RTD / 客席/洗手間 / 全店共通）。
+2. clauseCode 務必使用上述 2027 官方條文編號，missingItemTitle 格式為「條文編號 名稱」（例如『4.1k TCS食品在有效期限內且正確標示』）。
+3. actionPlan 須包含「【立即改善】：」與「【預防行動方案】：」，並納入門市實務改善作法（例如：補貨前確保產品已冷藏、落實每次 CSR 與開店／打烊核對插卡、非操作設備或病媒問題立即報修叫修、每週 2 次清潔製冰機並以消毒白抹布檢查擋冰板、破損冰鏟立即更換、每日清潔吧檯下方地面與打烊前擦拭墊圈通風口）。
 
 請只輸出純 JSON 格式（不要加 markdown 符號）：
 {
@@ -6605,7 +6691,7 @@ ${clausesPromptList}
       "clauseCode": "4.2o",
       "missingItemTitle": "4.2o 抹布應正確存放",
       "findingDesc": "📍【前區 FOH】【使用中的抹布遺留在檯面上 / 抹布計時器未啟動】現場於前區吧台檯面發現遺留使用中抹布，且抹布計時器未啟動。",
-      "actionPlan": "【立即改善】：當場將抹布收回泡入標準濃度(150-400ppm)季銨鹽消毒水桶中，並立即啟動計時器。\n【預防行動方案】：值班經理於每班交接與轉班時檢核吧台抹布存放與計時器運作，並對當班夥伴進行隨手歸位宣導。"
+      "actionPlan": "【立即改善】：當場將抹布收回泡入標準濃度(150-400ppm)季銨鹽消毒水桶中，並立即啟動計時器。\n【預防行動方案】：值班經理於每班交接與每次 CSR 檢核吧台抹布存放與計時器運作，並對當班夥伴進行隨手歸位宣導。"
     }
   ],
   "failedStatutoryKeys": []
@@ -6633,7 +6719,6 @@ ${clausesPromptList}
           }
         }
 
-        // 自動將相同條文集中合併，並依嚴重程度 (.1關注 ➔ .2主要 ➔ .3次要) 排序！
         fsaForm.value.violations = consolidateAndSortViolationsArray([
           ...fsaForm.value.violations,
           ...rawAddedList
@@ -6642,9 +6727,21 @@ ${clausesPromptList}
         fsaForm.value.rawNotes = '';
         fsaForm.value.photos = [];
         const scoreInfo = getFsaScoreSummary(fsaForm.value);
-        alert(`🎉 AI 核對與同條文集中合併完成！\n📊 目前扣分總結 (關注/主要/次要)：${scoreInfo.ratioStr}\n${scoreInfo.statusText}`);
+        activeToastNotification.value = {
+          id: 'fsa_ai_' + Date.now(),
+          icon: scoreInfo.isPass ? '✅' : '🚨',
+          title: `2027 FSA 核對完成：${scoreInfo.score} 分（${scoreInfo.grade} 級）`,
+          body: `重要:${scoreInfo.c1} / 主要:${scoreInfo.c2} / 次要:${scoreInfo.c3} ｜ ${scoreInfo.statusText}`,
+          targetTab: 'other'
+        };
       } catch (err) {
-        alert('AI 條文核對失敗：' + err.message);
+        activeToastNotification.value = {
+          id: 'fsa_err_' + Date.now(),
+          icon: '❌',
+          title: 'AI 條文核對失敗',
+          body: err.message || '請稍後再試',
+          targetTab: 'other'
+        };
       } finally {
         isAnalyzingFsa.value = false;
         fsaPhotoProgressText.value = '';
@@ -6652,7 +6749,6 @@ ${clausesPromptList}
     };
 
     const saveCurrentFsaReportToCloud = async () => {
-      // 儲存前自動集中合併同條文並依嚴重程度排序
       fsaForm.value.violations = consolidateAndSortViolationsArray(fsaForm.value.violations);
       const f = fsaForm.value;
       const repId = f.id || ('fsa_rep_' + Date.now());
@@ -6665,6 +6761,9 @@ ${clausesPromptList}
         auditorName: f.auditorName || currentPartner.value?.name || 'FSA專員',
         dutyManagerName: f.dutyManagerName || '',
         city: f.city || '新北市',
+        scoreVersion: 'FY2027',
+        score: scoreInfo.score,
+        grade: scoreInfo.grade,
         scoreSummary: scoreInfo.ratioStr,
         violations: JSON.parse(JSON.stringify(f.violations || [])),
         statutoryChecklist: JSON.parse(JSON.stringify(f.statutoryChecklist || [])),
@@ -6672,7 +6771,13 @@ ${clausesPromptList}
       };
       if (db) await db.ref('sbux/fsa_reports/' + repId).set(payload);
       fsaForm.value.id = repId;
-      alert(`💾 已將本份《FY2026 食品安全衛生檢查紀錄表》儲存至雲端！\n扣分統計：${scoreInfo.ratioStr} (${scoreInfo.statusText})`);
+      activeToastNotification.value = {
+        id: 'fsa_save_' + Date.now(),
+        icon: '💾',
+        title: `已儲存 FY2027 FSA 紀錄（${scoreInfo.score}分 ${scoreInfo.grade}級）`,
+        body: `重要:${scoreInfo.c1} / 主要:${scoreInfo.c2} / 次要:${scoreInfo.c3} ｜ ${scoreInfo.statusText}`,
+        targetTab: 'other'
+      };
     };
 
     const loadSavedFsaReport = (rep, shouldScroll = true) => {
@@ -6697,25 +6802,25 @@ ${clausesPromptList}
     };
 
     const deleteFsaReport = async (id) => {
-      if (confirm('確定刪除此份已存檔的 FSA 檢查紀錄表？') && db) {
+      if (db) {
         await db.ref('sbux/fsa_reports/' + id).remove();
       }
     };
 
-    // 🖨️ 以 1:1 官方《FY2026 食品安全衛生檢查紀錄表 (20260514版)》格式直接生成跨平台高畫質 PDF (檔名：評核日期四碼+FSA.pdf)
+    // 🖨️ 匯出格式 1：《FY2027 食品安全衛生檢查紀錄表》PDF
     const triggerPrintFsaOfficialTable = async (repObj = null) => {
       printTargetMode.value = 'fsa';
       const rawDate = (repObj && repObj.auditDate) || fsaForm.value.auditDate || formatDateLocal(new Date());
       const mmdd = formatDateToMMDD(rawDate);
-      const fileName = `${mmdd}FSA.pdf`;
+      const fileName = `${mmdd}FSA檢查紀錄表.pdf`;
 
       await runPdfExportAnimation({
         icon: '🛡️',
-        title: '正在匯出 FY2026 FSA 官方檢查表 PDF',
+        title: '正在匯出 FY2027 FSA 檢查紀錄表 PDF',
         docName: fileName,
         steps: [
           '1. 彙整表頭資訊與現場缺失項目',
-          '2. 依嚴重度 (.1/.2/.3) 排序並計算 0/2/5 扣分',
+          '2. 依 2027 新制 (100分制) 排序並計算 S/A/B/C 等級',
           '3. 智慧分頁排版 A4 安全邊距官方檢查表',
           '4. 打包生成高解析 PDF 檔案並開始下載'
         ],
@@ -6732,34 +6837,65 @@ ${clausesPromptList}
       });
     };
 
-    // 📢 一鍵將本次 FSA 評核結果公布至首頁「門市公告欄」提醒全體夥伴
+    // 📝 匯出格式 2：《2027食品安全評核(FSA)行動計畫表》PDF（支援自動填入本次評核缺失，或匯出 100% 空白表）
+    const triggerPrintFsaActionPlan = async (repObj = null, forceBlank = false) => {
+      printTargetMode.value = 'fsa_action';
+      const rawDate = (repObj && repObj.auditDate) || fsaForm.value.auditDate || formatDateLocal(new Date());
+      const mmdd = formatDateToMMDD(rawDate);
+      const fileName = forceBlank ? '2027FSA空白行動計畫表.pdf' : `${mmdd}FSA行動計畫表.pdf`;
+
+      await runPdfExportAnimation({
+        icon: '📝',
+        title: forceBlank ? '正在匯出空白 2027 行動計畫表 PDF' : '正在匯出 2027 FSA 行動計畫表 PDF',
+        docName: fileName,
+        steps: [
+          forceBlank ? '1. 建立純空白官方表頭與簽核欄位' : '1. 彙整門市表頭與本次缺失行動計畫',
+          '2. 套用 2027 官方六欄簽核格式（含店長／區組長確認欄）',
+          '3. 智慧分頁補齊 A4 完整列高與框線',
+          '4. 打包生成高解析 PDF 檔案並開始下載'
+        ],
+        onBeforePrint: async () => {
+          if (!forceBlank) {
+            if (repObj && repObj !== fsaForm.value && repObj.storeId) {
+              loadSavedFsaReport(repObj, false);
+            } else {
+              fsaForm.value.violations = consolidateAndSortViolationsArray(fsaForm.value.violations);
+            }
+          }
+        },
+        onGeneratePdf: async () => {
+          return await generateFsaActionPlanPdfFile(fileName, forceBlank);
+        }
+      });
+    };
+
+    // 📢 一鍵將本次 FY2027 FSA 評核結果公布至首頁「門市公告欄」
     const publishFsaToStoreBulletin = async (repObj = null) => {
       const rawTarget = (repObj && repObj.storeId) ? repObj : fsaForm.value;
       const sortedViolations = consolidateAndSortViolationsArray(rawTarget.violations || []);
       const scoreInfo = getFsaScoreSummary({ ...rawTarget, violations: sortedViolations });
 
-      if (sortedViolations.length === 0) {
-        if (!confirm('目前表單中無缺失項目，確定仍要發布「全數符合 (0/0/0)」公告至首頁嗎？')) return;
-      }
       const id = 'bul_fsa_' + Date.now();
-      const title = `🛡️ 【FSA 食安評核結果】${rawTarget.auditDate || ''} ｜ 扣分總結：${scoreInfo.ratioStr} (${scoreInfo.isPass ? '通過' : '未通過'})`;
+      const title = `🛡️ 【FY2027 FSA 食安評核】${rawTarget.auditDate || ''} ｜ ${scoreInfo.score}分 (${scoreInfo.grade}級 · ${scoreInfo.isPass ? '合格' : '不合格'})`;
       const contentLines = [
         `門市：${rawTarget.storeName || '永和永安'} (${rawTarget.storeId || '011218'}) ｜ 評核員：${rawTarget.auditorName || '-'} ｜ 當班值班：${rawTarget.dutyManagerName || '-'}`,
-        `📊 扣分統計 (關注.1 / 主要.2 / 次要.3)：${scoreInfo.ratioStr} (通過標準上限 0/2/5) ➔ ${scoreInfo.statusText}`
+        `📊 2027 評核得分：${scoreInfo.score} 分（${scoreInfo.grade} 級）➔ ${scoreInfo.statusText}`,
+        `📌 扣分明細：重要(-5) ${scoreInfo.c1} 條 ／ 主要(-3) ${scoreInfo.c2} 條 ／ 次要(-1) ${scoreInfo.c3} 條`,
+        `⏱️ 改善時程提醒：D+1 完成行動計畫與叫修 ➔ D+6 SM 確認簽名並公布食安板 ➔ D+13 DM 確認簽名`
       ];
 
       if (sortedViolations.length > 0) {
-        contentLines.push(`⚠️ 本次評核依嚴重度排序共計 ${sortedViolations.length} 個條文項目需改善：`);
+        contentLines.push(`\n⚠️ 本次評核依嚴重度排序共計 ${sortedViolations.length} 個條文項目需改善：`);
         sortedViolations.forEach((v, i) => {
           const meta = getFsaClauseMeta(v);
           contentLines.push(`\n${i + 1}. 【${meta.severityName}】【${v.missingItemTitle || v.clauseCode}】`);
           contentLines.push(`▸ 缺失說明：\n${v.findingDesc}`);
           if (v.actionPlan) {
-            contentLines.push(`▸ 行動方案：\n${v.actionPlan}`);
+            contentLines.push(`▸ 行動計畫：\n${v.actionPlan}`);
           }
         });
       } else {
-        contentLines.push(`🎉 本次門市食安評核各項標準均符合規範 (0/0/0)，感謝夥伴共同維護門市食品安全！`);
+        contentLines.push(`\n🎉 本次門市食安評核榮獲 100 分 S 級，全數符合規範，感謝夥伴共同維護門市食品安全！`);
       }
 
       const failedStat = (rawTarget.statutoryChecklist || []).filter(c => c.status === '不符合');
@@ -6775,7 +6911,13 @@ ${clausesPromptList}
           dateStr: `${new Date().getMonth() + 1}/${new Date().getDate()}`,
           timestamp: Date.now()
         });
-        alert('📢 已依嚴重度排序並集中相同條文，成功發布至首頁「📌 門市公告欄」！');
+        activeToastNotification.value = {
+          id: 'fsa_bul_' + Date.now(),
+          icon: '📢',
+          title: '已公布至首頁公告欄',
+          body: `${scoreInfo.score} 分（${scoreInfo.grade} 級）評核結果與改善計畫已同步發布！`,
+          targetTab: 'home'
+        };
       }
     };
 
@@ -6784,22 +6926,23 @@ ${clausesPromptList}
       const sortedViolations = consolidateAndSortViolationsArray(f.violations || []);
       const scoreInfo = getFsaScoreSummary({ ...f, violations: sortedViolations });
       const lines = [
-        `【FY2026 食品安全衛生檢查紀錄表 (含法規及集團要求) 20260514版】`,
-        `📊 缺失扣分總結 (關注.1 / 主要.2 / 次要.3)：${scoreInfo.ratioStr} (通過上限 0/2/5 ｜ ${scoreInfo.statusText})`,
+        `【FY2027 食品安全衛生檢查紀錄表 (2027 100分制)】`,
+        `📊 評核得分：${scoreInfo.score} 分（${scoreInfo.grade} 級）｜ ${scoreInfo.statusText}`,
+        `📌 扣分明細：重要(-5) ${scoreInfo.c1} ／ 主要(-3) ${scoreInfo.c2} ／ 次要(-1) ${scoreInfo.c3}（公式：100 - (5×${scoreInfo.c1} + 3×${scoreInfo.c2} + 1×${scoreInfo.c3})）`,
         `門市店號：${f.storeId || '-'} ｜ 門市名稱：${f.storeName || '-'} ｜ 檢查日期：${f.auditDate || '-'}`,
         `評核員姓名：${f.auditorName || '-'} ｜ 值班經理姓名：${f.dutyManagerName || '-'}`,
         `================================================`,
-        `一、【FSA 缺失項目與行動方案 (依嚴重程度 .1關注 ➔ .2主要 ➔ .3次要 排序，同條文集中顯示)】`
+        `一、【2027 FSA 缺失項目與行動計畫 (依 .1重要 ➔ .2主要 ➔ .3次要 排序，同條文集中顯示)】`
       ];
 
       if (sortedViolations.length === 0) {
-        lines.push(`（本次評核無 FSA 條文缺失項目，扣分總結 0/0/0）`);
+        lines.push(`（本次評核無 FSA 條文缺失項目，100 分 S 級合格）`);
       } else {
         sortedViolations.forEach((v, i) => {
           const meta = getFsaClauseMeta(v);
           lines.push(`${i + 1}. 【${meta.severityName}】缺失項目：${v.missingItemTitle || v.clauseCode} (${v.zone || '全店'})`);
           lines.push(`   缺失說明：\n   ${String(v.findingDesc || '').replace(/\n/g, '\n   ')}`);
-          lines.push(`   行動方案：\n   ${String(v.actionPlan || '').replace(/\n/g, '\n   ')}`);
+          lines.push(`   行動計畫：\n   ${String(v.actionPlan || '').replace(/\n/g, '\n   ')}`);
           lines.push(`------------------------------------------------`);
         });
       }
@@ -6814,7 +6957,13 @@ ${clausesPromptList}
       const fullText = lines.join('\n');
       if (navigator.clipboard) {
         navigator.clipboard.writeText(fullText).then(() => {
-          alert(`📋 已將完整《FY2026 食品安全衛生檢查紀錄表》複製到剪貼簿！\n右上角扣分總結：${scoreInfo.ratioStr}`);
+          activeToastNotification.value = {
+            id: 'fsa_copy_' + Date.now(),
+            icon: '📋',
+            title: '已複製 2027 FSA 紀錄表文字',
+            body: `得分：${scoreInfo.score} 分（${scoreInfo.grade} 級 · ${scoreInfo.ratioStr}）`,
+            targetTab: 'other'
+          };
         });
       }
     };
@@ -10794,7 +10943,7 @@ ${beansContext}
       setTimeout(() => { document.title = prevTitle; }, 1000);
     };
 
-    // 2. 生成「FY2026 食品安全衛生檢查紀錄表」智慧不切行跨頁 A4 PDF (四周 10mm 安全邊距 + 每頁獨立完整框線與表頭)
+    // 2. 生成「FY2027 食品安全衛生檢查紀錄表 (100分制 S/A/B/C)」智慧不切行跨頁 A4 PDF
     const generateFsaOfficialPdfFile = async (fileName) => {
       if (!window.html2canvas || !window.jspdf || !window.jspdf.jsPDF) {
         const prevTitle = document.title;
@@ -10812,24 +10961,23 @@ ${beansContext}
       const PAGE_WIDTH_PX = 794;
       const INNER_PAD_PX = 12;
       const CONTENT_W_PX = PAGE_WIDTH_PX - INNER_PAD_PX * 2;
-      // 對應 A4 (190mm x 272mm 可用高度) 的安全像素上限，預留頁尾頁碼空間
       const MAX_PAGE_HEIGHT_PX = 1060;
 
       const headerBlockHtml = `
         <div style="margin-bottom:8px;">
           <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:4px;">
-            <div style="font-size:11px;font-weight:700;color:#000;">(20260514版)</div>
+            <div style="font-size:11px;font-weight:700;color:#000;">(FY2027 100分制)</div>
             <div style="border:2px solid #000;padding:4px 10px;background:#f8fafc;text-align:right;line-height:1.35;">
-              <div style="font-size:11.5px;font-weight:900;color:#000;">
-                缺失扣分總結 (關注.1 / 主要.2 / 次要.3)：<span style="font-family:monospace;font-size:14px;text-decoration:underline;">${escapePdfHtml(score.ratioStr)}</span>
+              <div style="font-size:12px;font-weight:900;color:#000;">
+                評核得分：<span style="font-family:monospace;font-size:15px;text-decoration:underline;">${score.score} 分（${escapePdfHtml(score.grade)} 級）</span> ｜ <b>${escapePdfHtml(score.statusText)}</b>
               </div>
               <div style="font-size:10px;font-weight:700;color:#1e293b;">
-                通過稽核上限：0/2/5 (同條文不重複扣分) ｜ 判定：<b>${escapePdfHtml(score.statusText)}</b>
+                扣分明細 (重要-5 / 主要-3 / 次要-1)：<b>${escapePdfHtml(score.ratioStr)}</b> ｜ S(96-100) A(90-95) B(85-89) 合格；C(≤84) 不合格
               </div>
             </div>
           </div>
           <div style="text-align:center;font-size:18px;font-weight:900;letter-spacing:1px;border-top:2px solid #000;border-left:2px solid #000;border-right:2px solid #000;padding:7px 4px;background:#f1f5f9;color:#000;">
-            FY2026 食品安全衛生檢查紀錄表(含法規及集團要求)
+            FY2027 食品安全衛生檢查紀錄表(含法規及集團要求)
           </div>
           <table style="width:100%;border-collapse:collapse;table-layout:fixed;border:2px solid #000;font-size:11.5px;font-weight:700;color:#000;">
             <tbody>
@@ -10841,7 +10989,7 @@ ${beansContext}
               <tr>
                 <td style="border:1px solid #000;padding:5px 8px;">評核員姓名：${escapePdfHtml(f.auditorName || '')}</td>
                 <td style="border:1px solid #000;padding:5px 8px;">值班經理姓名：${escapePdfHtml(f.dutyManagerName || '')}</td>
-                <td style="border:1px solid #000;padding:5px 8px;font-family:monospace;">扣分總計(關注/主要/次要)：${escapePdfHtml(score.ratioStr)}</td>
+                <td style="border:1px solid #000;padding:5px 8px;font-family:monospace;">得分/級別：${score.score}分 (${escapePdfHtml(score.grade)}級 · ${escapePdfHtml(score.ratioStr)})</td>
               </tr>
             </tbody>
           </table>
@@ -10852,7 +11000,7 @@ ${beansContext}
         <thead>
           <tr style="background:#f1f5f9;">
             <th style="border:1px solid #000;padding:7px 8px;width:30%;font-size:15.5px;font-weight:900;text-align:center;color:#000;">缺失項目 (依嚴重度排序)</th>
-            <th style="border:1px solid #000;padding:7px 8px;width:70%;font-size:15.5px;font-weight:900;text-align:center;color:#000;">缺失說明 (違反細項、現場狀況與行動方案)</th>
+            <th style="border:1px solid #000;padding:7px 8px;width:70%;font-size:15.5px;font-weight:900;text-align:center;color:#000;">缺失說明 (違反細項、現場狀況與行動計畫)</th>
           </tr>
         </thead>
       `;
@@ -10887,7 +11035,6 @@ ${beansContext}
         `;
       });
 
-      // 若缺失項目很少，補齊空白列維持官方表單視覺完整度
       const blankCount = Math.max(0, 4 - violRowHtmlList.length);
       for (let b = 0; b < blankCount; b++) {
         violRowHtmlList.push(`<tr style="height:34px;"><td style="border:1px solid #000;">&nbsp;</td><td style="border:1px solid #000;">&nbsp;</td></tr>`);
@@ -10901,7 +11048,6 @@ ${beansContext}
         </tr>
       `);
 
-      // 建立離屏量測容器，精確量測每一列高度並依安全高度智慧分頁（絕不切斷任何一列文字或邊框）
       const measureBox = document.createElement('div');
       measureBox.style.position = 'fixed';
       measureBox.style.left = '-99999px';
@@ -10915,13 +11061,11 @@ ${beansContext}
         measureBox.innerHTML = htmlStr;
         return measureBox.offsetHeight || 40;
       };
-
       const measureTableRow = (theadHtml, rowHtml) => {
         measureBox.innerHTML = `<table style="width:100%;border-collapse:collapse;table-layout:fixed;border:2px solid #000;">${theadHtml}<tbody>${rowHtml}</tbody></table>`;
         const tr = measureBox.querySelector('tbody tr');
         return tr ? tr.getBoundingClientRect().height : 40;
       };
-
       const measureTableHead = (theadHtml) => {
         measureBox.innerHTML = `<table style="width:100%;border-collapse:collapse;table-layout:fixed;border:2px solid #000;">${theadHtml}</table>`;
         return measureBox.offsetHeight || 34;
@@ -10930,37 +11074,30 @@ ${beansContext}
       const headerH = measureBlock(headerBlockHtml);
       const violHeadH = measureTableHead(violTheadHtml);
       const statHeadH = measureTableHead(statTheadHtml);
-
       const violHeights = violRowHtmlList.map(r => measureTableRow(violTheadHtml, r));
       const statHeights = statRowHtmlList.map(r => measureTableRow(statTheadHtml, r));
       document.body.removeChild(measureBox);
 
-      // 依量測結果分配每一頁的區塊清單
       const pagesData = [];
       let currPage = { hasHeader: true, violRows: [], statRows: [] };
       let currH = headerH;
-
       const pushNewPage = () => {
         pagesData.push(currPage);
         currPage = { hasHeader: false, violRows: [], statRows: [] };
         currH = 0;
       };
 
-      // 放入缺失項目列
       violRowHtmlList.forEach((rowHtml, idx) => {
         const rh = violHeights[idx];
         const needHead = currPage.violRows.length === 0 ? violHeadH : 0;
-        if (currH + needHead + rh > MAX_PAGE_HEIGHT_PX && (currPage.violRows.length > 0 || currPage.hasHeader)) {
-          if (currPage.violRows.length > 0) {
-            pushNewPage();
-          }
+        if (currH + needHead + rh > MAX_PAGE_HEIGHT_PX && currPage.violRows.length > 0) {
+          pushNewPage();
         }
         if (currPage.violRows.length === 0) currH += violHeadH;
         currPage.violRows.push(rowHtml);
         currH += rh;
       });
 
-      // 放入法規及集團必檢項目列
       if (statRowHtmlList.length > 0) {
         const gapH = currPage.violRows.length > 0 ? 12 : 0;
         const firstStatH = statHeights[0] || 40;
@@ -10969,7 +11106,6 @@ ${beansContext}
         } else {
           currH += gapH;
         }
-
         statRowHtmlList.forEach((rowHtml, idx) => {
           const rh = statHeights[idx];
           const needHead = currPage.statRows.length === 0 ? statHeadH : 0;
@@ -10986,14 +11122,13 @@ ${beansContext}
         pagesData.push(currPage);
       }
 
-      // 逐頁渲染成高解析 Canvas 並寫入 jsPDF (每頁固定 10mm 安全邊距)
       const { jsPDF } = window.jspdf;
       const pdf = new jsPDF('p', 'mm', 'a4');
-      const pageW = pdf.internal.pageSize.getWidth();  // 210mm
-      const pageH = pdf.internal.pageSize.getHeight(); // 297mm
+      const pageW = pdf.internal.pageSize.getWidth();
+      const pageH = pdf.internal.pageSize.getHeight();
       const margin = 10;
-      const maxW = pageW - margin * 2; // 190mm
-      const maxH = pageH - margin * 2; // 277mm
+      const maxW = pageW - margin * 2;
+      const maxH = pageH - margin * 2;
 
       const renderStage = document.createElement('div');
       renderStage.style.position = 'fixed';
@@ -11011,34 +11146,17 @@ ${beansContext}
         for (let pIdx = 0; pIdx < pagesData.length; pIdx++) {
           const p = pagesData[pIdx];
           let pageHtml = '';
-          if (p.hasHeader) {
-            pageHtml += headerBlockHtml;
-          }
+          if (p.hasHeader) pageHtml += headerBlockHtml;
           if (p.violRows.length > 0) {
-            pageHtml += `
-              <table style="width:100%;border-collapse:collapse;table-layout:fixed;border:2px solid #000;margin-bottom:${p.statRows.length > 0 ? '10px' : '0'};">
-                ${violTheadHtml}
-                <tbody>${p.violRows.join('')}</tbody>
-              </table>
-            `;
+            pageHtml += `<table style="width:100%;border-collapse:collapse;table-layout:fixed;border:2px solid #000;margin-bottom:${p.statRows.length > 0 ? '10px' : '0'};">${violTheadHtml}<tbody>${p.violRows.join('')}</tbody></table>`;
           }
           if (p.statRows.length > 0) {
-            pageHtml += `
-              <table style="width:100%;border-collapse:collapse;table-layout:fixed;border:2px solid #000;">
-                ${statTheadHtml}
-                <tbody>${p.statRows.join('')}</tbody>
-              </table>
-            `;
+            pageHtml += `<table style="width:100%;border-collapse:collapse;table-layout:fixed;border:2px solid #000;">${statTheadHtml}<tbody>${p.statRows.join('')}</tbody></table>`;
           }
-          pageHtml += `
-            <div style="margin-top:8px;text-align:right;font-size:14px;font-weight:700;color:#475569;">
-              FY2026 食品安全衛生檢查紀錄表 ｜ 第 ${pIdx + 1} 頁 / 共 ${pagesData.length} 頁
-            </div>
-          `;
+          pageHtml += `<div style="margin-top:8px;text-align:right;font-size:14px;font-weight:700;color:#475569;">FY2027 食品安全衛生檢查紀錄表 ｜ 第 ${pIdx + 1} 頁 / 共 ${pagesData.length} 頁</div>`;
 
           renderStage.innerHTML = pageHtml;
           const canvas = await createOffscreenPdfCanvas(renderStage);
-
           if (pIdx > 0) pdf.addPage();
           let drawW = maxW;
           let drawH = (canvas.height * drawW) / canvas.width;
@@ -11047,8 +11165,194 @@ ${beansContext}
             drawW = (canvas.width * drawH) / canvas.height;
           }
           const offsetX = (pageW - drawW) / 2;
-          const imgData = canvas.toDataURL('image/jpeg', 0.94);
-          pdf.addImage(imgData, 'JPEG', offsetX, margin, drawW, drawH);
+          pdf.addImage(canvas.toDataURL('image/jpeg', 0.94), 'JPEG', offsetX, margin, drawW, drawH);
+        }
+        return deliverGeneratedPdf(pdf, fileName);
+      } finally {
+        document.body.removeChild(renderStage);
+      }
+    };
+
+    // 3. 新增格式：生成 1:1 官方《2027食品安全評核(FSA)行動計畫表》跨頁 A4 PDF（支援填入模式與 100% 空白表模式）
+    const generateFsaActionPlanPdfFile = async (fileName, forceBlank = false) => {
+      if (!window.html2canvas || !window.jspdf || !window.jspdf.jsPDF) {
+        const prevTitle = document.title;
+        document.title = fileName.replace(/\.pdf$/i, '');
+        window.print();
+        setTimeout(() => { document.title = prevTitle; }, 1000);
+        return;
+      }
+
+      const f = fsaForm.value;
+      const violations = forceBlank ? [] : (consolidatedSortedFsaViolations.value || []);
+      const storeIdText = forceBlank ? '' : escapePdfHtml(f.storeId || '');
+      const storeNameText = forceBlank ? '' : escapePdfHtml(f.storeName || '');
+      const auditDateText = forceBlank ? '' : escapePdfHtml(f.auditDate || '');
+      const auditorText = forceBlank ? '' : escapePdfHtml(f.auditorName || '');
+      const dutyMgrText = forceBlank ? '' : escapePdfHtml(f.dutyManagerName || '');
+
+      const PAGE_WIDTH_PX = 794;
+      const INNER_PAD_PX = 14;
+      const CONTENT_W_PX = PAGE_WIDTH_PX - INNER_PAD_PX * 2;
+      const MAX_PAGE_HEIGHT_PX = 1055;
+
+      // 1:1 還原官方《2027食品安全評核(FSA)行動計畫表》頂部標題與兩欄表頭區
+      const headerBlockHtml = `
+        <div>
+          <div style="border:2px solid #000;border-bottom:none;padding:12px 14px;display:flex;align-items:center;justify-content:center;position:relative;background:#ffffff;">
+            <div style="font-size:20px;font-weight:900;letter-spacing:1.2px;color:#000;text-align:center;">
+              2027食品安全評核(FSA)行動計畫表
+            </div>
+          </div>
+          <table style="width:100%;border-collapse:collapse;table-layout:fixed;border:2px solid #000;border-bottom:none;font-size:13.5px;font-weight:700;color:#000;">
+            <tbody>
+              <tr>
+                <td style="border:1px solid #000;padding:7px 10px;width:52%;text-align:left;">門市店號：<span style="font-family:monospace;font-weight:800;">${storeIdText}</span></td>
+                <td style="border:1px solid #000;padding:7px 10px;width:48%;text-align:left;">檢查日期：<span style="font-family:monospace;font-weight:800;">${auditDateText}</span></td>
+              </tr>
+              <tr>
+                <td style="border:1px solid #000;padding:7px 10px;text-align:left;vertical-align:top;" rowspan="2">門市名稱：<span style="font-weight:800;">${storeNameText}</span></td>
+                <td style="border:1px solid #000;padding:7px 10px;text-align:left;">評核員姓名：<span style="font-weight:800;">${auditorText}</span></td>
+              </tr>
+              <tr>
+                <td style="border:1px solid #000;padding:7px 10px;text-align:left;">值班經理姓名：<span style="font-weight:800;">${dutyMgrText}</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      // 1:1 還原官方六欄表頭：缺失項目 | 行動計畫 | 執行夥伴 | 完成日期 | 店長確認/日期 | 區組長確認/日期
+      const actionTheadHtml = `
+        <thead>
+          <tr style="background:#f8fafc;">
+            <th style="border:1px solid #000;padding:8px 6px;width:18%;font-size:13px;font-weight:900;text-align:center;color:#000;">缺失項目</th>
+            <th style="border:1px solid #000;padding:8px 6px;width:42%;font-size:13px;font-weight:900;text-align:center;color:#000;">行動計畫</th>
+            <th style="border:1px solid #000;padding:8px 4px;width:10%;font-size:12.5px;font-weight:900;text-align:center;color:#000;">執行夥伴</th>
+            <th style="border:1px solid #000;padding:8px 4px;width:10%;font-size:12.5px;font-weight:900;text-align:center;color:#000;">完成日期</th>
+            <th style="border:1px solid #000;padding:6px 4px;width:10%;font-size:12px;font-weight:900;text-align:center;line-height:1.25;color:#000;">店長確認/<br>日期</th>
+            <th style="border:1px solid #000;padding:6px 4px;width:10%;font-size:12px;font-weight:900;text-align:center;line-height:1.25;color:#000;">區組長確認/<br>日期</th>
+          </tr>
+        </thead>
+      `;
+
+      const actionRowHtmlList = violations.map(v => {
+        const titleStr = escapePdfHtml(v.missingItemTitle || v.clauseCode || '');
+        const planStr = escapePdfHtml(v.actionPlan || '').replace(/\n/g, '<br>');
+        return `
+          <tr>
+            <td style="border:1px solid #000;padding:7px 6px;vertical-align:top;text-align:left;font-size:12.5px;font-weight:800;line-height:1.38;word-break:break-word;color:#000;">${titleStr}</td>
+            <td style="border:1px solid #000;padding:7px 8px;vertical-align:top;text-align:left;font-size:12.5px;font-weight:500;line-height:1.42;word-break:break-word;color:#000;">${planStr}</td>
+            <td style="border:1px solid #000;padding:6px 4px;">&nbsp;</td>
+            <td style="border:1px solid #000;padding:6px 4px;">&nbsp;</td>
+            <td style="border:1px solid #000;padding:6px 4px;">&nbsp;</td>
+            <td style="border:1px solid #000;padding:6px 4px;">&nbsp;</td>
+          </tr>
+        `;
+      });
+
+      const blankRowHtml = `
+        <tr style="height:44px;">
+          <td style="border:1px solid #000;">&nbsp;</td>
+          <td style="border:1px solid #000;">&nbsp;</td>
+          <td style="border:1px solid #000;">&nbsp;</td>
+          <td style="border:1px solid #000;">&nbsp;</td>
+          <td style="border:1px solid #000;">&nbsp;</td>
+          <td style="border:1px solid #000;">&nbsp;</td>
+        </tr>
+      `;
+
+      const measureBox = document.createElement('div');
+      measureBox.style.position = 'fixed';
+      measureBox.style.left = '-99999px';
+      measureBox.style.top = '0';
+      measureBox.style.width = `${CONTENT_W_PX}px`;
+      measureBox.style.background = '#ffffff';
+      measureBox.style.fontFamily = '-apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif';
+      document.body.appendChild(measureBox);
+
+      const measureBlock = (htmlStr) => {
+        measureBox.innerHTML = htmlStr;
+        return measureBox.offsetHeight || 40;
+      };
+      const measureRow = (rowHtml) => {
+        measureBox.innerHTML = `<table style="width:100%;border-collapse:collapse;table-layout:fixed;border:2px solid #000;">${actionTheadHtml}<tbody>${rowHtml}</tbody></table>`;
+        const tr = measureBox.querySelector('tbody tr');
+        return tr ? tr.getBoundingClientRect().height : 44;
+      };
+
+      const headerH = measureBlock(headerBlockHtml);
+      const headRowH = measureBlock(`<table style="width:100%;border-collapse:collapse;table-layout:fixed;border:2px solid #000;">${actionTheadHtml}</table>`);
+      const rowHeights = actionRowHtmlList.map(r => measureRow(r));
+      document.body.removeChild(measureBox);
+
+      // 分頁並自動以空白列補滿最後一頁至標準 A4 表格視覺高度
+      const pagesData = [];
+      let currPage = { hasHeader: true, rows: [], currH: headerH + headRowH };
+
+      actionRowHtmlList.forEach((rowHtml, idx) => {
+        const rh = rowHeights[idx];
+        if (currPage.currH + rh > MAX_PAGE_HEIGHT_PX && currPage.rows.length > 0) {
+          pagesData.push(currPage);
+          currPage = { hasHeader: false, rows: [], currH: headRowH };
+        }
+        currPage.rows.push(rowHtml);
+        currPage.currH += rh;
+      });
+
+      // 補齊空白列，讓表單呈現與紙本官方表相同的滿版格線（每頁補至接近 MAX_PAGE_HEIGHT_PX）
+      while (currPage.currH + 44 <= MAX_PAGE_HEIGHT_PX) {
+        currPage.rows.push(blankRowHtml);
+        currPage.currH += 44;
+      }
+      pagesData.push(currPage);
+
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF('p', 'mm', 'a4');
+      const pageW = pdf.internal.pageSize.getWidth();
+      const pageH = pdf.internal.pageSize.getHeight();
+      const margin = 10;
+      const maxW = pageW - margin * 2;
+      const maxH = pageH - margin * 2;
+
+      const renderStage = document.createElement('div');
+      renderStage.style.position = 'fixed';
+      renderStage.style.left = '-99999px';
+      renderStage.style.top = '0';
+      renderStage.style.width = `${PAGE_WIDTH_PX}px`;
+      renderStage.style.padding = `${INNER_PAD_PX}px`;
+      renderStage.style.background = '#ffffff';
+      renderStage.style.color = '#000000';
+      renderStage.style.boxSizing = 'border-box';
+      renderStage.style.fontFamily = '-apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif';
+      document.body.appendChild(renderStage);
+
+      try {
+        for (let pIdx = 0; pIdx < pagesData.length; pIdx++) {
+          const p = pagesData[pIdx];
+          let pageHtml = '';
+          if (p.hasHeader) pageHtml += headerBlockHtml;
+          pageHtml += `
+            <table style="width:100%;border-collapse:collapse;table-layout:fixed;border:2px solid #000;">
+              ${actionTheadHtml}
+              <tbody>${p.rows.join('')}</tbody>
+            </table>
+          `;
+          if (pagesData.length > 1) {
+            pageHtml += `<div style="margin-top:6px;text-align:right;font-size:12px;font-weight:700;color:#475569;">2027食品安全評核(FSA)行動計畫表 ｜ 第 ${pIdx + 1} 頁 / 共 ${pagesData.length} 頁</div>`;
+          }
+
+          renderStage.innerHTML = pageHtml;
+          const canvas = await createOffscreenPdfCanvas(renderStage);
+          if (pIdx > 0) pdf.addPage();
+          let drawW = maxW;
+          let drawH = (canvas.height * drawW) / canvas.width;
+          if (drawH > maxH) {
+            drawH = maxH;
+            drawW = (canvas.width * drawH) / canvas.height;
+          }
+          const offsetX = (pageW - drawW) / 2;
+          pdf.addImage(canvas.toDataURL('image/jpeg', 0.94), 'JPEG', offsetX, margin, drawW, drawH);
         }
         return deliverGeneratedPdf(pdf, fileName);
       } finally {
@@ -12343,12 +12647,12 @@ ${beansContext}
       passportBeansWithStatus, totalPassportBeanCount, tastedBeanCount, filteredPassportBeans,
       toggleManualBeanStamp, jumpToTastingWithBean, expandedBeanHistory, toggleBeanHistory, isBeanHistoryExpanded,
       partnerBadges, unlockedBadgeCount,
-      fsa2026OfficialClauses, showFsaClauseLibrary, fsaClauseSearch, filteredFsaClauses,
+      fsa2026OfficialClauses, fsa2027OfficialClauses, showFsaClauseLibrary, showFsaGuide, fsaClauseSearch, filteredFsaClauses,
       fsaForm, isAnalyzingFsa, applyCityRegulationDefaults, cycleStatutoryStatus, resetFsaCurrentForm,
       isUploadingFsaPhotos, fsaPhotoProgressText, getFsaClauseMeta, consolidateAndSortCurrentFsa, getFsaScoreSummary, currentFsaScoreSummary, consolidatedSortedFsaViolations,
       insertFsaZoneTag, syncZoneToFindingDesc, addManualFsaViolationRow, onSelectFsaClauseCode, handleFsaPhotosUpload, analyzeFsaNotesToOfficialTable,
       fsaAuditReports, saveCurrentFsaReportToCloud, loadSavedFsaReport, deleteFsaReport, copyOfficialFsaTableText,
-      triggerPrintFsaOfficialTable, publishFsaToStoreBulletin
+      triggerPrintFsaOfficialTable, triggerPrintFsaActionPlan, publishFsaToStoreBulletin
     };
   }
 });
