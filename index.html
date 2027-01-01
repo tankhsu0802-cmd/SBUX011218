@@ -1209,7 +1209,6 @@
               </div>
 
               <div class="text-[9.5px] text-slate-400 text-center">👆 左右滑動月曆可流暢切換上／下個月</div>
-              </div>
             </div>
 
             <!-- 班次互調／代班媒合 -->
@@ -11665,113 +11664,7 @@ ${beansContext}
     });
 
     // ==================== 👆 月曆左右滑動切換月份手勢引擎（支援手機觸控與滑鼠拖曳） ====================
-    const calSwipeState = ref({
-      active: false,        // 目前是否正在滑動中
-      target: '',           // 'intake' (下架月曆) 或 'vacation' (畫假月曆)
-      startX: 0,
-      startY: 0,
-      offsetX: 0,           // 拖曳時的視覺跟手位移 (px)
-      isHorizontal: false,  // 是否已鎖定為水平滑動
-      lastTouchAt: 0,       // 記錄最近觸控時間，避免行動裝置重複觸發模擬滑鼠事件
-      justSwipedAt: 0       // 記錄剛完成切月滑動的時間，防止放開瞬間誤觸日期點擊
-    });
-
-    const getSwipeEventPoint = (e) => {
-      if (e.changedTouches && e.changedTouches.length > 0) {
-        return { x: e.changedTouches[0].clientX, y: e.changedTouches[0].clientY };
-      }
-      if (e.touches && e.touches.length > 0) {
-        return { x: e.touches[0].clientX, y: e.touches[0].clientY };
-      }
-      return { x: e.clientX, y: e.clientY };
-    };
-
-    const onCalSwipeStart = (e, target) => {
-      if (e.type === 'touchstart') {
-        if (e.touches && e.touches.length > 1) return; // 多指縮放不觸發切月
-        calSwipeState.value.lastTouchAt = Date.now();
-      } else if (e.type === 'mousedown') {
-        if (e.button !== 0) return; // 僅允許滑鼠左鍵拖曳
-        if (Date.now() - calSwipeState.value.lastTouchAt < 600) return;
-      }
-      const pt = getSwipeEventPoint(e);
-      calSwipeState.value.active = true;
-      calSwipeState.value.target = target;
-      calSwipeState.value.startX = pt.x;
-      calSwipeState.value.startY = pt.y;
-      calSwipeState.value.offsetX = 0;
-      calSwipeState.value.isHorizontal = false;
-    };
-
-    const onCalSwipeMove = (e, target) => {
-      const s = calSwipeState.value;
-      if (!s.active || s.target !== target) return;
-      const pt = getSwipeEventPoint(e);
-      const dx = pt.x - s.startX;
-      const dy = pt.y - s.startY;
-
-      // 當水平位移大於 12px 且明顯大於垂直位移 (1.2倍) 時，判定為水平切換意圖
-      if (!s.isHorizontal && Math.abs(dx) > 12) {
-        if (Math.abs(dx) > Math.abs(dy) * 1.2) {
-          s.isHorizontal = true;
-        } else if (Math.abs(dy) > 16) {
-          // 判定為一般上下捲動網頁，立即中止本次滑動追蹤
-          s.active = false;
-          s.offsetX = 0;
-          return;
-        }
-      }
-
-      if (s.isHorizontal) {
-        // 阻尼係數 0.35 並限制在 ±36px 內，提供彈性跟手回饋
-        s.offsetX = Math.max(-36, Math.min(36, dx * 0.35));
-      }
-    };
-
-    const onCalSwipeEnd = (e, target) => {
-      const s = calSwipeState.value;
-      if (!s.active || s.target !== target) return;
-      const pt = getSwipeEventPoint(e);
-      const dx = pt.x - s.startX;
-      const dy = pt.y - s.startY;
-
-      const SWIPE_THRESHOLD = 45; // 至少滑動 45px 才切換月份
-      if (Math.abs(dx) >= SWIPE_THRESHOLD && Math.abs(dx) > Math.abs(dy) * 1.2) {
-        s.justSwipedAt = Date.now();
-        const step = dx < 0 ? 1 : -1; // 往左滑(dx<0) => 下一個月(+1)；往右滑(dx>0) => 上一個月(-1)
-        if (target === 'intake') changeMonth(step);
-        else if (target === 'vacation') changeVacationMonth(step);
-      }
-
-      s.active = false;
-      s.target = '';
-      s.offsetX = 0;
-      s.isHorizontal = false;
-    };
-
-    const resetCalSwipe = () => {
-      calSwipeState.value.active = false;
-      calSwipeState.value.target = '';
-      calSwipeState.value.offsetX = 0;
-      calSwipeState.value.isHorizontal = false;
-    };
-
-    const getCalSwipeStyle = (target) => {
-      const s = calSwipeState.value;
-      const isDraggingThis = s.active && s.target === target && s.isHorizontal;
-      return {
-        transform: isDraggingThis ? `translateX(${s.offsetX}px)` : 'translateX(0px)',
-        transition: isDraggingThis ? 'none' : 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)'
-      };
-    };
-
-    const selectIntakeCalendarDay = (day) => {
-      if (Date.now() - calSwipeState.value.justSwipedAt < 300) return;
-      if (day && day.dateStr) selectedDate.value = day.dateStr;
-    };
-
     const openVacationDetailModal = (day) => {
-      if (Date.now() - calSwipeState.value.justSwipedAt < 300) return;
       if (!day.dateStr) return;
       const myId = currentPartner.value?.id || currentPartner.value?._key || '';
       vacationDetailModal.value = {
