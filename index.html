@@ -4385,6 +4385,70 @@
       </table>
     </div>
 
+  </div>
+  
+</div>
+<script>
+// 啟動前自動清除 HTML 中不小心重複貼上的頁籤或子頁面，並修復列印表頭屬性
+(function() {
+  try {
+    var appRoot = document.getElementById('app');
+    if (!appRoot) return;
+
+    var seenTabs = {};
+    var sections = appRoot.querySelectorAll('section');
+    sections.forEach(function(sec) {
+      var vif = sec.getAttribute('v-if') || '';
+      if (vif.indexOf('currentTab') !== -1) {
+        var tabMatch = vif.match(/'([^']+)'/);
+        var tabKey = tabMatch ? tabMatch[1] : vif;
+        if (seenTabs[tabKey]) {
+          sec.parentNode.removeChild(sec);
+        } else {
+          seenTabs[tabKey] = true;
+        }
+      }
+    });
+
+    var otherSec = appRoot.querySelector('section[v-if*="other"]');
+    if (otherSec) {
+      var seenSubTabs = {};
+      var menuCount = 0;
+      Array.from(otherSec.children).forEach(function(child) {
+        var subVif = child.getAttribute('v-if') || '';
+        if (subVif.indexOf('otherSubTab') !== -1) {
+          var subMatch = subVif.match(/'([^']+)'/);
+          var subKey = subMatch ? subMatch[1] : subVif;
+          if (seenSubTabs[subKey]) {
+            child.parentNode.removeChild(child);
+          } else {
+            seenSubTabs[subKey] = true;
+          }
+        } else if (child.innerHTML.indexOf("otherSubTab = 'academy'") !== -1) {
+          menuCount++;
+          if (menuCount > 1) {
+            child.parentNode.removeChild(child);
+          }
+        }
+      });
+    }
+
+    var printThs = appRoot.querySelectorAll('table.print-table th[v-for*="targetRangeDates"]');
+    printThs.forEach(function(th) {
+      th.className = 'w-[10%]';
+    });
+  } catch (e) {
+    console.warn('自動去重檢查略過：', e);
+  }
+})();
+
+window.onerror = function(msg, url, line) {
+  var el = document.getElementById('app');
+  if (el) el.removeAttribute('v-cloak');
+  console.error("系統執行異常：", msg, "行號：", line);
+  return false;
+};
+
 // ==================== Firebase 設定 ====================
 const firebaseConfig = {
   apiKey: "AIzaSyDYvu6xnFpIzLhbq62WQ-VotNA-kuHLsCE",
@@ -11425,7 +11489,7 @@ ${beansContext}
     watch([currentTab, otherSubTab], ([tab, subTab]) => {
       if (tab === 'other' && subTab === 'fsa') {
         printTargetMode.value = 'fsa';
-      } else if (tab === 'roster' && printTargetMode.value === 'fsa') {
+      } else if (tab === 'roster' && (printTargetMode.value === 'fsa' || printTargetMode.value === 'fsa_action')) {
         printTargetMode.value = 'blank';
       }
     }, { immediate: true });
