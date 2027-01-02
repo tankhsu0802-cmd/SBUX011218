@@ -99,6 +99,23 @@
       box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.3) !important;
       border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
     }
+    /* 深色模式全局文字清晰度補強：提亮偏暗的輔助灰字與星期列 */
+    html.dark body {
+      color: #f1f5f9 !important;
+    }
+    .dark .text-slate-400 {
+      color: #cbd5e1 !important;
+    }
+    .dark .text-slate-500 {
+      color: #e2e8f0 !important;
+    }
+    .dark .text-slate-600 {
+      color: #f1f5f9 !important;
+    }
+    .dark .text-emerald-800,
+    .dark .text-emerald-900 {
+      color: #6ee7b7 !important;
+    }
 
     .ios-header-glass {
       background: rgba(6, 78, 59, 0.90) !important;
@@ -787,7 +804,7 @@
                           day.dateStr === todayStr ? 'border-emerald-600 bg-emerald-50/40 dark:bg-emerald-950/40 font-bold' : '',
                           selectedDate === day.dateStr ? 'ring-2 ring-emerald-700 bg-emerald-100/30' : ''
                         ]">
-                        <span :class="day.dateStr === todayStr ? 'text-emerald-800 dark:text-emerald-300' : ''">{{ day.dayNum }}</span>
+                        <span :class="day.dateStr === todayStr ? 'text-emerald-800 dark:text-emerald-200 font-black' : (day.isCurrentMonth ? 'text-slate-800 dark:text-emerald-300 font-bold' : 'text-slate-300 dark:text-slate-600')">{{ day.dayNum }}</span>
                         <div class="flex justify-end">
                           <span v-if="day.items.length > 0" class="px-1 bg-red-600 text-white rounded-full text-[9px] font-bold leading-tight">{{ day.items.length }}</span>
                         </div>
@@ -1193,7 +1210,11 @@
                           day.isBlackout ? 'bg-rose-50/80 dark:bg-rose-950/40 border-rose-300 dark:border-rose-900' : ''
                         ]">
                         <div class="flex justify-between items-start">
-                          <span :class="day.isBlackout ? 'text-rose-600 font-bold' : ''">{{ day.dayNum }}</span>
+                          <span :class="[
+                            day.isBlackout
+                              ? 'text-rose-600 dark:text-rose-300 font-black'
+                              : (day.isCurrentMonth ? 'text-slate-800 dark:text-emerald-300 font-bold' : 'text-slate-300 dark:text-slate-600')
+                          ]">{{ day.dayNum }}</span>
                           <span v-if="day.isBlackout" class="text-[8px] bg-rose-600 text-white font-bold px-1 rounded">禁休</span>
                         </div>
 
