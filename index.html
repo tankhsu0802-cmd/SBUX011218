@@ -1077,6 +1077,16 @@
                   <span>📅</span> 門市畫假行事曆
                 </h3>
                 <div class="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    @click="openMyVacationsModal"
+                    class="text-[10px] px-2 py-0.5 bg-emerald-100 hover:bg-emerald-200 dark:bg-emerald-900/70 dark:hover:bg-emerald-800 text-emerald-900 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-700 rounded-lg font-bold transition active:scale-95 flex items-center gap-1 whitespace-nowrap">
+                    <span>📋</span>
+                    <span>畫假紀錄</span>
+                    <span v-if="myUpcomingVacations.length > 0" class="px-1.5 py-0.2 bg-emerald-700 dark:bg-emerald-400 text-white dark:text-slate-900 rounded-full text-[9px] font-black leading-tight">
+                      {{ myUpcomingVacations.length }}
+                    </span>
+                  </button>
                   <span class="text-[10px] font-mono px-2 py-0.5 rounded-full border"
                         :class="isSyncingRoster ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'">
                     {{ isSyncingRoster ? '🔄 同步中...' : '🟢 已同步' }}
@@ -3691,6 +3701,63 @@
     </div>
   </transition>
 
+ <!-- 我的未來畫假紀錄 Modal -->
+  <transition name="modal">
+    <div v-if="myVacationsModal.show" @click.self="myVacationsModal.show = false" class="fixed inset-0 bg-black/60 z-[99999] flex items-center justify-center p-4">
+      <div class="bg-white dark:bg-slate-800 rounded-3xl w-full max-w-sm max-h-[85vh] flex flex-col p-5 shadow-2xl space-y-3 border border-slate-200 dark:border-slate-700">
+        <div class="flex justify-between items-center border-b dark:border-slate-700 pb-2.5 flex-shrink-0">
+          <div>
+            <h3 class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-1.5">
+              <span>📋</span> 我的未來畫假紀錄
+            </h3>
+            <p class="text-[10px] text-slate-400 dark:text-slate-300 mt-0.5">
+              僅顯示 {{ todayStr }}（含）以後的畫假，共 {{ myUpcomingVacations.length }} 筆
+            </p>
+          </div>
+          <button @click="myVacationsModal.show = false" class="text-slate-400 hover:text-slate-600 dark:text-slate-300 text-sm px-1">✕</button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto space-y-2 pr-0.5 text-xs">
+          <div
+            v-for="v in myUpcomingVacations"
+            :key="v.id"
+            class="p-3 bg-slate-50 dark:bg-slate-700/60 rounded-2xl border border-slate-200/80 dark:border-slate-600 flex justify-between items-center gap-2">
+            <div class="min-w-0 flex-1 space-y-0.5">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-mono font-black text-slate-900 dark:text-emerald-300 text-sm">{{ v.date }}</span>
+                <span class="text-[10px] font-bold px-1.5 py-0.2 bg-slate-200/80 dark:bg-slate-600 text-slate-700 dark:text-slate-100 rounded">
+                  週{{ v.weekday }}
+                </span>
+                <span class="text-[10px] font-black px-1.5 py-0.2 bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 rounded">
+                  {{ v.type }}
+                </span>
+              </div>
+              <div v-if="v.notes" class="text-[11px] text-slate-600 dark:text-slate-200 break-words">
+                備註：{{ v.notes }}
+              </div>
+            </div>
+            <button
+              type="button"
+              @click="promptSecureDeleteVacation(v); myVacationsModal.show = false"
+              class="text-[10px] font-bold text-slate-500 hover:text-rose-600 dark:text-slate-200 dark:hover:text-rose-300 px-2.5 py-1 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-600 flex-shrink-0 active:scale-95 transition">
+              刪除
+            </button>
+          </div>
+
+          <div v-if="myUpcomingVacations.length === 0" class="py-10 text-center space-y-1.5">
+            <div class="text-2xl">🗓️</div>
+            <p class="text-xs font-bold text-slate-500 dark:text-slate-300">目前沒有未來的畫假紀錄</p>
+            <p class="text-[10px] text-slate-400">可直接在排班月曆點擊日期快速畫休</p>
+          </div>
+        </div>
+
+        <button @click="myVacationsModal.show = false" class="w-full py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-100 rounded-xl text-xs font-bold flex-shrink-0">
+          關閉
+        </button>
+      </div>
+    </div>
+  </transition>
+  
   <!-- 畫假明細 Modal（含名單下方直接畫休功能） -->
   <transition name="modal">
     <div v-if="vacationDetailModal.show" @click.self="vacationDetailModal.show = false" class="fixed inset-0 bg-black/60 z-[99999] flex items-center justify-center p-4">
@@ -11839,6 +11906,30 @@ ${beansContext}
       };
     };
 
+    const myVacationsModal = ref({ show: false });
+    const openMyVacationsModal = () => {
+      myVacationsModal.value.show = true;
+    };
+
+    // 篩選目前登入夥伴「今天（含）以後」的所有未來畫假紀錄，並依日期由近到遠排序
+   const myUpcomingVacations = computed(() => {
+      if (!currentPartner.value) return [];
+      const today = normalizeDateStr(formatDateLocal(new Date()));
+      const weekNames = ['日', '一', '二', '三', '四', '五', '六'];
+      return (vacationList.value || [])
+        .filter(v => v && v.date && isVacationOwnedByMe(v) && normalizeDateStr(v.date) >= today)
+        .map(v => {
+          const cleanDate = normalizeDateStr(v.date);
+          const dObj = parseLocalDate(cleanDate);
+          return {
+            ...v,
+            date: cleanDate,
+            weekday: weekNames[dObj.getDay()] || ''
+          };
+        })
+        .sort((a, b) => a.date.localeCompare(b.date));
+    });
+    
     const canQuickBookInModal = computed(() => {
       const m = vacationDetailModal.value;
       if (!m.dateStr || m.isBlackout) return false;
@@ -13267,6 +13358,7 @@ ${beansContext}
       getCalTrackStyle, slideCalendar, resetCalToTodayAnimated,
       onCalSwipeStart, onCalSwipeMove, onCalSwipeEnd, cancelCalSwipe,
       selectIntakeCalendarDay, handleVacationDayClick,
+      myVacationsModal, openMyVacationsModal, myUpcomingVacations,
       vacationDetailModal, openVacationDetailModal,
       canQuickBookInModal, openQuickVacationInModal, submitQuickVacationFromModal,
       printTodayStr, getStaffName, resolveWorkPartnerName, resolveArchiveWinner, getVacationData, getVacationDataForStaff,
